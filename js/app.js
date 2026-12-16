@@ -1745,6 +1745,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     }
     $("#main").innerHTML = "<p>Puzzles laden …</p>";
     await puzP;
+    if (route !== "puzzles") return; // während des Ladens woanders hingegangen
     const counts = {};
     for (const p of PUZ) for (const t of p.themes) counts[t] = (counts[t] || 0) + 1;
     const chips = Object.keys(THEMES).filter((t) => counts[t] >= 3);
@@ -1803,6 +1804,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       const iv = setInterval(() => {
         if (PZ.rush !== R || route !== "puzzles") {
           clearInterval(iv);
+          if (PZ.rush === R) PZ.rush = null; // Ansicht verlassen: Sprint abbrechen, sonst liefe er ohne Uhr weiter
           return;
         }
         const left = Math.max(0, R.end - Date.now());
