@@ -24,7 +24,15 @@ import { COURSES_B } from "./courses_b.js";
     set(k, v) {
       try {
         localStorage.setItem("sl2_" + k, JSON.stringify(v));
-      } catch {}
+      } catch {
+        // Speicher voll oder gesperrt: einmal Bescheid sagen, statt den Fortschritt stumm zu verlieren
+        if (!store.warned) {
+          store.warned = true;
+          try {
+            toast("Speicher voll: Dein Fortschritt wird in diesem Browser gerade nicht gespeichert.");
+          } catch {}
+        }
+      }
     },
   };
   const P = Object.assign(
@@ -95,6 +103,45 @@ import { COURSES_B } from "./courses_b.js";
     store.set("profile", P);
   }
   const save = () => store.set("profile", P);
+  // Ein anderer Tab hat das Profil gespeichert: dessen Stand übernehmen, sonst überschreibt dieser Tab ihn beim nächsten
+  // Speichern mit seinem alten. P bleibt dasselbe Objekt; eine laufende Partie, Puzzle oder Übung wird nicht neu gezeichnet.
+  addEventListener("storage", (e) => {
+    if (e.key !== "sl2_profile" || e.newValue == null) return;
+    let n = null;
+    try {
+      n = JSON.parse(e.newValue);
+    } catch {}
+    if (!n || typeof n !== "object" || Array.isArray(n)) return;
+    const op = P.place;
+    for (const k of Object.keys(P)) if (!(k in n)) delete P[k];
+    Object.assign(P, n);
+    if (P.place && !Array.isArray(P.place.games)) P.place = null;
+    // Dieselbe Einstufung in beiden Tabs: das hiesige Objekt behalten, weil laufende Auswertungen hineinschreiben;
+    // neue Partien und fertige Auswertungen aus dem anderen Tab kommen dazu
+    const np = P.place;
+    if (
+      op &&
+      np &&
+      Array.isArray(op.games) &&
+      np.games.length >= op.games.length &&
+      op.games.every((g, i) => g && np.games[i] && g.pgn === np.games[i].pgn)
+    ) {
+      np.games.forEach((g, i) => {
+        if (!op.games[i]) op.games[i] = g;
+        else if (g.st && !op.games[i].st) op.games[i].st = g.st;
+      });
+      for (const k of Object.keys(np)) if (k !== "games") op[k] = np[k];
+      P.place = op;
+    }
+    for (const k of ["pzHist", "pzDone", "games"]) if (!Array.isArray(P[k])) P[k] = [];
+    for (const k of ["lessons", "openings"]) if (!P[k] || typeof P[k] !== "object") P[k] = {};
+    for (const k of ["myElo", "pzRating"]) if (!Number.isFinite(P[k])) P[k] = 1000;
+    soundsOn.v = P.sound;
+    const sn = $("#snd");
+    if (sn) sn.checked = !!P.sound;
+    applyLayout();
+    if (route === "home" || route === "progress") go(route);
+  });
   // Lern-Tage in Folge: zählt Tage mit gelöstem Puzzle, Partie, Lektion oder Eröffnungsübung
   const dayKey = (d = new Date()) => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
   function miniBoard(fen, orient = "w") {
@@ -661,7 +708,22 @@ import { COURSES_B } from "./courses_b.js";
   const REVD = { schnell: 12, normal: 15, gruendlich: 18 };
   let route = "home";
   function go(r, arg) {
-    if (!P.onboarded && P.gate && (!["place", "play", "analysis"].includes(r) || (r === "play" && !(G && G.place)))) r = "place";
+    // Offene Dialoge gehören zur alten Ansicht: bei jedem Ansichtswechsel (Navigation, Zurück-Taste) schließen
+    for (const m of $$(".modal")) {
+      m.remove();
+      m.onGone && m.onGone();
+    }
+    // Wer noch nicht eingestuft oder eingeschätzt ist, kommt auch per direktem Link (#play usw.) nur in die Begrüßung,
+    // während der Einstufung nur auf die erlaubten Ansichten (Auswertung nur für eine geladene Partie, nicht die freie Eingabe)
+    if (!P.onboarded && !P.gate) r = "home";
+    if (
+      !P.onboarded &&
+      P.gate &&
+      (!["place", "play", "analysis"].includes(r) ||
+        (r === "play" && !(G && G.place)) ||
+        (r === "analysis" && !(arg && arg.pgn) && (AN.state === "input" || !AN.line)))
+    )
+      r = "place";
     document.body.classList.toggle("gated", !P.onboarded && !!P.gate);
     route = r;
     try {
@@ -1724,6 +1786,11 @@ import { COURSES_B } from "./courses_b.js";
   }
   function undo() {
     if (!G || G.place || G.busy || !line.recs.length) return;
+    // Nach Zeitüberschreitung zurückgenommen: kleine Gutschrift, sonst fällt die Uhr im nächsten Takt sofort wieder
+    if (G.clock) {
+      for (const k of ["w", "b"]) if (G.clock[k] <= 0) G.clock[k] = 30000 + G.clock.inc;
+      G.clock.t = performance.now();
+    }
     G.over = false;
     G.resigned = false;
     G.id = Date.now();
@@ -2645,8 +2712,11 @@ import { COURSES_B } from "./courses_b.js";
       AN.run++;
       go("analysis");
     };
-    $$("#anp .row button[data-i]").forEach((b) => (b.onclick = () => nav(+b.dataset.i)));
+    // Wendepunkte, Fehler-Knöpfe, Graph, Tour, bester Zug und Nochmal-Versuch meinen immer die Partie:
+    // aus einer eigenen Variante vorher sauber zur Partie zurück (backToGame tut ohne Variante nichts)
+    $$("#anp .row button[data-i]").forEach((b) => (b.onclick = () => (backToGame(), nav(+b.dataset.i))));
     $("#best").onclick = () => {
+      backToGame();
       // im Nochmal-Versuch steht das Brett schon vor dem Zug: dann dessen besten Zug zeigen, nicht den des Zuges davor
       const k = AN.retry ? AN.retry.i : line.view - 1,
         r = AN.line.recs[k];
@@ -2672,16 +2742,18 @@ import { COURSES_B } from "./courses_b.js";
         )
         .filter(Boolean);
     $("#nErr").onclick = () => {
+      backToGame();
       const e = errs().find((i) => i > line.view);
       e ? nav(e) : toast("Keine weiteren Fehler");
     };
     $("#pErr").onclick = () => {
+      backToGame();
       const e = errs()
         .reverse()
         .find((i) => i < line.view);
       e ? nav(e) : toast("Keine früheren Fehler");
     };
-    $$("[data-nav]").forEach((b) => (b.onclick = () => nav(+b.dataset.nav)));
+    $$("[data-nav]").forEach((b) => (b.onclick = () => (backToGame(), nav(+b.dataset.nav))));
     $$("[data-reco]").forEach((b) => (b.onclick = () => (b.dataset.reco === "pz" ? go("puzzles") : go("learn", b.dataset.reco))));
     $("#engOn").onchange = (e) => {
       AN.engine = e.target.checked;
@@ -2689,6 +2761,7 @@ import { COURSES_B } from "./courses_b.js";
     };
     $("#graph").onclick = (e) => {
       const r = e.currentTarget.getBoundingClientRect();
+      backToGame();
       nav(Math.round(((e.clientX - r.left) / r.width) * (AN.line.fens.length - 1)));
     };
     drawGraph();
@@ -2696,6 +2769,7 @@ import { COURSES_B } from "./courses_b.js";
     anNav();
   }
   function tourStep() {
+    backToGame();
     const bt = $("#tour");
     const T = AN.tour;
     if (!T || T.pos >= T.list.length) {
@@ -2927,6 +3001,7 @@ import { COURSES_B } from "./courses_b.js";
     engLive--;
   }
   function startRetry() {
+    backToGame();
     // läuft schon ein Versuch, dann denselben Zug neu starten (sonst wandert jeder Klick einen Zug weiter zurück)
     const i = AN.retry ? AN.retry.i : line.view - 1,
       r = AN.line.recs[i];
@@ -4814,6 +4889,10 @@ import { COURSES_B } from "./courses_b.js";
    <button class="pri big" id="plgo">${last ? "📊 Ergebnis ansehen" : "▶ Nächste Partie"}</button>
    <button id="plpause" style="width:100%;margin-top:8px">Pause machen (später weiter)</button></div>`;
     document.body.appendChild(d);
+    // per Ansichtswechsel geschlossen: wie „Pause machen“, die fertige Einstufungspartie bleibt nicht als laufende Partie stehen
+    d.onGone = () => {
+      if (G === g) G = null;
+    };
     const go2 = () => {
       d.remove();
       G = null;
