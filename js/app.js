@@ -2630,8 +2630,11 @@ import { COURSES_B } from "./courses_b.js";
       AN.run++;
       go("analysis");
     };
-    $$("#anp .row button[data-i]").forEach((b) => (b.onclick = () => nav(+b.dataset.i)));
+    // Wendepunkte, Fehler-Knöpfe, Graph, Tour, bester Zug und Nochmal-Versuch meinen immer die Partie:
+    // aus einer eigenen Variante vorher sauber zur Partie zurück (backToGame tut ohne Variante nichts)
+    $$("#anp .row button[data-i]").forEach((b) => (b.onclick = () => (backToGame(), nav(+b.dataset.i))));
     $("#best").onclick = () => {
+      backToGame();
       // im Nochmal-Versuch steht das Brett schon vor dem Zug: dann dessen besten Zug zeigen, nicht den des Zuges davor
       const k = AN.retry ? AN.retry.i : line.view - 1,
         r = AN.line.recs[k];
@@ -2657,16 +2660,18 @@ import { COURSES_B } from "./courses_b.js";
         )
         .filter(Boolean);
     $("#nErr").onclick = () => {
+      backToGame();
       const e = errs().find((i) => i > line.view);
       e ? nav(e) : toast("Keine weiteren Fehler");
     };
     $("#pErr").onclick = () => {
+      backToGame();
       const e = errs()
         .reverse()
         .find((i) => i < line.view);
       e ? nav(e) : toast("Keine früheren Fehler");
     };
-    $$("[data-nav]").forEach((b) => (b.onclick = () => nav(+b.dataset.nav)));
+    $$("[data-nav]").forEach((b) => (b.onclick = () => (backToGame(), nav(+b.dataset.nav))));
     $$("[data-reco]").forEach((b) => (b.onclick = () => (b.dataset.reco === "pz" ? go("puzzles") : go("learn", b.dataset.reco))));
     $("#engOn").onchange = (e) => {
       AN.engine = e.target.checked;
@@ -2674,6 +2679,7 @@ import { COURSES_B } from "./courses_b.js";
     };
     $("#graph").onclick = (e) => {
       const r = e.currentTarget.getBoundingClientRect();
+      backToGame();
       nav(Math.round(((e.clientX - r.left) / r.width) * (AN.line.fens.length - 1)));
     };
     drawGraph();
@@ -2681,6 +2687,7 @@ import { COURSES_B } from "./courses_b.js";
     anNav();
   }
   function tourStep() {
+    backToGame();
     const bt = $("#tour");
     const T = AN.tour;
     if (!T || T.pos >= T.list.length) {
@@ -2912,6 +2919,7 @@ import { COURSES_B } from "./courses_b.js";
     engLive--;
   }
   function startRetry() {
+    backToGame();
     // läuft schon ein Versuch, dann denselben Zug neu starten (sonst wandert jeder Klick einen Zug weiter zurück)
     const i = AN.retry ? AN.retry.i : line.view - 1,
       r = AN.line.recs[i];
