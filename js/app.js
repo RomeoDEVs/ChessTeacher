@@ -1098,6 +1098,15 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     }
     if (!G) return playSetup();
     playBoard();
+    // Partie fortsetzen, die stehen blieb, weil die Ansicht verlassen wurde, während der Computer am Zug war
+    if (
+      (G.busy || G.line.recs.length) &&
+      !G.thinking &&
+      !G.ev &&
+      !G.over &&
+      new Chess(G.line.fens[G.line.fens.length - 1]).turn() !== G.me
+    )
+      botTurn();
   };
   function playSetup() {
     $("#main").innerHTML =
@@ -1369,14 +1378,23 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     if (g.coach) {
       coach(CO().name + " schaut sich deinen Zug an …");
       const prev = line.recs.length >= 2 ? line.recs[line.recs.length - 2].cls : null;
+      g.ev = true;
       const a1 = await evalMove(r, prev, P.myElo, g.pre && g.pre.i === i ? await g.pre.p : null);
+      g.ev = false;
       if (G !== g) return;
+      // Ansicht inzwischen verlassen: nicht in fremde Ansichten schreiben, VIEWS.play setzt die Partie beim Zurückkommen fort
+      if (line !== g.line) return;
       if (a1 && a1.lines[0]) setEval(i + 1, a1.lines[0], new Chess(r.fenAfter).turn());
       showLine();
       drawMoves();
       recCoach(r);
       if (["brilliant", "great", "best"].includes(r.cls)) sound("good");
       else if (["mistake", "blunder", "miss"].includes(r.cls)) sound("bad");
+    }
+    // während der Bewertung aufgegeben oder Zeit abgelaufen: Partie nicht ein zweites Mal beenden, Computer nicht mehr rechnen lassen
+    if (g.over) {
+      g.busy = false;
+      return;
     }
     const c = new Chess(line.fens[line.fens.length - 1]);
     if (c.isGameOver()) {
