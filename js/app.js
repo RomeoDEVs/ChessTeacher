@@ -1569,13 +1569,17 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
   }
   async function hint() {
     if (!G || G.place || G.over || G.busy || !line.atEnd) return;
-    const i = line.fens.length - 1;
+    const i = line.fens.length - 1,
+      g = G;
     if (new Chess(line.fen).turn() !== G.me) return;
     if (!G.pre || G.pre.i !== i) startPre();
     const a = await G.pre.p;
+    // inzwischen gezogen, zurückgenommen oder Ansicht gewechselt: Tipp gehört nicht mehr zur Stellung
+    if (G !== g || line !== g.line || line.fens.length - 1 !== i || !board) return;
     const l = a.lines[0];
     if (!l) return;
     const m = C.pvSan(line.fens[i], l.pv, 1)[0];
+    if (!m) return;
     G.hint++;
     if (G.hint === 1) {
       board.setMarks({ [m.from]: "hint" });
@@ -1624,7 +1628,9 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       }
       if (ok) {
         coach("Ich schaue, was der Gegner vorhat …");
+        const b0 = board;
         const [a, b] = await Promise.all([eng.go(f2, { depth: 12 }), eng.go(fen, { depth: 12 })]);
+        if (board !== b0) return; // Ansicht gewechselt
         const l = a.lines[0],
           base = b.lines[0];
         if (l && base) {
