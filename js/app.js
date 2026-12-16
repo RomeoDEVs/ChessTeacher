@@ -24,7 +24,15 @@ import { COURSES_B } from "./courses_b.js";
     set(k, v) {
       try {
         localStorage.setItem("sl2_" + k, JSON.stringify(v));
-      } catch {}
+      } catch {
+        // Speicher voll oder gesperrt: einmal Bescheid sagen, statt den Fortschritt stumm zu verlieren
+        if (!store.warned) {
+          store.warned = true;
+          try {
+            toast("Speicher voll: Dein Fortschritt wird in diesem Browser gerade nicht gespeichert.");
+          } catch {}
+        }
+      }
     },
   };
   const P = Object.assign(
@@ -95,6 +103,45 @@ import { COURSES_B } from "./courses_b.js";
     store.set("profile", P);
   }
   const save = () => store.set("profile", P);
+  // Ein anderer Tab hat das Profil gespeichert: dessen Stand übernehmen, sonst überschreibt dieser Tab ihn beim nächsten
+  // Speichern mit seinem alten. P bleibt dasselbe Objekt; eine laufende Partie, Puzzle oder Übung wird nicht neu gezeichnet.
+  addEventListener("storage", (e) => {
+    if (e.key !== "sl2_profile" || e.newValue == null) return;
+    let n = null;
+    try {
+      n = JSON.parse(e.newValue);
+    } catch {}
+    if (!n || typeof n !== "object" || Array.isArray(n)) return;
+    const op = P.place;
+    for (const k of Object.keys(P)) if (!(k in n)) delete P[k];
+    Object.assign(P, n);
+    if (P.place && !Array.isArray(P.place.games)) P.place = null;
+    // Dieselbe Einstufung in beiden Tabs: das hiesige Objekt behalten, weil laufende Auswertungen hineinschreiben;
+    // neue Partien und fertige Auswertungen aus dem anderen Tab kommen dazu
+    const np = P.place;
+    if (
+      op &&
+      np &&
+      Array.isArray(op.games) &&
+      np.games.length >= op.games.length &&
+      op.games.every((g, i) => g && np.games[i] && g.pgn === np.games[i].pgn)
+    ) {
+      np.games.forEach((g, i) => {
+        if (!op.games[i]) op.games[i] = g;
+        else if (g.st && !op.games[i].st) op.games[i].st = g.st;
+      });
+      for (const k of Object.keys(np)) if (k !== "games") op[k] = np[k];
+      P.place = op;
+    }
+    for (const k of ["pzHist", "pzDone", "games"]) if (!Array.isArray(P[k])) P[k] = [];
+    for (const k of ["lessons", "openings"]) if (!P[k] || typeof P[k] !== "object") P[k] = {};
+    for (const k of ["myElo", "pzRating"]) if (!Number.isFinite(P[k])) P[k] = 1000;
+    soundsOn.v = P.sound;
+    const sn = $("#snd");
+    if (sn) sn.checked = !!P.sound;
+    applyLayout();
+    if (route === "home" || route === "progress") go(route);
+  });
   // Lern-Tage in Folge: zählt Tage mit gelöstem Puzzle, Partie, Lektion oder Eröffnungsübung
   const dayKey = (d = new Date()) => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
   function miniBoard(fen, orient = "w") {
