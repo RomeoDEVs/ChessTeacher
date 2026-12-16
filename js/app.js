@@ -2314,18 +2314,21 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
         drawEval();
       }
     }
+    // Gespeicherte Suche des stärksten Gegners für Stellung i (nur wenn er dort genau diesen Zug gespielt hat)
+    const botSaved = (i, d) => {
+      const sv = L.recs[i] ? botEvals.get(L.fens[i], d) : null;
+      return sv && sv.pv[0] === C.uciOf(L.recs[i].move) ? sv : null;
+    };
+    // Mit vollem Netz etwas tiefer, aber nur wenn es keine Zeit kostet (gesparte Stellungen oder sehr schneller Rechner)
+    const dBase = REVD[P.revDepth || "normal"],
+      dR = dBase + eng.depthBonus(L.fens.filter((f, i) => botSaved(i, dBase + 1)).length / L.fens.length);
     for (let i = 0; i < L.fens.length; i++) {
       if (AN.run !== run) return;
       const b = new Chess(L.fens[i]);
       const t = terminal(b);
       // Züge des stärksten Gegners: seine eigene, tiefere Suche zählt, wenn sie mindestens so tief war
-      const dR = REVD[P.revDepth || "normal"] + eng.depthBonus(),
-        sv = !t && L.recs[i] ? botEvals.get(L.fens[i], dR) : null;
-      res[i] = t
-        ? { lines: [t] }
-        : sv && sv.pv[0] === C.uciOf(L.recs[i].move)
-          ? { lines: [sv] }
-          : await eng.go(L.fens[i], { depth: dR, multipv: 2 });
+      const sv = t ? null : botSaved(i, dR);
+      res[i] = t ? { lines: [t] } : sv ? { lines: [sv] } : await eng.go(L.fens[i], { depth: dR, multipv: 2 });
       if (AN.run !== run) return;
       if (res[i].lines[0]) {
         const s = b.turn() === "w" ? 1 : -1,

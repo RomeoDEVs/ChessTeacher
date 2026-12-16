@@ -3,8 +3,11 @@
 // 99 MB, wird im Hintergrund aus 5 Teilen geladen und dauerhaft im Cache Storage gehalten).
 const LITE_MT = "stockfish-19-lite.js",
   LITE_ST = "stockfish-19-lite-single.js";
-const FULL_DIR = new URL("../engine/", import.meta.url).href,
-  FULL_JS = FULL_DIR + "stockfish-19.js";
+let FULL_DIR = "engine/";
+try {
+  FULL_DIR = new URL("../engine/", import.meta.url).href;
+} catch {}
+const FULL_JS = FULL_DIR + "stockfish-19.js";
 export const FULL_CACHE = "sf19-full-v1";
 const MODE_KEY = "sl2_engMode",
   TRY_KEY = "sl2_engTry", // gesetzt, solange die volle Engine startet: bleibt es stehen, ist der Browser dabei abgestürzt
@@ -146,7 +149,8 @@ export async function loadFullWasm(onProg = () => {}, strict = false) {
       throw new Error("Prüfsumme stimmt nicht");
     }
   }
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  // Browser bitten, den Cache nicht von selbst zu räumen (Firefox würde dafür nachfragen, dort lassen wir es)
+  if (navigator.storage && navigator.storage.persist && !/Firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});
   return URL.createObjectURL(wasm);
 }
 
@@ -490,12 +494,13 @@ export class Engine {
   stop() {
     (this.act || this.cur).stop();
   }
-  // Auswertung maßvoll tiefer, aber nur wenn das volle Netz hier schnell genug rechnet, damit sie nicht
-  // spürbar länger dauert: gemessene Knoten pro Sekunde, vor der ersten Messung nach Zahl der Kerne
-  depthBonus() {
+  // Um wie viele Halbzüge die Auswertung tiefer rechnen darf, ohne spürbar länger zu dauern (nur volles Netz):
+  // +1, wenn gespeicherte Suchen des stärksten Gegners mindestens 40 % der Stellungen sparen,
+  // +1, wenn dieser Rechner sehr schnell ist (gemessene Knoten pro Sekunde, vor der ersten Messung geschätzt).
+  depthBonus(saved = 0) {
     if (!this.isFull) return 0;
     const n = this.full.nps || this.full.threads * 300000;
-    return n >= 5e6 ? 2 : n >= 2e6 ? 1 : 0;
+    return (saved >= 0.4 ? 1 : 0) + (n >= 6e6 ? 1 : 0);
   }
   info() {
     return {
