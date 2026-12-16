@@ -1739,6 +1739,11 @@ import { COURSES_B } from "./courses_b.js";
   }
   function undo() {
     if (!G || G.place || G.busy || !line.recs.length) return;
+    // Nach Zeitüberschreitung zurückgenommen: kleine Gutschrift, sonst fällt die Uhr im nächsten Takt sofort wieder
+    if (G.clock) {
+      for (const k of ["w", "b"]) if (G.clock[k] <= 0) G.clock[k] = 30000 + G.clock.inc;
+      G.clock.t = performance.now();
+    }
     G.over = false;
     G.resigned = false;
     G.id = Date.now();
