@@ -2,7 +2,7 @@ import {Chess} from '../chess.js';
 import {Board,loadSprite,sound,soundsOn,playSound,pieceSvg} from './board.js';
 import {Engine} from './engine.js';
 import * as C from './coach.js';
-import {COACHES,say,speak,canSpeak,faceSVG} from './persona.js';
+import {COACHES,say,speak,canSpeak,faceSVG,moodOf} from './persona.js';
 import {OPENINGS,TRAPS,LESSONS,THEMES,THEME_DESC,MASTERS,OPMETA,REPERTOIRE} from './content.js';
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -67,7 +67,7 @@ const IC={
 const ico=(k,c='currentColor')=>`<svg viewBox="0 0 24 24" fill="${c}">${IC[k]}</svg>`;
 const NAV=[['home','Start','Start'],['play','Spielen','Spielen'],['puzzles','Puzzles','Puzzles'],['learn','Lernen','Lernen'],['openings','Eröffnungen','Eröffn.'],['analysis','Analyse','Analyse'],['progress','Fortschritt','Statistik']];
 const CO=()=>COACHES[P.coachId||'max']||COACHES.max;
-const coachFace=()=>`<svg viewBox="0 0 40 40" width="52" height="52">${faceSVG(CO())}</svg>`;
+const coachFace=(m='n')=>`<svg viewBox="0 0 40 40" width="52" height="52">${faceSVG(CO(),m)}</svg>`;
 
 /* ---------- Gemeinsames Brett ---------- */
 class Line{constructor(fen=START){this.fens=[fen];this.recs=[];this.evals=[];this.view=0}
@@ -115,7 +115,7 @@ function movesHTML(l=line){let h='';
 function drawMoves(){const el=$('#mv');if(!el)return;el.innerHTML=movesHTML();el.onclick=e=>{const m=e.target.closest('.m');if(m)nav(+m.dataset.i)};const cu=el.querySelector('.cur');if(cu&&el.scrollHeight>el.clientHeight){const t=cu.offsetTop;if(t<el.scrollTop||t>el.scrollTop+el.clientHeight-cu.offsetHeight)el.scrollTop=t-el.clientHeight/2}}
 function coach(h,p='',k=null,extra='',ev=null){const el=$('#coach');if(!el)return;const K=k&&C.CLS[k];const co=CO(),said=(ev||k)&&say(P.coachId||'max',ev||k);
   if(P.voice)speak(said||h+(p?'. '+p.split(/(?<=[.!?])\s/)[0]:''),P.coachId||'max');
-  el.innerHTML=`<div class="coach"><div class="face" style="box-shadow:0 0 0 3px ${co.ring}" title="${esc(co.name)}">${coachFace()}</div><div class="bubble">${said?`<div class="say"><b>${esc(co.name)}:</b> ${esc(said)}</div>`:`<div class="say nm">${esc(co.name)}</div>`}<h3>${K?`<span class="tag" style="background:${K.c}">${K.s} ${K.t}</span>`:''}${esc(h)}</h3>${p?`<p>${esc(p)}</p>`:''}${extra}</div></div>`;
+  el.innerHTML=`<div class="coach"><div class="face" style="box-shadow:0 0 0 3px ${co.ring}" title="${esc(co.name)}">${coachFace(moodOf(ev||k))}</div><div class="bubble">${said?`<div class="say"><b>${esc(co.name)}:</b> ${esc(said)}</div>`:`<div class="say nm">${esc(co.name)}</div>`}<h3>${K?`<span class="tag" style="background:${K.c}">${K.s} ${K.t}</span>`:''}${esc(h)}</h3>${p?`<p>${esc(p)}</p>`:''}${extra}</div></div>`;
   // auf kleinen Bildschirmen liegt die Sprechblase oft unter dem Brett: dann kurz oben einblenden
   const rc=el.getBoundingClientRect();if(rc.top>innerHeight-60||rc.bottom<0)toast((K?K.s+' '+K.t+' · ':'')+h)}
 function recCoach(r,prefix=''){if(!r)return;const no=Math.floor(+r.fenBefore.split(' ')[5]),head=`${no}${r.move.color==='w'?'.':'…'} ${C.de(r.move.san)}`;
@@ -237,7 +237,7 @@ VIEWS.home=()=>{
   $('#main').innerHTML=`
   <div class="hero"><div><h1>Hallo! Was willst du heute lernen?</h1><p><b style="color:${CO().ring}">${esc(CO().name)}:</b> ${esc(say(P.coachId||'max','start')||'Spiel gegen den Computer, löse Puzzles oder lerne eine Eröffnung.')} Nach jeder Partie zeige ich dir, was gut war und was besser geht.</p>
    ${xpHTML()}<div class="row" style="max-width:520px"><button class="pri" data-go="play">Partie spielen</button><button class="pri" style="background:#4a86e0;box-shadow:0 4px 0 #2f62ad" data-go="puzzles">Puzzle lösen</button>${instBtn()}</div></div>
-   <div class="mini" style="width:150px"><span class="cf" style="width:140px;height:140px;box-shadow:0 0 0 5px ${CO().ring}"><svg viewBox="0 0 40 40" style="width:${CO().art?140:115}px;height:${CO().art?140:115}px">${faceSVG(CO())}</svg></span></div></div>
+   <div class="mini" style="width:150px"><span class="cf" style="width:140px;height:140px;box-shadow:0 0 0 5px ${CO().ring}"><svg viewBox="0 0 40 40" style="width:${CO().art?140:115}px;height:${CO().art?140:115}px">${faceSVG(CO(),'joy')}</svg></span></div></div>
   ${dgHTML()}
   <div class="sec">Dein Stand</div>
   <div class="stats">
