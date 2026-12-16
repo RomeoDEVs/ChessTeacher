@@ -537,6 +537,8 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     let t = `Stockfish 19 lite (kleines Netz): ${cfg}.`;
     if (i.state === "loading") t += ` Das volle Netz lädt im Hintergrund: ${Math.round(i.prog * 100)} %.`;
     else if (i.state === "failed") t += ` Das volle Netz konnte nicht geladen werden (${i.err || "Fehler"}).`;
+    else if (i.note === "crash")
+      t += " Das volle Netz ist abgeschaltet, weil der Browser beim letzten Laden abgestürzt ist. Mit „Auto“ oder „Voll“ kannst du es noch einmal versuchen.";
     else if (i.mode === "lite") t += " Das volle Netz ist abgeschaltet.";
     else if (i.blocker)
       t +=

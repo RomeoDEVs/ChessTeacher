@@ -7,7 +7,28 @@ const FULL_DIR = new URL("../engine/", import.meta.url).href,
   FULL_JS = FULL_DIR + "stockfish-19.js";
 export const FULL_CACHE = "sf19-full-v1";
 const MODE_KEY = "sl2_engMode",
-  EV_KEY = "sl2_botev";
+  TRY_KEY = "sl2_engTry", // gesetzt, solange die volle Engine startet: bleibt es stehen, ist der Browser dabei abgestürzt
+  NOTE_KEY = "sl2_engNote",
+  EV_KEY = "sl2_botev",
+  LOCK = "sl2-sf19-full";
+const ls = {
+  get(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+    } catch {}
+  },
+};
+const deErr = (e) => {
+  const m = String((e && e.message) || e || "Fehler");
+  return /fetch|network|load failed/i.test(m) ? "keine Verbindung" : /memory|alloc/i.test(m) ? "zu wenig Arbeitsspeicher" : m;
+};
 
 export function isolated() {
   try {
@@ -53,11 +74,16 @@ const fullThreads = () => Math.max(1, Math.min(12, cores() - 1));
 
 /* ---------- Volles Netz: 5 Teile laden, zusammensetzen, als Blob-URL übergeben ---------- */
 let fullMeta = null;
-export async function loadFullWasm(onProg = () => {}) {
+export async function loadFullWasm(onProg = () => {}, strict = false) {
   let cache = null;
   try {
     cache = await caches.open(FULL_CACHE);
   } catch {}
+  if (strict && cache && navigator.storage && navigator.storage.estimate && !(await cache.match(FULL_DIR + "stockfish-19.wasm.part0"))) {
+    // Auto lädt nur, wenn das Netz danach auch dauerhaft gespeichert werden kann
+    const q = await navigator.storage.estimate().catch(() => null);
+    if (q && q.quota && q.quota - (q.usage || 0) < 130e6) throw new Error("zu wenig Speicherplatz");
+  }
   if (!fullMeta) {
     const r = await fetch(FULL_DIR + "parts.json");
     if (!r.ok) throw new Error("parts.json: HTTP " + r.status);
@@ -210,8 +236,12 @@ class Core {
         // Wachhund nur für die volle Engine: lange Funkstille heißt abgestürzt (z. B. Speicher voll)
         this.last = Date.now();
         const lim = (movetime || 0) + 90000;
+        let tick = Date.now();
         wd = setInterval(() => {
-          if (Date.now() - this.last > lim) this.die(new Error("keine Antwort"));
+          const now = Date.now();
+          if (now - tick > 15000) this.last = now; // Rechner hat geschlafen oder der Tab war gedrosselt
+          tick = now;
+          if (now - this.last > lim) this.die(new Error("keine Antwort"));
         }, 5000);
       }
       this.send("setoption name UCI_LimitStrength value " + (elo ? "true" : "false"));
@@ -228,7 +258,10 @@ class Core {
             if (k === "depth") o.depth = +t[++i];
             else if (k === "multipv") o.mpv = +t[++i];
             else if (k === "nodes") o.nodes = +t[++i];
-            else if (k === "nps") o.nps = +t[++i];
+            else if (k === "nps") {
+              o.nps = +t[++i];
+              if (o.nodes > 200000) this.nps = o.nps; // gemessene Geschwindigkeit dieses Motors
+            }
             else if (k === "score") {
               const ty = t[++i],
                 v = +t[++i];
@@ -278,6 +311,17 @@ export class Engine {
     this.tok = 0;
     this.onStatus = null;
     this.loadMs = 0;
+    this.unlock = null;
+    this.trying = false;
+    if (!lite && typeof addEventListener === "function") {
+      addEventListener("online", () => {
+        if (this.fullState === "failed" && this.retry) this.applyMode();
+      });
+      // Normales Schließen oder Neuladen ist kein Absturz
+      addEventListener("pagehide", () => {
+        if (this.trying) ls.set(TRY_KEY, null);
+      });
+    }
   }
   get threads() {
     return this.cur.threads;
@@ -306,10 +350,13 @@ export class Engine {
     });
   }
   setMode(m) {
-    try {
-      localStorage.setItem(MODE_KEY, JSON.stringify(m === "full" || m === "lite" ? m : "auto"));
-    } catch {}
+    ls.set(MODE_KEY, JSON.stringify(m === "full" || m === "lite" ? m : "auto"));
+    ls.set(NOTE_KEY, null);
     this.applyMode();
+  }
+  // Hinweis für die Anzeige, z. B. "crash": nach einem Absturz beim Laden wurde auf Lite gestellt
+  get note() {
+    return ls.get(NOTE_KEY) || "";
   }
   applyMode() {
     if (this.onlyLite) return;
@@ -330,7 +377,22 @@ export class Engine {
     this.err = err;
     if (fullOwner === this) fullOwner = null;
     if (c) c.terminate();
+    if (this.unlock) this.unlock();
+    this.unlock = null;
     this.emit();
+  }
+  // Auch über mehrere Fenster hinweg nur eine volle Engine: Sperre halten, solange sie läuft
+  lockFull() {
+    if (!navigator.locks || !navigator.locks.request) return Promise.resolve(true);
+    return new Promise((res) => {
+      navigator.locks
+        .request(LOCK, { ifAvailable: true }, (lock) => {
+          if (!lock) return res(false);
+          res(true);
+          return new Promise((r) => (this.unlock = r));
+        })
+        .catch(() => res(true));
+    });
   }
   async startFull() {
     if (this.fullState === "loading" || this.fullState === "ready") return;
@@ -344,8 +406,20 @@ export class Engine {
     this.emit();
     let url = null,
       core = null;
+    this.retry = false;
     try {
+      if (!(await this.lockFull())) throw new Error("läuft schon in einem anderen Fenster");
+      if (tok !== this.tok) throw new Error("abgebrochen");
+      if (ls.get(TRY_KEY)) {
+        // Niemand hält die Sperre, aber ein früherer Start wurde nie fertig: Der Browser ist dabei abgestürzt
+        // (zu wenig Speicher). Nicht noch einmal riskieren, bis du es selbst wieder einschaltest.
+        ls.set(TRY_KEY, null);
+        ls.set(MODE_KEY, JSON.stringify("lite"));
+        ls.set(NOTE_KEY, "crash");
+        throw new Error("beim letzten Laden abgestürzt");
+      }
       let lastP = -1;
+      this.retry = true; // Ladefehler: bei neuer Verbindung noch einmal versuchen
       url = await loadFullWasm((p) => {
         this.prog = p;
         const r = Math.round(p * 100);
@@ -353,10 +427,15 @@ export class Engine {
           lastP = r;
           this.emit();
         }
-      });
+      }, getMode() === "auto");
+      this.retry = false;
       if (tok !== this.tok) throw new Error("abgebrochen");
+      ls.set(TRY_KEY, "1");
+      this.trying = true;
       core = new Core(FULL_JS + "#" + encodeURIComponent(url), { threads: fullThreads(), hash: fullHash(), full: true });
       await core.init(180000);
+      this.trying = false;
+      ls.set(TRY_KEY, null);
       if (tok !== this.tok) throw new Error("abgebrochen");
       // Erst zwischen zwei Suchen umschalten: eine laufende Suche rechnet auf lite zu Ende
       await this.run(() => {
@@ -369,20 +448,25 @@ export class Engine {
       });
     } catch (e) {
       if (core) core.terminate();
+      if (this.trying) ls.set(TRY_KEY, null);
+      this.trying = false;
       if (fullOwner === this) fullOwner = null;
+      if (this.unlock) this.unlock();
+      this.unlock = null;
       if (tok === this.tok) {
         this.fullState = "failed";
-        this.err = String((e && e.message) || e);
+        this.err = deErr(e);
       } else if (this.fullState === "loading") this.fullState = "off";
     } finally {
       if (url) URL.revokeObjectURL(url);
     }
     this.emit();
   }
-  // Suchen mit Elo-Begrenzung (schwächere Gegner) laufen immer auf lite, wie bisher
+  // Suchen mit Elo-Begrenzung und sehr flache Suchen (schwächere Gegner, schnelle Vorschau der Auswertung)
+  // laufen immer auf lite, wie bisher. Alles andere nimmt den stärksten Motor, der gerade bereit ist.
   go(fen, opts = {}) {
     return this.run(async () => {
-      const c = opts.elo ? this.lite : this.cur;
+      const c = opts.elo || (!opts.movetime && opts.depth <= 10) ? this.lite : this.cur;
       this.act = c;
       try {
         const r = await c.go(fen, opts);
@@ -392,7 +476,7 @@ export class Engine {
       } catch (e) {
         if (c !== this.full && !c.full) throw e;
         // Volle Engine ausgefallen: nie hängen bleiben, mit lite weiterrechnen
-        if (this.full === c) this.dropFull("failed", String((e && e.message) || e));
+        if (this.full === c) this.dropFull("failed", deErr(e));
         this.act = this.lite;
         const r = await this.lite.go(fen, opts);
         r.full = false;
@@ -406,9 +490,12 @@ export class Engine {
   stop() {
     (this.act || this.cur).stop();
   }
-  // Maßvoll tiefer auswerten, wenn das volle Netz mit mehreren Kernen rechnet
+  // Auswertung maßvoll tiefer, aber nur wenn das volle Netz hier schnell genug rechnet, damit sie nicht
+  // spürbar länger dauert: gemessene Knoten pro Sekunde, vor der ersten Messung nach Zahl der Kerne
   depthBonus() {
-    return this.isFull ? (this.full.threads >= 4 ? 2 : 1) : 0;
+    if (!this.isFull) return 0;
+    const n = this.full.nps || this.full.threads * 300000;
+    return n >= 5e6 ? 2 : n >= 2e6 ? 1 : 0;
   }
   info() {
     return {
@@ -421,6 +508,7 @@ export class Engine {
       prog: this.prog,
       err: this.err,
       blocker: fullBlocker(),
+      note: this.note,
       loadMs: this.loadMs,
     };
   }
