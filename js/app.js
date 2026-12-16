@@ -2500,9 +2500,12 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     };
     $$("#anp .row button[data-i]").forEach((b) => (b.onclick = () => nav(+b.dataset.i)));
     $("#best").onclick = () => {
-      const r = AN.line.recs[line.view - 1];
+      // im Nochmal-Versuch steht das Brett schon vor dem Zug: dann dessen besten Zug zeigen, nicht den des Zuges davor
+      const k = AN.retry ? AN.retry.i : line.view - 1,
+        r = AN.line.recs[k];
       if (r && r.bestUci) {
-        line.view--;
+        AN.retry = null;
+        line.view = k;
         showLine();
         board.setArrows([{ from: r.bestUci.slice(0, 2), to: r.bestUci.slice(2, 4), c: "#62a744" }]);
         drawMoves();
@@ -2557,6 +2560,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
         .filter(Boolean)
         .slice(0, 12);
       AN.tour = { list, pos: -1 };
+      AN.retry = null; // ein offener Nochmal-Versuch gehört zu einer anderen Stellung
       const st = sideStats(AN.me || "w"),
         opn = openingOf(AN.line.fens.slice(0, 31));
       line.view = 0;
