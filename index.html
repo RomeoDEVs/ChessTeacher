@@ -186,6 +186,7 @@ button.card:active{background:var(--panel)}
 .bot small{color:var(--mute);font-size:12px;line-height:1.3}
 .bot[aria-pressed=true],.bot[aria-pressed=true]:hover{border-color:var(--acc);background:var(--acc-tint)}
 .coaches{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:480px){.coaches{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .cf{width:46px;height:46px;border-radius:50%;background:#e9dcc0;display:grid;place-items:center;margin-bottom:4px;overflow:hidden}.cf svg{width:38px;height:38px}
 .think{display:none;font-size:12.5px;color:var(--warn);font-weight:600}.think.on{display:inline}.think i{animation:blink 1.2s infinite;font-style:normal}.think i:nth-child(2){animation-delay:.2s}.think i:nth-child(3){animation-delay:.4s}@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
 .seg{display:flex;gap:4px}
