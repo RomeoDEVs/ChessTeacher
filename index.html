@@ -162,6 +162,9 @@ label{cursor:default}
 .moves em{font:650 10px/1.5 var(--fb);font-style:normal;color:#fff;border-radius:var(--r1);padding:0 4px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row>*{flex:1 1 auto}
+#lacc>button{flex:0 0 40px}
+.row:has(>button[data-pg]):last-child{border-bottom:0!important;padding-bottom:0!important}.row:has(>button[data-pg]):first-child{padding-top:0!important}
+@media(min-width:821px){.row:has(>button[data-pg])>button{flex:0 0 auto}.row:has(>button[data-pg])>span:first-child{flex:0 0 150px}.row:has(>button[data-pg])>b{flex:0 0 90px}.row:has(>button[data-pg])>span:nth-child(3){flex:0 0 100px}.row:has(>button[data-pg])>span:nth-child(4){flex:0 0 150px}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;font-weight:400;font-size:14px;line-height:1.45;color:var(--ink);min-height:0}
 .card:hover{border-color:var(--line3);background:var(--panel2)}
