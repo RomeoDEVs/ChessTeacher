@@ -44,6 +44,13 @@ import { COURSES_B } from "./courses_b.js";
     },
     store.get("profile", {}),
   );
+  // Kaputte Felder im gespeicherten Profil reparieren, sonst bleibt die App beim Start stehen
+  for (const k of ["pzHist", "pzDone", "games"]) if (!Array.isArray(P[k])) P[k] = [];
+  for (const k of ["lessons", "openings"]) if (!P[k] || typeof P[k] !== "object") P[k] = {};
+  for (const k of ["myElo", "pzRating"]) if (!Number.isFinite(P[k])) P[k] = 1000;
+  for (const k of ["pzSolved", "pzTried", "streak", "best"]) if (!Number.isFinite(P[k])) P[k] = 0;
+  for (const k of ["days", "myPz"]) if (P[k] != null && !Array.isArray(P[k])) delete P[k];
+  if (P.place && !Array.isArray(P.place.games)) P.place = null;
   // Einstufung und geschätzte Elo verwerfen (Partien der Einstufung zählen dann auch nicht mehr für die Leistungs-Elo)
   function resetPlacement() {
     P.place = null;
@@ -384,7 +391,7 @@ import { COURSES_B } from "./courses_b.js";
     cur && cur.onNav && cur.onNav();
   }
   document.addEventListener("keydown", (e) => {
-    if (e.target.matches("input,textarea,select")) return;
+    if (e.target.matches && e.target.matches("input,textarea,select")) return;
     if (!line || !$("#bd")) return;
     if (e.key === "ArrowLeft") nav(line.view - 1);
     if (e.key === "ArrowRight") nav(line.view + 1);
@@ -1198,6 +1205,15 @@ import { COURSES_B } from "./courses_b.js";
     }
     if (!G) return playSetup();
     playBoard();
+    // Partie fortsetzen, die stehen blieb, weil die Ansicht verlassen wurde, während der Computer am Zug war
+    if (
+      (G.busy || G.line.recs.length) &&
+      !G.thinking &&
+      !G.ev &&
+      !G.over &&
+      new Chess(G.line.fens[G.line.fens.length - 1]).turn() !== G.me
+    )
+      botTurn();
   };
   function playSetup() {
     $("#main").innerHTML =
@@ -1471,8 +1487,12 @@ import { COURSES_B } from "./courses_b.js";
     if (g.coach) {
       coach(CO().name + " schaut sich deinen Zug an …");
       const prev = line.recs.length >= 2 ? line.recs[line.recs.length - 2].cls : null;
+      g.ev = true;
       const a1 = await evalMove(r, prev, P.myElo, g.pre && g.pre.i === i ? await g.pre.p : null);
+      g.ev = false;
       if (G !== g) return;
+      // Ansicht inzwischen verlassen: nicht in fremde Ansichten schreiben, VIEWS.play setzt die Partie beim Zurückkommen fort
+      if (line !== g.line) return;
       if (a1 && a1.lines[0]) setEval(i + 1, a1.lines[0], new Chess(r.fenAfter).turn());
       showLine();
       drawMoves();
@@ -1480,10 +1500,22 @@ import { COURSES_B } from "./courses_b.js";
       if (["brilliant", "great", "best"].includes(r.cls)) sound("good");
       else if (["mistake", "blunder", "miss"].includes(r.cls)) sound("bad");
     }
+    // während der Bewertung aufgegeben oder Zeit abgelaufen: Partie nicht ein zweites Mal beenden, Computer nicht mehr rechnen lassen
+    if (g.over) {
+      g.busy = false;
+      return;
+    }
     const c = new Chess(line.fens[line.fens.length - 1]);
     if (c.isGameOver()) {
       g.busy = false;
       return over(c);
+    }
+    // Dreifache Stellungswiederholung: ein Chess-Objekt aus der FEN kennt den Partieverlauf nicht, deshalb hier selbst zählen
+    const posKey = (f) => f.split(" ").slice(0, 4).join(" "),
+      nowKey = posKey(line.fens[line.fens.length - 1]);
+    if (line.fens.filter((f) => posKey(f) === nowKey).length >= 3) {
+      g.busy = false;
+      return endGame("Dreifache Wiederholung – Remis.", "1/2-1/2");
     }
     await botTurn();
   }
@@ -1567,7 +1599,10 @@ import { COURSES_B } from "./courses_b.js";
   }
   function endGame(t, res) {
     activity();
-    dg("g");
+    // per „Zurück“ wieder geöffnete Partie: das neue Ergebnis ersetzt das alte, sonst zählt dieselbe Partie doppelt
+    const old = G.rec ? P.games.indexOf(G.rec) : -1;
+    if (old >= 0) P.games.splice(old, 1);
+    else dg("g");
     G.over = true;
     G.result = t;
     G.res = res;
@@ -1581,6 +1616,7 @@ import { COURSES_B } from "./courses_b.js";
       elo: G.bot.e,
       me: G.me,
     });
+    G.rec = P.games[0];
     P.games = P.games.slice(0, 40);
     save();
     if (G.place) {
@@ -1647,13 +1683,17 @@ import { COURSES_B } from "./courses_b.js";
   }
   async function hint() {
     if (!G || G.place || G.over || G.busy || !line.atEnd) return;
-    const i = line.fens.length - 1;
+    const i = line.fens.length - 1,
+      g = G;
     if (new Chess(line.fen).turn() !== G.me) return;
     if (!G.pre || G.pre.i !== i) startPre();
     const a = await G.pre.p;
+    // inzwischen gezogen, zurückgenommen oder Ansicht gewechselt: Tipp gehört nicht mehr zur Stellung
+    if (G !== g || line !== g.line || line.fens.length - 1 !== i || !board) return;
     const l = a.lines[0];
     if (!l) return;
     const m = C.pvSan(line.fens[i], l.pv, 1)[0];
+    if (!m) return;
     G.hint++;
     if (G.hint === 1) {
       board.setMarks({ [m.from]: "hint" });
@@ -1702,7 +1742,9 @@ import { COURSES_B } from "./courses_b.js";
       }
       if (ok) {
         coach("Ich schaue, was der Gegner vorhat …");
+        const b0 = board;
         const [a, b] = await Promise.all([eng.go(f2, { depth: 12 }), eng.go(fen, { depth: 12 })]);
+        if (board !== b0) return; // Ansicht gewechselt
         const l = a.lines[0],
           base = b.lines[0];
         if (l && base) {
@@ -1830,6 +1872,7 @@ import { COURSES_B } from "./courses_b.js";
     }
     $("#main").innerHTML = "<p>Puzzles laden …</p>";
     await puzP;
+    if (route !== "puzzles") return; // während des Ladens woanders hingegangen
     const counts = {};
     for (const p of PUZ) for (const t of p.themes) counts[t] = (counts[t] || 0) + 1;
     const chips = Object.keys(THEMES).filter((t) => counts[t] >= 3);
@@ -1888,6 +1931,7 @@ import { COURSES_B } from "./courses_b.js";
       const iv = setInterval(() => {
         if (PZ.rush !== R || route !== "puzzles") {
           clearInterval(iv);
+          if (PZ.rush === R) PZ.rush = null; // Ansicht verlassen: Sprint abbrechen, sonst liefe er ohne Uhr weiter
           return;
         }
         const left = Math.max(0, R.end - Date.now());
@@ -1949,6 +1993,7 @@ import { COURSES_B } from "./courses_b.js";
     const side = c.turn() === "w" ? "b" : "w";
     PZ.p = { src: p, step: 1, side, failed: retry ? true : false, done: false, busy: true, hint: 0, retry };
     line = new Line(p.fen);
+    const L = line;
     board.orient = side;
     showLine();
     $("#stTop").innerHTML =
@@ -1958,7 +2003,7 @@ import { COURSES_B } from "./courses_b.js";
     if (PZ.lesson) $("#lessonInfo") && ($("#lessonInfo").textContent = `Lektion: ${PZ.lesson.n} von 5 Puzzles gelöst`);
     coach("Schau genau hin …", "Der Gegner zieht gleich.");
     await sleep(700);
-    if (!board || !line) return;
+    if (!board || line !== L) return; // anderes Puzzle oder andere Ansicht
     if (PZ.p.src !== p) return;
     const u = p.moves[0];
     const m = line.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -1977,6 +2022,7 @@ import { COURSES_B } from "./courses_b.js";
       p = pz.src,
       m = board.last,
       exp = p.moves[pz.step];
+    const L = line;
     const c = new Chess(line.fen);
     c.move({ from: m.from, to: m.to, promotion: m.promotion });
     const ok = C.uciOf(m) === exp || c.isCheckmate();
@@ -1991,7 +2037,7 @@ import { COURSES_B } from "./courses_b.js";
       if (PZ.rush) {
         coach("Daneben", "Hier die Lösung.", null, rushInfo());
         await sleep(600);
-        if (!board || !line) return;
+        if (!board || line !== L) return;
         board.setMarks({});
         showLine();
         pz.busy = false;
@@ -2015,7 +2061,7 @@ import { COURSES_B } from "./courses_b.js";
           );
         });
       await sleep(700);
-      if (!board || !line) return;
+      if (!board || line !== L) return;
       if (PZ.p !== pz) return;
       board.setMarks({});
       showLine();
@@ -2030,7 +2076,7 @@ import { COURSES_B } from "./courses_b.js";
     coach("Richtig! ✓", "Weiter so, der Gegner antwortet …", null, "", "pzOk");
     pz.busy = true;
     await sleep(550);
-    if (!board || !line) return;
+    if (!board || line !== L) return;
     if (PZ.p !== pz) return;
     const u = p.moves[pz.step];
     const r = line.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -2212,6 +2258,7 @@ import { COURSES_B } from "./courses_b.js";
       rate(false);
     }
     pz.busy = true;
+    const L = line;
     while (pz.step < pz.src.moves.length) {
       const u = pz.src.moves[pz.step];
       const m = line.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -2219,7 +2266,7 @@ import { COURSES_B } from "./courses_b.js";
       showLine(true);
       playSound(m, new Chess(line.fen));
       await sleep(700);
-      if (!board || !line) return;
+      if (!board || line !== L) return;
       if (PZ.p !== pz) return;
     }
     pz.done = true;
@@ -2238,7 +2285,13 @@ import { COURSES_B } from "./courses_b.js";
     if (arg && arg.pgn) {
       AN.pgnText = arg.pgn;
       AN.me = arg.me || null;
-      loadReview(arg.pgn);
+      if (!loadReview(arg.pgn)) {
+        // nicht lesbar oder ohne Züge: Eingabe mit Fehlermeldung zeigen statt einer kaputten Auswertung
+        AN.state = "input";
+        anInput();
+        loadReview(arg.pgn);
+        return;
+      }
     } else if (AN.state === "input" || !AN.line) return anInput();
     anBoard();
   };
@@ -2263,8 +2316,7 @@ import { COURSES_B } from "./courses_b.js";
         (b.onclick = () => {
           const g = P.games[+b.dataset.g];
           AN.me = g.me;
-          loadReview(g.pgn);
-          anBoard();
+          if (loadReview(g.pgn)) anBoard();
         }),
     );
   }
@@ -2294,7 +2346,10 @@ import { COURSES_B } from "./courses_b.js";
     const c = new Chess();
     try {
       c.loadPgn(
-        text.replace(/\b([SLTD])(?=[a-h1-8x])/g, (m) => ({ S: "N", L: "B", T: "R", D: "Q" })[m]),
+        // deutsche Figurenbuchstaben nur im Zugteil übersetzen, nicht in Kopfzeilen und Kommentaren (sonst wird aus „Läufer Leo“ „Läufer Beo“)
+        text.replace(/\[[^\]\n]*\]|\{[^}]*\}|\b([SLTD])(?=[a-h1-8x])|=([SLTD])\b/g, (m, a, pr) =>
+          a || pr ? (a ? "" : "=") + { S: "N", L: "B", T: "R", D: "Q" }[a || pr] : m,
+        ),
         { strict: false },
       );
     } catch (e) {
@@ -2436,6 +2491,7 @@ import { COURSES_B } from "./courses_b.js";
     cur = {
       onNav: anNav,
       leave() {
+        engTok++; // laufende und wartende Linien-Suchen sind ab jetzt veraltet
         if (AN.engine) {
           AN.engine = false;
           eng.stop();
@@ -2557,9 +2613,12 @@ import { COURSES_B } from "./courses_b.js";
     };
     $$("#anp .row button[data-i]").forEach((b) => (b.onclick = () => nav(+b.dataset.i)));
     $("#best").onclick = () => {
-      const r = AN.line.recs[line.view - 1];
+      // im Nochmal-Versuch steht das Brett schon vor dem Zug: dann dessen besten Zug zeigen, nicht den des Zuges davor
+      const k = AN.retry ? AN.retry.i : line.view - 1,
+        r = AN.line.recs[k];
       if (r && r.bestUci) {
-        line.view--;
+        AN.retry = null;
+        line.view = k;
         showLine();
         board.setArrows([{ from: r.bestUci.slice(0, 2), to: r.bestUci.slice(2, 4), c: "#62a744" }]);
         drawMoves();
@@ -2614,6 +2673,7 @@ import { COURSES_B } from "./courses_b.js";
         .filter(Boolean)
         .slice(0, 12);
       AN.tour = { list, pos: -1 };
+      AN.retry = null; // ein offener Nochmal-Versuch gehört zu einer anderen Stellung
       const st = sideStats(AN.me || "w"),
         opn = openingOf(AN.line.fens.slice(0, 31));
       line.view = 0;
@@ -2790,21 +2850,27 @@ import { COURSES_B } from "./courses_b.js";
       board.setArrows([{ from: r.bestUci.slice(0, 2), to: r.bestUci.slice(2, 4), c: "#62a744", o: 0.75 }]);
     anEngine();
   }
-  let engTok = 0;
+  let engTok = 0,
+    engLive = 0;
   async function anEngine() {
     const el = $("#lines");
     if (!el) return;
     el.innerHTML = "";
+    // jede frühere Linien-Suche ist ab hier veraltet, auch wenn die Linien nur ausgeschaltet wurden
+    const tok = ++engTok;
+    if (engLive) eng.stop();
     if (!AN.engine || AN.state !== "done") return;
-    const tok = ++engTok,
-      fen = line.fen;
+    const fen = line.fen;
     if (new Chess(fen).isGameOver()) return;
-    eng.stop();
+    // erst starten, wenn die Engine frei ist und nicht schon weitergeblättert wurde; sonst stauen sich Suchen bis Tiefe 30
+    await eng.run(() => {});
+    if (tok !== engTok) return;
+    engLive++;
     await eng.go(fen, {
       depth: 30,
       multipv: 3,
       onInfo: (ls) => {
-        if (tok !== engTok) return;
+        if (tok !== engTok) return eng.stop(); // veraltete Suche beendet sich selbst
         const t = new Chess(fen).turn(),
           s = t === "w" ? 1 : -1;
         if (ls[0] && line && line.fen === fen) setEval(line.view, ls[0], t);
@@ -2824,11 +2890,13 @@ import { COURSES_B } from "./courses_b.js";
         };
       },
     });
+    engLive--;
   }
   function startRetry() {
-    const r = AN.line.recs[line.view - 1];
+    // läuft schon ein Versuch, dann denselben Zug neu starten (sonst wandert jeder Klick einen Zug weiter zurück)
+    const i = AN.retry ? AN.retry.i : line.view - 1,
+      r = AN.line.recs[i];
     if (!r) return;
-    const i = line.view - 1;
     line.view = i;
     showLine();
     drawMoves();
@@ -2847,8 +2915,7 @@ import { COURSES_B } from "./courses_b.js";
     if (C.uciOf(m) === r.bestUci) {
       sound("good");
       coach("Genau! ★", "Das ist der beste Zug. Idee: " + C.fmtLine(r.fenBefore, r.bl[0].pv, 6));
-      AN.retry = null;
-      return;
+      return; // R.busy bleibt gesetzt: Brett zeigt den gefundenen Zug und bleibt gesperrt, bis man weiterblättert
     }
     if (C.uciOf(m) === C.uciOf(r.move)) {
       sound("bad");
@@ -2867,7 +2934,6 @@ import { COURSES_B } from "./courses_b.js";
     if (drop <= 5) {
       sound("good");
       coach("Gut gefunden! ✓", `Fast so stark wie der beste Zug (${C.de(C.pvSan(r.fenBefore, [r.bestUci], 1)[0].san)}).`);
-      AN.retry = null;
     } else {
       sound("bad");
       coach(
@@ -4391,6 +4457,7 @@ import { COURSES_B } from "./courses_b.js";
       cap = "";
     if (pr.puzzles) {
       await puzP;
+      if (!document.body.contains(bd.el)) return; // Lektion inzwischen verlassen
       const cand = PUZ.filter((p) => p.themes.includes(pr.puzzles[0])).sort((a, b) => a.rating - b.rating);
       const ex = cand.find((p) => p.moves.length >= 4 && p.rating < 1500) || cand[0];
       if (ex) {
@@ -4448,7 +4515,7 @@ import { COURSES_B } from "./courses_b.js";
   /* ---------- Koordinaten-Training ---------- */
   VIEWS.coords = () => {
     const st = { on: false, score: 0, target: "", t: 0, timer: null, orient: "w" };
-    line = new Line();
+    // bewusst keine Zugliste: mit einer Line würden die Pfeiltasten die Grundstellung auf das leere Brett setzen
     $("#main").innerHTML = stageHTML(
       `<div class="ph"><h2>Koordinaten-Training</h2></div><div class="pb" style="text-align:center"><div class="note">Klicke auf das Feld</div><div class="big" id="ct" style="font-size:72px;margin:6px 0">–</div>
    <div class="row" style="justify-content:center;gap:24px"><div><div class="note">Punkte</div><div class="big" id="cs">0</div></div><div><div class="note">Zeit</div><div class="big" id="cz">30</div></div></div></div>
@@ -4753,6 +4820,10 @@ import { COURSES_B } from "./courses_b.js";
     if (!g) return false;
     if (g.st) return true;
     if (onProg) plCb[i] = onProg;
+    // nur dieselbe Partie wiederverwenden: nach einer neuen Einstufung steht unter dem Index eine andere Partie
+    const pg = (plAnalyze.g = plAnalyze.g || {});
+    if (pg[i] !== g) plBusy[i] = null;
+    pg[i] = g;
     if (plBusy[i]) return plBusy[i];
     return (plBusy[i] = (async () => {
       const E = plEng();
@@ -5122,7 +5193,8 @@ import { COURSES_B } from "./courses_b.js";
             if (b) b.style.width = ((q + p) / miss.length) * 100 + "%";
           });
         }
-        if (route === "place") VIEWS.place();
+        // nur neu zeichnen, wenn wirklich alles analysiert ist (sonst Endlosschleife, die die Seite einfriert)
+        if (route === "place" && P.place === st && st.games.every((g) => g.st)) VIEWS.place();
       })();
       return;
     }

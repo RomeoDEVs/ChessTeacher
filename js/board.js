@@ -83,6 +83,8 @@ export class Board {
   }
   set(fen, { last = null, animate = false, orient } = {}) {
     const prev = this.fen;
+    // ein noch offener Umwandlungsdialog gehört zur alten Stellung: schließen und den Zug verwerfen
+    if (this.promoR) this.promoR(null);
     this.fen = fen;
     this.last = last;
     this.sel = null;
@@ -218,6 +220,7 @@ export class Board {
           const again = this.sel === s;
           if (this.pre) {
             this.pre = null;
+            this.opt.onPremove && this.opt.onPremove(null);
           }
           this.sel = s;
           this.render();
@@ -287,12 +290,13 @@ export class Board {
         return;
       }
       const t = this.sqAt(e);
-      if (d.pre) {
+      // Vorauszug nur, solange der Gegner noch am Zug ist. Hat er während des Ziehens gezogen, ist das Loslassen ein normaler Zug
+      if (d.pre && !this.canMove()) {
         if (t && t !== d.s) this.setPre(d.s, t);
         else this.render();
         return;
       }
-      if (t && t !== d.s) this.tryMove(d.s, t, true);
+      if (t && t !== d.s && this.canMove()) this.tryMove(d.s, t, true);
       else this.render();
     });
   }
@@ -310,16 +314,22 @@ export class Board {
     this.opt.onPremove && this.opt.onPremove(null);
   }
   askPromo(col) {
+    if (this.promoR) this.promoR(null);
     return new Promise((r) => {
       const p = this.promoEl;
+      const done = (v) => {
+        this.promoR = null;
+        p.style.display = "none";
+        r(v);
+      };
+      this.promoR = done;
       p.innerHTML =
         "<div>" + ["q", "r", "b", "n"].map((t) => `<button data-p="${t}">${pieceSvg(col, t)}</button>`).join("") + "</div>";
       p.style.display = "grid";
       p.onclick = (e) => {
         const b = e.target.closest("button");
         if (!b) return;
-        p.style.display = "none";
-        r(b.dataset.p);
+        done(b.dataset.p);
       };
     });
   }
@@ -332,7 +342,15 @@ export class Board {
       return;
     }
     let promo = pr;
-    if (mv[0].promotion && !promo) promo = await this.askPromo(mv[0].color);
+    if (mv[0].promotion && !promo) {
+      promo = await this.askPromo(mv[0].color);
+      // Dialog wurde verworfen (Stellung hat gewechselt) oder man darf inzwischen nicht mehr ziehen (Partie vorbei)
+      if (!promo) return;
+      if (this.opt.canMove && !this.canMove()) {
+        this.render();
+        return;
+      }
+    }
     const m = c.move({ from, to, promotion: promo });
     this.set(c.fen(), { last: m, animate: !dragged });
     playSound(m, c);
