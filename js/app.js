@@ -782,11 +782,13 @@ function opDetail(){
    ${OPMETA[o.id]?`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:14px">⚠ Typische Fehler in dieser Eröffnung</summary><ul style="margin:4px 0 0;padding-left:20px;font-size:15px">${OPMETA[o.id].mistakes.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></details><p class="note" style="margin:6px 0 0">Geeignet für Elo ${OPMETA[o.id].elo[0]}–${OPMETA[o.id].elo[1]>=3000?'Weltklasse':OPMETA[o.id].elo[1]} · Stil: ${esc(OPMETA[o.id].style)}</p>`:''}</div>
    <div class="pb" id="coach"></div>
    <div class="pb row oact" style="padding-top:0"><button class="pri" id="opNext">Nächster Zug ▶</button><button id="opPrac">Üben</button>${o.trap?'':'<button id="opQuiz">🧠 Quiz</button><button id="opVar">Abweichungen üben</button>'}</div>
+   <div class="pb" style="padding-top:0"><label class="switch"><input type="checkbox" id="opHelp" ${(P.opHelp??!(opc(o.id).prac))?'checked':''}> 🟢 Hilfspfeile beim Üben (zeigen den nächsten Zug)</label></div>
    ${(OPTRAPS[o.id]||[]).length?`<div class="pb" style="padding-top:0"><b style="font-size:14px">🪤 Fallen, die zu dieser Eröffnung gehören</b><div class="row" style="margin-top:6px">${OPTRAPS[o.id].map(t=>{const x=TRAPS.find(y=>y.id===t);return x?`<button data-trap="${t}" style="font-size:14px">${esc(x.name)}</button>`:''}).join('')}</div></div>`:''}
    <div class="pb" style="padding-top:0"><b style="font-size:14px">Bekannte Fortsetzungen (Eröffnungsbuch)</b><div class="explorer" id="exp"></div></div>
    <div class="moves" id="mv"></div>`,{evalbar:false,top:'',bottom:''});
   mountBoard({canMove:c=>OP.mode==='practice'?!OP.busy&&line.atEnd&&c.turn()===o.side:OP.mode==='free',onMove:opMove});
-  board.orient=o.side;showLine();drawMoves();opInfo();if(!o.trap){renderSteps();opStep(o.id,'read')}
+  board.orient=o.side;showLine();drawMoves();opInfo();opArrow();if(!o.trap){renderSteps();opStep(o.id,'read')}
+  OP.help=$('#opHelp').checked;$('#opHelp').onchange=e=>{OP.help=e.target.checked;P.opHelp=OP.help;save();if(!OP.help&&OP.mode==='practice')board.setArrows([]);opArrow()};
   const qb=$('#opQuiz');if(qb)qb.onclick=()=>opQuiz();$$('[data-trap]').forEach(x=>x.onclick=()=>go('openings',x.dataset.trap));
   $('#opBack').onclick=()=>{OP.sel=null;OP.drill=false;go('openings')};
   $('#opNext').onclick=()=>{if(OP.mode!=='view'){opDetail();return}nav(line.view+1)};
@@ -794,7 +796,7 @@ function opDetail(){
   const vb=$('#opVar');if(vb)vb.onclick=()=>{const fam=o.family,first=mv.slice(0,2).join(' ');
     const dv=s=>{let d=0;while(d<s.length&&s[d]===mv[d])d++;return d};const cand=LINES.filter(l=>{if(!BOOK.names[l[1]].startsWith(fam)||!l[2].startsWith(first))return false;const s=l[2].split(' ');const d=dv(s);return s.length>=6&&d<s.length&&s.length>=d+3});
     if(!cand.length)return toast('Keine Varianten gefunden');const pick=cand[Math.floor(Math.random()*cand.length)];opPractice(pick[2].split(' '),BOOK.names[pick[1]])};
-  cur={onNav(){drawMoves();opInfo()}};
+  cur={onNav(){drawMoves();opInfo();opArrow()}};
 }
 const OPTRAPS={italienisch:['legal','friedliver','schaefer'],zweispringer:['friedliver','schaefer'],vierspringer:['legal','schaefer'],schottisch:['schaefer'],wiener:['schaefer'],spanisch:['schaefer'],damengambit:['elefant','englund'],london:['englund'],slawisch:['elefant'],caro:['schaefer'],skandinavisch:['schaefer']};
 function renderSteps(){const el=$('#steps');if(!el||!OP.sel)return;const s=opc(OP.sel.id);const next=STEPS.find(([k])=>!s[k]);
@@ -814,6 +816,11 @@ function opQuiz(){const o=OP.sel,mv=o.moves.split(' '),notes=o.notes||{};const q
       sound(ok?'good':'bad');if(ok)Q.score++;await sleep(ok?900:2200);Q.lock=false;Q.k++;ask()})};
   ask()}
 function autoNote(r){const d=C.describeMove(r.move,r.fenBefore);const n=openingOf([r.fenAfter]);return (d?C.de(r.move.san)+' '+d+'.':'')+(n?(d?' ':'')+'Name der Stellung: '+n+'.':'')}
+// Hilfspfeile: beim Ansehen zeigt ein Pfeil den nächsten Zug, beim Üben (zuschaltbar) den erwarteten eigenen Zug
+function opArrow(){if(!board||!OP.sel)return;
+  if(OP.mode==='view'){const r=line.recs[line.view];board.setArrows(r?[{from:r.move.from,to:r.move.to,c:r.move.color==='w'?'#4a86e0':'#e8a33a',o:.75}]:[]);return}
+  if(OP.mode==='practice'){board.setArrows([]);const exp=OP.target[line.recs.length];if(!OP.help||!exp||OP.busy||new Chess(line.fen).turn()!==OP.sel.side){return}
+    try{const m=new Chess(line.fen).move(exp);board.setArrows([{from:m.from,to:m.to,c:'#3ea87a',o:.6}])}catch{}}}
 function opInfo(){if(OP.mode==='quiz')return;const o=OP.sel,i=line.view-1;const n=openingOf(line.fens.slice(0,line.view+1));
   if(OP.mode==='view'){const r=line.recs[i];
     if(!r)coach('Los geht’s','Klick auf „Nächster Zug“ und lies zu jedem wichtigen Zug die Erklärung.');
@@ -844,21 +851,21 @@ async function opMove(){
 async function opAuto(){const o=OP.sel;
   while(line.recs.length<OP.target.length&&new Chess(line.fen).turn()!==o.side){OP.busy=true;await sleep(500);if(!board||!line)return;const m=line.push(OP.target[line.recs.length]);showLine(true);drawMoves();playSound(m,new Chess(line.fen));
     const n=(OP.notes&&OP.notes[line.recs.length-1]);if(OP.dev&&OP.dev.i===line.recs.length-1)coach(`Abweichung: ${C.de(m.san)}`,`Hier verlässt der Gegner die Hauptvariante${OP.dev.main?' (dort kommt '+C.de(OP.dev.main)+')':''}. Merke dir die richtige Antwort darauf – genau solche Züge kommen in echten Partien.`);else if(n)coach(`Gegner: ${C.de(m.san)}`,n)}
-  OP.busy=false;
-  if(line.recs.length>=OP.target.length){const ok=OP.mist===0;sound('good');
-    coach(ok?'Perfekt! 🎉':'Geschafft!',ok?'Alle Züge richtig. Übe morgen nochmal, dann sitzt es.':`Mit ${OP.mist} Fehler${OP.mist>1?'n':''}. Übe die Variante gleich nochmal.`,null,
+  OP.busy=false;opArrow();
+  if(line.recs.length>=OP.target.length){const ok=OP.mist===0&&!OP.help;sound('good');
+    coach(ok?'Perfekt! 🎉':'Geschafft!',ok?'Alle Züge richtig. Übe morgen nochmal, dann sitzt es.':OP.help?'Mit Hilfspfeilen durchgespielt. Jetzt schalte die Hilfspfeile aus und spiel die Züge aus dem Gedächtnis. Erst dann zählt der Lernschritt.':`Mit ${OP.mist} Fehler${OP.mist>1?'n':''}. Übe die Variante gleich nochmal.`,null,
      `<p class="tip">${esc(OP.name||OP.sel.name)}</p><p><button class="pri" id="opPlay">Ab hier gegen den Computer weiterspielen</button></p>`);
-    if(OP.drill&&!o.trap){const d=(P.drill=P.drill||{})[o.id]||{n:0,ok:0};d.n++;if(ok)d.ok++;P.drill[o.id]=d;save();dg('l');
+    if(OP.drill&&!o.trap&&!OP.help){const d=(P.drill=P.drill||{})[o.id]||{n:0,ok:0};d.n++;if(ok)d.ok++;P.drill[o.id]=d;save();dg('l');
       const bb=$('#coach .bubble');if(bb)bb.insertAdjacentHTML('beforeend',`<p class="note">Beherrschung ${esc(o.name)}: <b>${mastery(o.id)} %</b></p><p><button class="pri" id="drillNx">🏋️ Nächste Drill-Aufgabe</button></p>`);const nx=$('#drillNx');if(nx)nx.onclick=drillNext}
     if(ok&&!o.trap){opStep(o.id,OP.isVar?'var':'prac');(P.oprev=P.oprev||{})[o.id]=Date.now();save()}
     const pb=$('#opPlay');if(pb)pb.onclick=()=>{if(!o.trap)opStep(o.id,'play');const L=new Line();for(const r of line.recs)L.push(r.move.san);const bi=BOTS.findIndex(b=>b.e>=P.myElo);
       G={line:L,me:o.side,bot:BOTS[bi<0?3:bi],coach:true,over:false,id:Date.now(),pre:null,hint:0};go('play');if(new Chess(L.fen).turn()!==o.side)botTurn()};
-    if(!OP.isVar){const s=opState(o.id)||{n:0,last:0};P.openings[o.id]={n:ok?s.n+1:Math.max(1,s.n),last:Date.now()};save();activity()}}}
+    if(!OP.isVar&&!OP.help){const s=opState(o.id)||{n:0,last:0};P.openings[o.id]={n:ok?s.n+1:Math.max(1,s.n),last:Date.now()};save();activity()}}}
 function mastery(id){const d=(P.drill||{})[id];if(!d)return 0;return Math.round(100*d.ok/(d.n+1))}
 function drillPool(){const R=P.recOps||REPERTOIRE.find(r=>P.myElo<r.max)||REPERTOIRE[REPERTOIRE.length-1];const ids=new Set([R.w[0],R.e4[0],R.d4[0]]);
   for(const id of Object.keys(P.opc||{}))if(OPENINGS.some(o=>o.id===id))ids.add(id);return [...ids].filter(id=>OPENINGS.some(o=>o.id===id))}
 async function drillNext(){const pool=drillPool();const w=pool.map(id=>1.2-mastery(id)/100);let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while(r>w[k]&&k<w.length-1){r-=w[k];k++}
-  const id=pool[k],old=$('#opPrac');go('openings',id);for(let t=0;t<60&&!(OP.sel&&OP.sel.id===id&&$('#opPrac')&&$('#opPrac')!==old&&board);t++)await sleep(50);if(!OP.sel||!$('#opPrac')||$('#opPrac')===old||!board)return;OP.drill=true;
+  const id=pool[k],old=$('#opPrac');go('openings',id);for(let t=0;t<60&&!(OP.sel&&OP.sel.id===id&&$('#opPrac')&&$('#opPrac')!==old&&board);t++)await sleep(50);if(!OP.sel||!$('#opPrac')||$('#opPrac')===old||!board)return;OP.drill=true;OP.help=false;if($('#opHelp'))$('#opHelp').checked=false;
   if(mastery(id)>=50&&Math.random()<.6&&$('#opVar'))$('#opVar').click();else $('#opPrac').click()}
 function opPractice(moves,name){line=new Line();OP.line=line;OP.mode='practice';OP.target=moves;{const mm=OP.sel.moves.split(' ');let d=0;while(d<moves.length&&moves[d]===mm[d])d++;OP.dev=name&&d<moves.length?{i:d,main:mm[d]}:null}OP.mist=0;OP.wrongHere=false;OP.notes=name?null:OP.sel.notes;OP.isVar=!!name;OP.name=name;
   board.orient=OP.sel.side;showLine();drawMoves();explorer();
