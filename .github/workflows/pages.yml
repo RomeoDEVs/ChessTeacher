@@ -24,5 +24,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - name: Kurz warten, bis das hochgeladene Paket bei GitHub sichtbar ist
+        run: sleep 15
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -1595,7 +1595,8 @@ import { COURSES_B } from "./courses_b.js";
     const gl = g.line || line; // Zugliste DIESER Partie, auch wenn inzwischen eine andere Ansicht offen ist
     const f = gl.fens[gl.fens.length - 1];
     g.thinking = true;
-    $$(".think").forEach((e) => e.classList.add("on"));
+    const bs = g.me === "w" ? "b" : "w"; // nur beim Gegner anzeigen, nicht neben dem eigenen Namen
+    $$(".think").forEach((e) => e.classList.toggle("on", e.dataset.th === bs));
     const u = await botMove(f, g.bot.e);
     g.thinking = false;
     $$(".think").forEach((e) => e.classList.remove("on"));
