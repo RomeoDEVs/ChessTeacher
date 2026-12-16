@@ -58,7 +58,16 @@ export function getMode() {
 // Darf dieses Gerät das volle Netz laden? Gibt "" zurück, wenn ja, sonst den Grund.
 export function fullBlocker(mode = getMode()) {
   if (mode === "lite") return "abgeschaltet";
-  if (!isolated()) return "braucht die installierte App";
+  if (!isolated()) {
+    // Ohne Cross-Origin-Isolation gibt es keinen gemeinsamen Speicher für mehrere Kerne
+    let emb = false;
+    try {
+      emb = self.top !== self;
+    } catch {
+      emb = true;
+    }
+    return emb ? "läuft nur in der installierten App oder direkt auf der Webseite" : "dieser Browser erlaubt hier keine Mehrkern-Berechnung";
+  }
   if (typeof caches === "undefined" && mode !== "full") return "kein Zwischenspeicher";
   if (mode === "full") return "";
   if (isMobile()) return "Mobilgerät";
@@ -88,8 +97,13 @@ export async function loadFullWasm(onProg = () => {}, strict = false) {
     if (q && q.quota && q.quota - (q.usage || 0) < 130e6) throw new Error("zu wenig Speicherplatz");
   }
   if (!fullMeta) {
-    const r = await fetch(FULL_DIR + "parts.json");
-    if (!r.ok) throw new Error("parts.json: HTTP " + r.status);
+    const u = FULL_DIR + "parts.json";
+    let r = cache ? await cache.match(u) : null;
+    if (!r) {
+      r = await fetch(u);
+      if (!r.ok) throw new Error("parts.json: HTTP " + r.status);
+      if (cache) cache.put(u, r.clone()).catch(() => {});
+    }
     fullMeta = await r.json();
   }
   const meta = fullMeta,
@@ -513,6 +527,7 @@ export class Engine {
       prog: this.prog,
       err: this.err,
       blocker: fullBlocker(),
+      iso: isolated(),
       note: this.note,
       loadMs: this.loadMs,
     };
@@ -525,7 +540,7 @@ export class Engine {
     if (this.onlyLite) return s;
     if (this.fullState === "loading") s += ` · Volles Netz lädt … ${Math.round(this.prog * 100)} %`;
     else if (this.fullState === "failed") s += " · volles Netz nicht geladen (" + (this.err || "Fehler") + ")";
-    else if (getMode() === "full" && fullBlocker()) s += " · volles Netz " + fullBlocker();
+    else if (getMode() === "full" && fullBlocker()) s += " · volles Netz: " + fullBlocker();
     return s;
   }
 }

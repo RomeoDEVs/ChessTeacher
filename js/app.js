@@ -541,10 +541,9 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       t += " Das volle Netz ist abgeschaltet, weil der Browser beim letzten Laden abgestürzt ist. Mit „Auto“ oder „Voll“ kannst du es noch einmal versuchen.";
     else if (i.mode === "lite") t += " Das volle Netz ist abgeschaltet.";
     else if (i.blocker)
-      t +=
-        i.blocker === "braucht die installierte App"
-          ? " Das volle Netz (99 MB, einmaliger Download) läuft nur in der installierten App oder direkt auf der Webseite."
-          : ` Auto lädt das volle Netz hier nicht (${i.blocker}). Mit „Voll“ kannst du es trotzdem laden (99 MB).`;
+      t += !i.iso
+        ? ` Das volle Netz (99 MB, einmaliger Download) geht hier nicht: ${i.blocker}.`
+        : ` Auto lädt das volle Netz hier nicht (${i.blocker}). Mit „Voll“ kannst du es trotzdem laden (99 MB).`;
     return t;
   }
   function engSetupHTML() {
