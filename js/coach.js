@@ -121,7 +121,7 @@ export function describeMove(m, fenBefore) {
   if (m.san.includes("+")) parts.push("gibt Schach");
   const mv = +fenBefore.split(" ")[5];
   if (!parts.length && mv <= 12 && ["n", "b"].includes(m.piece) && (m.from[1] === "1" || m.from[1] === "8"))
-    parts.push("entwickelt eine Figur");
+    parts.push("entwickelt eine Leichtfigur");
   if (!parts.length && m.piece === "p" && ["d4", "e4", "d5", "e5", "c4", "c5"].includes(m.to) && mv <= 10)
     parts.push("kämpft um das Zentrum");
   if (!parts.length) {
@@ -139,12 +139,12 @@ export function describeMove(m, fenBefore) {
 export function tipFor(elo, k) {
   if (!["inacc", "mistake", "blunder", "miss"].includes(k)) return "";
   if (k === "miss")
-    return "Wenn der Gegner gerade gezogen hat, frag zuerst: Was ist jetzt ungedeckt? Welches Schach oder welcher Schlag gewinnt etwas?";
+    return "Frag nach jedem Zug des Gegners zuerst: Was hat er damit aufgegeben? Steht jetzt etwas ungedeckt, und gewinnt ein Schach oder ein Schlagzug etwas?";
   if (elo < 1200)
-    return "Prüfe vor jedem Zug: Welche Schachs, Schläge und Drohungen hat der Gegner danach? Erst wenn du alle beantworten kannst, ziehst du.";
-  if (elo < 1600) return "Zähle bei Schlagabtausch Angreifer und Verteidiger und rechne die Folge bis zu einer ruhigen Stellung.";
-  if (elo < 2000) return "Frag dich vor dem Zug, was der Gegner will (Prophylaxe), und vergleiche zwei, drei Kandidatenzüge.";
-  return "Suche erzwingende Züge für beide Seiten und prüfe die Endstellung deiner Variante noch einmal mit frischem Blick.";
+    return "Prüf vor jedem Zug drei Dinge: Welche Schachs, welche Schlagzüge und welche Drohungen hat der Gegner danach? Zieh erst, wenn du auf alle eine Antwort hast.";
+  if (elo < 1600) return "Zähl bei jedem Abtausch Angreifer und Verteidiger und rechne die Schlagfolge zu Ende, bis kein Schach und kein Schlagzug mehr folgt.";
+  if (elo < 2000) return "Frag dich vor dem Zug, was der Gegner als Nächstes will (Prophylaxe), und vergleich zwei oder drei Kandidatenzüge, statt den ersten brauchbaren zu spielen.";
+  return "Such zuerst die erzwingenden Züge beider Seiten und prüf die Endstellung deiner Variante mit frischem Blick: Hängt dort etwas, gibt es einen Zwischenzug?";
 }
 export function explain(r, c, opening) {
   const m = r.move,
@@ -153,30 +153,30 @@ export function explain(r, c, opening) {
   const good = ["brilliant", "great", "best", "excellent", "good", "book"].includes(c.k);
   if (c.k === "book")
     parts.push(
-      `Ein bekannter Eröffnungszug${opening ? " (" + opening + ")" : ""}. ${describeMove(m, r.fenBefore) ? "Er " + describeMove(m, r.fenBefore) + "." : ""}`,
+      `Ein bewährter Theoriezug${opening ? " (" + opening + ")" : ""}. ${describeMove(m, r.fenBefore) ? "Er " + describeMove(m, r.fenBefore) + "." : ""}`,
     );
   else if (c.k === "brilliant")
     parts.push(
-      `${de(m.san)} opfert ${AKK[m.piece]} auf ${m.to}. Er sieht hängend aus, aber das Schlagen hilft dem Gegner nicht: ${fmtLine(r.fenAfter, r.al.pv, 6)}.`,
+      `${de(m.san)} opfert ${AKK[m.piece]} auf ${m.to}. Die Figur scheint zu hängen, aber das Schlagen bringt dem Gegner nichts ein. Beste Fortsetzung: ${fmtLine(r.fenAfter, r.al.pv, 6)}.`,
     );
   else if (c.k === "great")
     parts.push(
-      `Der einzige Zug, der die Stellung hält oder gewinnt. Alles andere war deutlich schlechter.${describeMove(m, r.fenBefore) ? " Er " + describeMove(m, r.fenBefore) + "." : ""}`,
+      `Der einzige gute Zug in dieser Stellung. Jede Alternative wäre deutlich schlechter gewesen.${describeMove(m, r.fenBefore) ? " Er " + describeMove(m, r.fenBefore) + "." : ""}`,
     );
   else if (good) {
     const d = describeMove(m, r.fenBefore);
     parts.push(
       (c.k === "best"
-        ? "Genau der Zug der Engine."
+        ? "Der beste Zug, genau die erste Wahl der Engine."
         : c.k === "excellent"
           ? "Fast so gut wie der beste Zug."
-          : "Solide, aber es gab Stärkeres.") + (d ? " Er " + d + "." : ""),
+          : "Spielbar, aber es gab einen stärkeren Zug.") + (d ? " Er " + d + "." : ""),
     );
   }
   if (!good) {
     if (c.allowsMate) {
       const mt = r.al.mate || 1;
-      parts.push(`Das erlaubt Matt in ${Math.abs(mt)}: ${fmtLine(r.fenAfter, r.al.pv, Math.min(9, Math.abs(mt) * 2))}.`);
+      parts.push(`Der Zug lässt ein Matt in ${Math.abs(mt)} zu: ${fmtLine(r.fenAfter, r.al.pv, Math.min(9, Math.abs(mt) * 2))}.`);
     } else {
       const a = c.after,
         mine = a
@@ -207,18 +207,18 @@ export function explain(r, c, opening) {
           );
         if (targets.length >= 2)
           s += " (Doppelangriff auf " + targets.map((p) => NAME[p.type] + " " + p.square).join(" und ") + ")";
-        if (c.matLoss >= 1) s += ` und gewinnt ${c.matLoss === 1 ? "einen Bauern" : c.matLoss + " Bauerneinheiten"} Material`;
+        if (c.matLoss >= 1) s += ` und gewinnt Material im Wert von ${c.matLoss === 1 ? "einem Bauern" : c.matLoss + " Bauern"}`;
         parts.push(s + ": " + fmtLine(r.fenAfter, r.al.pv, 5) + ".");
       }
     }
-    if (c.k === "miss") parts.push("Der vorige Zug des Gegners war ein Fehler, den man hätte bestrafen können.");
+    if (c.k === "miss") parts.push("Der Gegner hatte mit seinem letzten Zug gepatzt, und diese Chance bleibt hier ungenutzt.");
     const pr = principle(m, r.fenBefore, bestM);
     if (pr) parts.push(pr);
     if (bestM) {
       const d = describeMove(bestM, r.fenBefore);
       const bl = r.bl[0];
       parts.push(
-        `Besser war ${de(bestM.san)}${bl.mate > 0 ? ", das setzt in " + bl.mate + " Zügen matt" : d ? ", das " + d : ""}. Idee: ${fmtLine(r.fenBefore, bl.pv, 5)}.`,
+        `Besser war ${de(bestM.san)}${bl.mate > 0 ? ", das erzwingt Matt in " + bl.mate + " und beendet die Partie" : d ? ", das " + d : ""}. Idee: ${fmtLine(r.fenBefore, bl.pv, 5)}.`,
       );
     }
   } else if (c.k === "good" && bestM && uciOf(m) !== r.bl[0].pv[0]) {
@@ -233,12 +233,12 @@ function principle(m, fen, bestM) {
   if (bestM && (bestM.flags.includes("k") || bestM.flags.includes("q")))
     return "Prinzip: Bring deinen König früh mit der Rochade in Sicherheit.";
   if (m.piece === "q" && !m.captured && mv <= 8)
-    return "Prinzip: Die Dame zu früh zu ziehen kostet Zeit, weil der Gegner sie mit Entwicklungszügen angreifen kann.";
+    return "Prinzip: Zieh die Dame nicht zu früh. Der Gegner greift sie mit Entwicklungszügen an und gewinnt dabei Zeit.";
   if (m.piece === "k" && !m.flags.includes("k") && !m.flags.includes("q"))
-    return "Prinzip: Ein Königszug in der Eröffnung kostet das Rochaderecht.";
+    return "Prinzip: Ein Königszug in der Eröffnung kostet das Rochaderecht, und der König bleibt in der Mitte stehen.";
   if (m.piece === "p" && !m.captured && "abgh".includes(m.from[0]) && mv <= 8)
-    return "Prinzip: Randbauernzüge in der Eröffnung kosten Zeit. Entwickle lieber Springer und Läufer.";
+    return "Prinzip: Züge mit den Flügelbauern kosten in der Eröffnung Zeit. Entwickle lieber Springer und Läufer.";
   if (bestM && ["n", "b"].includes(bestM.piece) && (bestM.from[1] === "1" || bestM.from[1] === "8") && !bestM.captured)
-    return "Prinzip: Entwickle zuerst deine Leichtfiguren.";
+    return "Prinzip: Entwickle in der Eröffnung zuerst deine Leichtfiguren, also Springer und Läufer.";
   return "";
 }

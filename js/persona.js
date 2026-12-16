@@ -135,7 +135,7 @@ export const COACHES={
       'Die Partie ist vorbei. Das Lernen fängt an.',
       'Ich habe mir alles gemerkt. Fangen wir vorn an.',
       'Achte auf die Wendepunkte. Der Rest ist Beiwerk.',
-      'Drei Stellungen merken reicht. Welche, zeige ich dir.',
+      'Wenige Stellungen merken reicht. Welche, zeige ich dir.',
       'Schau genau hin. Hier steht, was du morgen besser machst.'],
     pzOk:[
       'Richtig.',
@@ -185,7 +185,7 @@ export const COACHES={
       'So steht es im Buch.',
       'Ja. Weiter im Text.'],
     opFail:[
-      'Nicht der Zug. Was will die Eröffnung an dieser Stelle?',
+      'Nicht der Zug. Worauf zielt die Eröffnung?',
       'Falsch. Denk an den Plan, nicht an das Bild.',
       'Nein. Zentrum, Entwicklung, König: Was davon fehlt gerade?',
       'Daneben. Welche Idee stand in diesem Kapitel im Mittelpunkt?',
@@ -252,7 +252,7 @@ export const COACHES={
       'Rochade. Ob der Platz taugt, zeigt die Partie.'],
     promo:[
       'Umwandlung. Der Bauer hat seinen Weg gemacht.',
-      'Letzte Reihe erreicht. Neue Figur.',
+      'Angekommen. Die neue Figur muss sich erst beweisen.',
       'Aus klein wird groß. Rechne weiter.',
       'Umgewandelt. Ein langer Marsch ist zu Ende.',
       'Ein Bauer weniger, eine Figur mehr.'],
@@ -296,7 +296,7 @@ export const COACHES={
       'Solide! Kann man spielen. Es gab allerdings noch einen Feineren.',
       'Ordentlicher Zug. Kein Feuerwerk, aber auch kein Brand.',
       'Geht klar. Der Schönheitspreis wandert diesmal woandershin.',
-      'Gut gespielt. Etwas mehr war drin, such beim nächsten Mal noch einen Kandidaten.',
+      'Gut gespielt. Ein bisschen mehr war drin, die Stellung hatte noch ein Ass im Ärmel.',
       'Passt. Applaus in Zimmerlautstärke.'],
     book:[
       'Theorie! Da hat jemand seine Hausaufgaben gemacht.',
@@ -314,7 +314,7 @@ export const COACHES={
       'Autsch. Das war ein Fehler, und ich habe ihn kommen sehen. Also danach.',
       'Oh nein. Da kippt gerade etwas in die falsche Richtung.',
       'Fehler! Frag dich vor dem Ziehen: Was antwortet der Gegner am liebsten?',
-      'Das tut dem Kommentator weh. Schau, was der Gegner jetzt bekommt.',
+      'Das tut dem Kommentator weh. Welche Antwort des Gegners hattest du nicht auf dem Zettel?',
       'Stopp, Zeitlupe: Genau hier ist es passiert. Merk dir die Stelle.',
       'Ich sage es ungern, aber das war daneben. Erst Drohungen prüfen, dann ziehen!',
       'Fehlerteufel im Studio! Welche gegnerische Idee hast du übersehen?',
@@ -332,7 +332,7 @@ export const COACHES={
       'Nein! Ein Patzer! Ich muss kurz das Mikro weglegen.',
       'Und da ist er, der Patzer. Passiert den Besten, heute eben uns.',
       'Ich schaue kurz weg. Ich schaue wieder hin. Es ist immer noch ein Patzer.',
-      'Uiuiui. Das war teuer. Vor jedem Zug einmal fragen: Was hängt, was droht?',
+      'Uiuiui, das kostet! Vor dem nächsten Zug einmal durchzählen: Was hängt, was droht?',
       'Patzer! Die gute Nachricht: Aus genau solchen Zügen lernt man am meisten.',
       'Drama im Studio! Atme durch, und prüf beim nächsten Zug erst die Antworten des Gegners.',
       'Das habe selbst ich kommen sehen, und ich übersehe sonst meinen eigenen Kaffee.',
@@ -374,7 +374,7 @@ export const COACHES={
       'Moment! Der Gegner hat hier gepatzt. Hast du die Strafe gefunden?',
       'Geschenkalarm! Hier lässt der Gegner etwas liegen.',
       'Da wackelt der Gegner. Genau in solchen Momenten musst du zuschlagen!',
-      'Zeitlupe bitte: An dieser Stelle geht beim Gegner etwas schief.',
+      'Standbild, bitte: An dieser Stelle geht beim Gegner etwas schief.',
       'Der Gegner stolpert! Merk dir, wie die Bestrafung aussieht.'],
     quizOk:[
       'Quiz bestanden! Du kennst nicht nur die Züge, du verstehst sie.',
@@ -420,7 +420,7 @@ export const COACHES={
       'Serie! Du bist heiß gelaufen, bitte nicht anfassen!',
       'Noch eins! Und noch eins! Wer soll dich denn stoppen?',
       'Das ist eine Serie! Ich komme mit dem Zählen kaum hinterher.',
-      'Lauf, lauf, lauf! Aber weiter sauber rechnen, Serien reißen beim Hudeln.',
+      'Lauf, lauf, lauf! Aber weiter sauber rechnen, Serien reißen, wenn man hetzt.',
       'Schon wieder gelöst! Langsam wird es unheimlich.'],
     hello:[
       'Da bist du ja! Das Studio ist bereit, was steht heute auf dem Programm?',
@@ -445,7 +445,7 @@ export const COACHES={
       'Und der nächste!',
       'Läuft wie geprobt!'],
     opFail:[
-      'Halt, das war nicht der Zug! Was ist die Idee der Eröffnung an dieser Stelle?',
+      'Halt, Regieanweisung! Das war nicht der Zug. Worum kämpft diese Eröffnung gerade?',
       'Nicht ganz! Denk an Zentrum, Entwicklung und König. Was braucht die Stellung?',
       'Daneben, aber kein Drama. Welchen Plan hatten wir in diesem Kapitel?',
       'Das Drehbuch sagt etwas anderes. Überleg, welcher Zug den Plan fortsetzt.',
@@ -476,7 +476,7 @@ export const COACHES={
       'Pensum voll! Morgen um dieselbe Zeit, ich bringe die Stimme mit.'],
     placeStart:[
       'Einstufung! Ab jetzt bin ich still. Das fällt mir schwerer als dir die Partie.',
-      'Kein Tipp, kein Kommentar, Gegner unbekannt. Spiel einfach dein Spiel!',
+      'Kein Tipp, kein Kommentar, Gegner unbekannt. Klingt nach Krimi, ist aber nur Schach!',
       'Prüfungsmodus! Ich halte mir selbst den Mund zu. Viel Erfolg!',
       'Wie stark der Gegner ist, verrate ich nicht. Ich weiß es selbst nicht. Angeblich.',
       'Jetzt gilt es! Spiel ruhig und sorgfältig, ich drücke stumm die Daumen.'],
@@ -522,7 +522,7 @@ export const COACHES={
       'Schluss in dieser Partie. Die nächste gehört wieder uns!',
       'Handtuch geworfen. Kurz durchatmen, dann schauen wir uns den Wendepunkt an.',
       'Aufgegeben. Für das nächste Mal: Schlechte Stellungen zäh zu verteidigen ist auch Training.']}},
-  lina:{name:'Jonas',art:m=>human('lina',m),ring:'#4a86e0',short:'Geduldig, ermutigend, erklärt alles',desc:'Ideal für Einsteiger: lobt ehrlich, erklärt Fehler freundlich und gibt dir zu jedem eine Denkhilfe mit.',rate:.98,pitch:1.05,lines:{
+  lina:{name:'Jonas',art:m=>human('lina',m),ring:'#4a86e0',short:'Geduldig, ermutigend, erklärt gern',desc:'Ideal für Einsteiger: lobt ehrlich, erklärt Fehler freundlich und gibt dir zu jedem eine Denkhilfe mit.',rate:.98,pitch:1.05,lines:{
     brilliant:[
       'Wunderschön! Du hast Material geopfert und dafür etwas Wertvolleres bekommen.',
       'Ein echtes Opfer, und es ist richtig. Darauf darfst du stolz sein.',
@@ -589,7 +589,7 @@ export const COACHES={
     blunder:[
       'Das passiert jedem. Atme durch und prüf vor jedem Zug: Was greift mein Gegner an?',
       'Ein grober Patzer, aber kein Weltuntergang. Wir schauen uns an, wie du ihn vermeidest.',
-      'Oh, das war teuer. Ein kurzer Blick vor dem Ziehen hilft: Schach, Schlagen, Drohung.',
+      'Oh, das kostet leider viel. Ein kurzer Blick vor dem Ziehen hilft: Schach, Schlagen, Drohung.',
       'Das tut kurz weh. Aus genau diesen Zügen lernst du am meisten.',
       'Nicht ärgern. Zähl vor dem Ziehen einmal nach, ob deine Figuren sicher stehen.',
       'Ein großer Fehler. Lass dir beim nächsten Zug ruhig etwas mehr Zeit.',
@@ -627,7 +627,7 @@ export const COACHES={
       'Unentschieden. Lass uns schauen, ob es noch eine Gewinnidee gab.',
       'Ein Remis! Am Ende konnte keiner von euch mehr herausholen.',
       'Geteilter Punkt. In der Auswertung siehst du, welche Momente wichtig waren.',
-      'Remis. Das zeigt, dass du mithalten kannst.'],
+      'Remis. Auch aus einem halben Punkt kannst du viel lernen.'],
     oppBad:[
       'Hier hat dein Gegner einen Fehler gemacht. Schau, wie man ihn ausnutzen kann.',
       'Das war ein schwacher Zug deines Gegners. Erkennst du, was er übersehen hat?',
@@ -780,7 +780,7 @@ export const COACHES={
       'Die Partie ist vorbei. Sei nicht enttäuscht, in der Auswertung steckt viel zum Lernen.',
       'Aufgegeben. Lass uns nachsehen, an welcher Stelle es schwierig wurde.',
       'Manchmal ist Schluss. Wichtig ist, dass du morgen wieder am Brett sitzt.']}},
-  sam:{name:'Sam',art:m=>human('sam',m),ring:'#f0b63a',short:'Entspannt, Urlaubslaune, klare Ansagen',desc:'Nimmt Schach locker und erklärt mit Bildern aus dem Alltag. Kein Stress, aber immer ein klarer Plan.',rate:1,pitch:.95,lines:{
+  sam:{name:'Sam',art:m=>human('sam',m),ring:'#f0b63a',short:'Entspannt, aber mit klaren Ansagen',desc:'Nimmt Schach locker und erklärt mit Bildern aus dem Alltag. Kein Stress, aber immer ein klarer Plan.',rate:1,pitch:.95,lines:{
     brilliant:[
       'Hui! Der Zug schmeckt wie das erste Eis im Urlaub. Brillant!',
       'Stark. Du gibst Material her wie Trinkgeld und bekommst die ganze Bar dafür.',
@@ -803,7 +803,7 @@ export const COACHES={
       'Genau so. Sitzt wie ein gut gepackter Koffer.',
       'Der beste Zug, ohne Schwitzen. So soll es sein.'],
     excellent:[
-      'Sehr schön, läuft bei dir. Fast der beste Zug.',
+      'Läuft bei dir. Das war nur einen Wimpernschlag vom besten Zug entfernt.',
       'Fast perfekt. Der Unterschied ist ein Sandkorn im Schuh.',
       'Starker Zug. Nur ein Hauch am Optimum vorbei.',
       'Das ist Kaffee mit fast perfektem Schaum. Sehr gut.',
@@ -838,7 +838,7 @@ export const COACHES={
     miss:[
       'Da lag eine Kokosnuss vor deinen Füßen, und du bist drübergestiegen. Chance verpasst.',
       'Der Gegner hat die Tür offen gelassen, und du bist am Haus vorbeigeschlendert.',
-      'Verpasst. Nach jedem Gegnerzug kurz fragen: Was hat er gerade liegen lassen?',
+      'Nicht zugegriffen. Wenn der andere zieht, kurz fragen: Was hat er gerade liegen lassen?',
       'Das war das Angebot des Tages, und du bist an der Kasse vorbeigelaufen.',
       'Da war mehr drin. Wenn der Gegner patzt, erst Schachs und Schläge anschauen.',
       'Der Bus stand an der Haltestelle, und du hast aufs Handy geschaut.',
@@ -883,13 +883,13 @@ export const COACHES={
     draw:[
       'Remis. Fair geteilt.',
       'Unentschieden. Jeder zahlt sein Getränk selbst.',
-      'Remis. Schau nach, ob irgendwo noch mehr für dich drin war.',
+      'Remis. Beim nächsten Mal bestellen wir den ganzen Punkt.',
       'Halbe Portion für jeden. Damit kann man leben, oder?',
       'Punkt geteilt wie eine Pizza. Jeder bekommt seine Hälfte.'],
     oppBad:[
       'Dein Gegner hat hier etwas liegen lassen. Hast du zugegriffen?',
       'Hier hat der andere nicht aufgepasst. Solche Momente musst du mitnehmen.',
-      'Der Gegner lässt das Portemonnaie auf dem Tisch liegen. Schau, wie man das bestraft.',
+      'Der Gegner geht ohne Schirm aus dem Haus, und es zieht zu. Schau, wie man das ausnutzt.',
       'An der Stelle patzt der Gegner. Merk dir das Muster, das kommt wieder.',
       'Fehler beim Gegner. Immer kurz prüfen, ob es etwas zu holen gibt.'],
     quizOk:[
@@ -897,7 +897,7 @@ export const COACHES={
       'Quiz bestanden, ganz ohne Schweiß.',
       'Passt. Wer den Plan kennt, braucht keinen Spickzettel.',
       'Bestanden. Das Wissen ist jetzt im Handgepäck.',
-      'Sehr gut. In ein paar Tagen noch mal auffrischen, dann bleibt es.'],
+      'Sehr gut. Frisch halten wie Brot: in ein paar Tagen noch mal ran.'],
     quizFail:[
       'Daneben. Kein Stress, lies die Erklärung und probier es noch mal.',
       'Nicht ganz. Frag dich: Was will der Zug eigentlich erreichen?',
@@ -905,7 +905,7 @@ export const COACHES={
       'Stimmt nicht. Raten ist wie Fahren ohne Karte, die Idee ist dein Kompass.',
       'Noch nicht. Die Antwort steckt im Plan der Eröffnung.'],
     review:[
-      'Liegestuhl raus, wir schauen uns die Partie an.',
+      'Liegestuhl aufklappen, Partie anschauen. Ganz ohne Hektik.',
       'Auswertung, ganz gemütlich. Wir suchen die Stellen, auf die es ankam.',
       'Jetzt blättern wir durch die Urlaubsfotos der Partie. Die guten und die verwackelten.',
       'Kurzer Rückblick. Achte auf die Momente, in denen du schnell gezogen hast.',
@@ -934,7 +934,7 @@ export const COACHES={
       'Aufgabe gelöst, sauber zu Ende gerechnet.'],
     pzStreak:[
       'Du surfst gerade auf einer Welle. Schön oben bleiben.',
-      'Serie! Läuft wie am Schnürchen, bleib bei deinem Tempo.',
+      'Serie! Läuft wie am Schnürchen. Schön locker bleiben.',
       'Eins nach dem anderen gelöst. Du bist im Takt.',
       'Das rollt. Nicht hetzen, dann hält die Serie.',
       'Mehrere am Stück. Dein Taktikblick hat heute Sonne getankt.'],
@@ -963,7 +963,7 @@ export const COACHES={
     opFail:[
       'Nicht der Zug. Kurz überlegen: Wohin will die Eröffnung eigentlich?',
       'Andere Richtung. Denk an den Plan aus dem Kapitel, nicht an den einzelnen Zug.',
-      'Daneben. Zentrum, Entwicklung, König: Was davon ist gerade dran?',
+      'Daneben. Wie beim Kochen: Welche Zutat fehlt der Stellung gerade noch?',
       'Noch nicht. Welche Figur wartet in dieser Eröffnung auf ihren Einsatz?',
       'Das war er nicht. Lass dir Zeit, die Idee fällt dir gleich wieder ein.'],
     opDone:[
@@ -985,13 +985,13 @@ export const COACHES={
       'Eine Stufe höher. Kurz genießen, dann weiterklettern.',
       'Level geschafft. Stetig wie die Flut, so wird man gut.'],
     goalDone:[
-      'Tagesziele geschafft. Feierabend mit gutem Gewissen.',
-      'Alles erledigt für heute. Füße hoch.',
+      'Tagesziele abgehakt. Jetzt darfst du mit gutem Gewissen faulenzen.',
+      'Für heute ist alles getan. Füße hoch.',
       'Ziele erreicht. Jeden Tag ein bisschen, das ist das ganze Geheimnis.',
       'Tagwerk getan. Morgen wartet das Brett wieder auf dich.',
       'Geschafft. So ein Tag fühlt sich an wie ein aufgeräumter Schreibtisch.'],
     placeStart:[
-      'Einstufung. Keine Tipps, kein Coach, nur du. Spiel einfach dein Schach.',
+      'Einstufung. Ich bin so lange am Strand. Du spielst, wie du immer spielst.',
       'Wie stark der Gegner ist, bleibt unter dem Handtuch. Mach dir keinen Kopf.',
       'Ab jetzt halte ich die Füße still. Ruhig spielen, sauber prüfen.',
       'Das ist kein Test zum Durchfallen. Es ist nur ein Maßband.',
@@ -1019,7 +1019,7 @@ export const COACHES={
       'Schach gesagt. Mal sehen, was zurückkommt.',
       'Beim Gegner klingelt der Wecker: Schach. Was danach passiert, sehen wir.',
       'Ein Gruß an den König, die Rechnung kommt später. Schach.',
-      'Überleg dir schon mal, wie es nach dem Schach weitergeht.'],
+      'Schach. Wie beim Billard: schon an den nächsten Stoß denken.'],
     castle:[
       'Rochade. Der König zieht ins Ferienhaus.',
       'Rochiert. Der König hat sein Handtuch auf die Liege gelegt.',
@@ -1038,7 +1038,7 @@ export const COACHES={
       'Schluss für diese Runde. Morgen ist ein neuer Tag am Brett.',
       'Aufgabe. Kein Drama. Die Auswertung verrät dir, was du mitnimmst.',
       'Feierabend in dieser Partie. Beim nächsten Mal ruhig noch ein paar Züge kämpfen, das übt.']}},
-  meme:{name:'Der Starrer',art:m=>human('meme',m),ring:'#e0474d',short:'Spaß-Coach: starrt und blinzelt nie',desc:'Nur zum Spaß. Er blinzelt nie, sagt wenig und nimmt jeden Zug todernst. Sehr, sehr ernst.',rate:.85,pitch:.6,lines:{
+  meme:{name:'Der Starrer',art:m=>human('meme',m),ring:'#e0474d',short:'Spaß-Coach: starrt, blinzelt nie',desc:'Nur zum Spaß. Er blinzelt nie, sagt wenig und nimmt jeden Zug todernst. Sehr, sehr ernst.',rate:.85,pitch:.6,lines:{
     brilliant:[
       'Ich habe geblinzelt. Das ist seit Jahren nicht passiert. Brillant.',
       'Ich starre. Und ich sehe: ein Opfer. Ein korrektes.',
@@ -1099,13 +1099,13 @@ export const COACHES={
       'Verpasst. Der Gegner hatte gepatzt. Ich habe sehr deutlich gestarrt.',
       'Die Chance stand da. Regungslos. Wie ich.',
       'Ich habe auf den starken Zug gestarrt. Er hat zurückgestarrt. Du nicht.',
-      'Verpasst. Nach jedem Gegnerzug hinsehen, was neu ist. So wie ich. Immer.',
+      'Verpasst. Jeder Zug des Gegners verändert etwas. Ich sehe, was. Immer.',
       'Es war da. Jetzt ist es weg. Ich starre auf die Stelle, wo es war.',
       'Der Gegner hat sich geirrt. Niemand hat es bestraft. Ich darf nur schauen.'],
     blunder:[
       'Warum.',
       'Patzer. Ich werde heute Nacht daran denken. Mit offenen Augen.',
-      'Ich starre auf die Stelle, an der gerade noch alles in Ordnung war.',
+      'Ich starre auf die Stelle, an der es passiert ist. Ich höre nicht auf.',
       'Ich habe aufgehört zu atmen. Blinzeln kam nie in Frage.',
       'Patzer. Vor dem Zug: Was hängt. Was droht. Ich frage das mit den Augen.',
       'Ich sah es kommen. Ich sehe alles kommen. Ich konnte nur nichts sagen.',
@@ -1122,7 +1122,7 @@ export const COACHES={
       'Neue Partie. Ich habe das Brett nicht aus den Augen gelassen. Noch nie.'],
     win:[
       'Sieg. Ich lächle innerlich. Außen sieht man nichts.',
-      'Gewonnen. Ich habe es gesehen. Alles davon.',
+      'Gewonnen. Ich habe es gesehen. Aus der ersten Reihe.',
       'Du hast gewonnen. Ich starre feierlich.',
       'Sieg. Das ist mein Jubelgesicht.',
       'Gewonnen. Ich hätte fast geblinzelt. Vor Stolz.',
@@ -1154,12 +1154,12 @@ export const COACHES={
       'Richtig. Ich nicke. Minimal.',
       'Bestanden. Ich habe genau hingesehen. Es stimmt.',
       'Quiz bestanden. Mein Blick bescheinigt es dir.',
-      'Du verstehst die Ideen. Ich sehe es dir an. Ich sehe alles an.',
+      'Du verstehst die Ideen. Man sieht es. Ich sehe es am längsten.',
       'Bestanden. Ich starre anerkennend. Der Unterschied ist winzig.'],
     quizFail:[
       'Falsch. Ich habe die richtige Antwort angestarrt. Sie stand direkt daneben.',
       'Nein. Lies die Erklärung. Starr sie an, bis sie nachgibt.',
-      'Falsch. Ich blinzle nicht. Aber fast.',
+      'Falsch. Ich blinzle nicht. Ich hätte Grund dazu.',
       'Nicht richtig. Frag dich, wozu der Zug dient. Ich warte. Ich kann sehr lange warten.',
       'Daneben. Mein Blick ist jetzt eine Frage.'],
     review:[
@@ -1180,7 +1180,7 @@ export const COACHES={
       'Richtig. Kein Blinzeln.'],
     pzFail:[
       'Nein. Ich starre.',
-      'Falsch. Schau länger hin. Noch länger.',
+      'Falsch. Schau hin. Nicht so. So wie ich.',
       'Nicht der Zug. Die Lösung starrt dich an. Starr zurück.',
       'Nein. Schach, Schlagen, Drohung. Ich prüfe das in einer Sekunde. Ohne Lidschlag.',
       'Daneben. Ich habe den richtigen Zug im Blick. Du gleich auch.'],
@@ -1209,7 +1209,7 @@ export const COACHES={
       'Eröffnung. Ich kenne jeden Zug. Ich habe jeden einzeln angesehen. Jetzt du.',
       'Ein neues Kapitel. Merk dir die Ideen. Ich merke mir dein Gesicht.',
       'Wir lernen eine Eröffnung. Ich schaue. Du ziehst.',
-      'Kapitel beginnt. Frag bei jedem Zug: Wozu. Ich frage das mit einem Blick.',
+      'Das Kapitel öffnet sich. Jeder Zug hat einen Grund. Ich sehe ihn. Such ihn.',
       'Theorie. Starr sie so lange an, bis sie bleibt. Bei mir hat das funktioniert.'],
     opOk:[
       'Buchzug. Gesehen.',
@@ -1247,7 +1247,7 @@ export const COACHES={
       'Alles geschafft. Ich habe jeden Haken einzeln angestarrt.',
       'Ziele erfüllt. Ich bin zufrieden. Du erkennst es an nichts.',
       'Fertig für heute. Ich starre bis morgen auf das leere Brett.',
-      'Tagesziele geschafft. Morgen wieder. Ich warte. Offen.'],
+      'Tagesziele geschafft. Ich warte hier bis morgen. Reglos.'],
     placeStart:[
       'Einstufung. Keine Hilfe. Nur mein Blick. Er hilft nicht.',
       'Der Gegner ist geheim. Ich habe ihn angestarrt. Er hat nichts verraten.',
@@ -1283,11 +1283,11 @@ export const COACHES={
       'Der König ist umgezogen. Mein Blick ist mitgezogen.',
       'Rochade. Ich sehe den König auch dort.',
       'Zwei Figuren haben sich bewegt. Ich habe keine verpasst.',
-      'Rochiert. Der König hat die Seite gewechselt. Ich wechsle nie.'],
+      'Rochiert. Der König hat den Platz gewechselt. Ich wechsle nie.'],
     promo:[
       'Umwandlung. Ich habe den Bauern den ganzen Weg begleitet. Mit den Augen.',
       'Der Bauer ist angekommen. Er ist jetzt etwas anderes. Ich bin derselbe.',
-      'Letzte Reihe. Neue Figur. Ich starre sie zur Begrüßung an.',
+      'Der Bauer ist am Ende des Bretts. Eine neue Figur. Ich starre sie zur Begrüßung an.',
       'Umgewandelt. Ich habe den Moment festgehalten. Im Blick.',
       'Ein Bauer wird befördert. Ich starre ihm nach.'],
     resign:[
