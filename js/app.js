@@ -1408,6 +1408,13 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       g.busy = false;
       return over(c);
     }
+    // Dreifache Stellungswiederholung: ein Chess-Objekt aus der FEN kennt den Partieverlauf nicht, deshalb hier selbst zählen
+    const posKey = (f) => f.split(" ").slice(0, 4).join(" "),
+      nowKey = posKey(line.fens[line.fens.length - 1]);
+    if (line.fens.filter((f) => posKey(f) === nowKey).length >= 3) {
+      g.busy = false;
+      return endGame("Dreifache Wiederholung – Remis.", "1/2-1/2");
+    }
     await botTurn();
   }
   async function botTurn() {
