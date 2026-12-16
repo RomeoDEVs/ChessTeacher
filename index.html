@@ -200,6 +200,8 @@ button.card.opc{text-align:left}.card.opc .mini8{width:100%;height:auto;aspect-r
 .instfab{position:fixed;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:4px;align-items:center}
 .instfab button{min-height:40px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.45);background:var(--acc);color:#fff;font:800 14px Nunito;padding:0 14px}.instfab #instx{background:#2b3237;padding:0 12px}
 </style>
+<link rel="stylesheet" href="css/openings.css">
+<link rel="stylesheet" href="css/engine.css">
 </head>
 <body>
 <div class="shell">
@@ -212,8 +214,8 @@ button.card.opc{text-align:left}.card.opc .mini8{width:100%;height:auto;aspect-r
 <script type="module" src="js/app.js"></script>
 <script>
 // Installierbare App: Service Worker nur auf der eigenen Webseite (nicht eingebettet)
-if('serviceWorker' in navigator&&window.top===window&&(location.protocol==='https:'||location.hostname==='localhost')){
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{setInterval(()=>r.update(),30*60*1000)});
+if('serviceWorker' in navigator&&window.top===window&&!/[?&]nosw/.test(location.search)&&(location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
   let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;location.reload()});
   // Beim ersten Besuch ist die Seite noch nicht isoliert: einmal neu laden, damit Stockfish alle Kerne nutzt
   if(navigator.serviceWorker.controller&&!self.crossOriginIsolated&&!sessionStorage.getItem('coiReload')){sessionStorage.setItem('coiReload','1');location.reload()}

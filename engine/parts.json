@@ -1,0 +1,19 @@
+{
+ "file": "stockfish-19.wasm",
+ "size": 99076105,
+ "sha256": "a599d78d72e0722d8895be84aca8b492d12e8bba3cdfcbcbc4a64017888c6667",
+ "parts": [
+  "stockfish-19.wasm.part0",
+  "stockfish-19.wasm.part1",
+  "stockfish-19.wasm.part2",
+  "stockfish-19.wasm.part3",
+  "stockfish-19.wasm.part4"
+ ],
+ "partSizes": [
+  20971520,
+  20971520,
+  20971520,
+  20971520,
+  15190025
+ ]
+}
