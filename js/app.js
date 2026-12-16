@@ -591,12 +591,13 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     window.scrollTo(0, 0);
     VIEWS[r](arg);
   }
+  const NAVIC = { home: "home", play: "pawn", puzzles: "puzzle", learn: "cap", openings: "book", analysis: "trend", progress: "chart" };
   function buildNav() {
     $("#nav").insertAdjacentHTML(
       "beforeend",
       NAV.map(
         ([k, t, s]) =>
-          `<button data-r="${k}" aria-current="false" aria-label="${t}">${ico(k)}<span class="lg">${t}</span><span class="sm" style="display:none">${s}</span></button>`,
+          `<button data-r="${k}" aria-current="false" aria-label="${t}">${NAVIC[k] ? `<svg class="ic" aria-hidden="true"><use href="#i-${NAVIC[k]}"/></svg>` : ico(k)}<span class="lg">${t}</span><span class="sm" style="display:none">${s}</span></button>`,
       ).join("") +
         `<div class="foot">${isStandalone() ? "" : '<button id="inst2" style="min-height:36px;padding:6px 0;font-size:14px;color:#fff">📲 Als App installieren</button>'}<button id="toLay" style="min-height:36px;padding:6px 0;font-size:14px">🎨 Layout anpassen</button><label><input type="checkbox" id="snd" ${P.sound ? "checked" : ""}> Töne</label><div id="engstat" style="margin-top:6px">Stockfish lädt …</div><div style="margin-top:6px">Figuren: Cburnett (CC BY-SA 3.0)</div></div>`,
     );
@@ -866,29 +867,55 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       if (P.gate && P.place) return go("place");
       return onbWelcome();
     }
+    // Startseite als Arbeitsplatz: oben steht, was als Nächstes dran ist
+    const dueOp = allOps().find((o) => opDue(o.id));
+    const run = G && !G.over ? G : null;
+    const dgs = P.dg && P.dg.d === dayKey() ? P.dg : { g: 0, p: 0, l: 0 };
+    const dailyDone = P.daily === new Date().toDateString();
+    const top = run ? "g" : dueOp ? "o" : !dailyDone ? "d" : "g";
+    const ic = (n, c = "") => `<svg class="ic${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+    const nx = (attr, icon, title, sub, meta = "", on = false) =>
+      `<button class="hrow${on ? " on" : ""}" ${attr}><span class="hrow-i">${ic(icon)}</span><span><b>${title}</b><small>${sub}</small></span>${meta ? `<span class="pill${on ? " ok" : ""}">${meta}</span>` : "<span></span>"}${ic("chev-r", " hrow-a")}</button>`;
+    const tip = run
+      ? "Deine Partie läuft noch. Spiel sie zu Ende, dann schauen wir sie zusammen an."
+      : dueOp
+        ? `${dueOp.name} ist zur Wiederholung fällig. Spiel die Züge einmal aus dem Gedächtnis.`
+        : dgs.g >= 1 && dgs.p >= 5 && dgs.l >= 1
+          ? "Tagesziele geschafft. Wenn du noch Kraft hast: eine lange Partie und danach die Auswertung."
+          : !dailyDone
+            ? "Fang mit dem Puzzle des Tages an. Das dauert zwei Minuten und wärmt auf."
+            : dgs.g < 1
+              ? "Heute fehlt noch eine Partie. Danach zeige ich dir, wo sie gekippt ist."
+              : dgs.p < 5
+                ? `Noch ${5 - dgs.p} Puzzles bis zum Tagesziel.`
+                : "Heute fehlt noch eine Lektion oder ein Eröffnungsschritt.";
     $("#main").innerHTML = `
-  <div class="hero"><div><h1>Hallo! Was willst du heute lernen?</h1><p><b style="color:${CO().ring}">${esc(CO().name)}:</b> ${esc(say(P.coachId || "max", "start") || "Spiel gegen den Computer, löse Puzzles oder lerne eine Eröffnung.")} Nach jeder Partie zeige ich dir, was gut war und was besser geht.</p>
-   ${xpHTML()}<div class="row" style="max-width:520px"><button class="pri" data-go="play">Partie spielen</button><button class="pri" style="background:#4a86e0;box-shadow:0 4px 0 #2f62ad" data-go="puzzles">Puzzle lösen</button>${instBtn()}</div></div>
-   <div class="mini" style="width:150px"><span class="cf" style="width:140px;height:140px;box-shadow:0 0 0 5px ${CO().ring}"><svg viewBox="0 0 40 40" style="width:${CO().art ? 140 : 115}px;height:${CO().art ? 140 : 115}px">${faceSVG(CO(), "joy")}</svg></span></div></div>
-  ${dgHTML()}
+  <div class="hm-top"><div><h1>Heute</h1><div class="hm-date">${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div></div>${xpHTML()}${instBtn()}</div>
+  <div class="hm">
+   <div class="hm-main"><div class="sec">Als Nächstes</div>
+    <div class="hlist">
+     ${run ? nx('data-go="play"', "pawn", "Partie fortsetzen", run.place ? "Einstufungspartie, Zug " + (Math.floor(run.line.recs.length / 2) + 1) : "Gegen " + esc(run.bot.n) + ", Zug " + (Math.floor(run.line.recs.length / 2) + 1), "läuft", true) : nx('data-go="play"', "pawn", "Partie spielen", g ? "Neuer Gegner oder Revanche, danach auswerten" : "Wähle einen Gegner, der zu dir passt. Danach wertest du die Partie aus.", dgs.g >= 1 ? "" : "Tagesziel", top === "g")}
+     ${dueOp ? nx(`data-op="${op.id}"`, "repeat", "Wiederholung: " + esc(op.name), "Aus dem Gedächtnis spielen, bevor die Züge verblassen", "fällig", top === "o") : nx(`data-op="${op.id}"`, "book", esc(op.name), esc(op.idea), "Eröffnung für " + (op.side === "w" ? "Weiß" : "Schwarz"))}
+     ${nx('data-daily="1"', dailyDone ? "check" : "puzzle", "Puzzle des Tages", dailyDone ? "Heute gelöst. Morgen gibt es ein neues." : "Eine Aufgabe auf deinem Niveau", dailyDone ? "gelöst" : "", top === "d")}
+     ${nx(`data-lesson="${next.id}"`, "cap", esc(next.title), "Nächste Lektion", esc(next.group))}
+     ${g ? nx('data-game="0"', "trend", `${esc(g.res)} gegen ${esc(g.bot)}`, "Letzte Partie auswerten: Wo kippte sie?") : ""}
+     ${nx('data-go="puzzles"', "bolt", "Puzzle-Training", `${PUZ ? PUZ.length : "Viele"} Aufgaben, sortiert nach deiner Puzzle-Wertung`, "Wertung " + P.pzRating)}
+     ${nx('data-go="place"', "target", P.place && P.place.done ? "Deine Schwächen und Trainingsplan" : P.place ? "Einstufung fortsetzen" : "Einstufung: Finde deine Elo", "Partien gegen verdeckte Gegner, danach Elo-Schätzung und Schwächenprofil", P.place && P.place.done ? P.place.est + " Elo" : P.place ? P.place.games.length + "/" + P.place.n : "")}
+    </div></div>
+   <div class="hm-side">
+    <div class="hm-coach"><span class="cf" style="box-shadow:0 0 0 2px ${CO().ring}"><svg viewBox="0 0 40 40" style="width:${CO().art ? 100 : 82}%;height:${CO().art ? 100 : 82}%">${faceSVG(CO(), "joy")}</svg></span><div><div class="say nm">${esc(CO().name)}</div><p>${esc(tip)}</p></div></div>
+    <div class="hm-goals">${dgHTML()}</div>
+   </div>
+  </div>
   <div class="sec">Dein Stand</div>
   <div class="stats">
-   <div class="stat"><b>🔥 ${dayStreak()}</b><span>${dayStreak() === 1 ? "Lerntag" : "Lerntage in Folge"}</span></div>
+   <div class="stat"><b>${ic("flame")} ${dayStreak()}</b><span>${dayStreak() === 1 ? "Lerntag" : "Lerntage in Folge"}</span></div>
    <div class="stat"><b>${P.pzRating}</b><span>Puzzle-Wertung</span></div>
    <div class="stat"><b>${P.pzSolved}</b><span>Puzzles gelöst</span></div>
    <div class="stat"><b>${perf() ? perf().elo : P.games.length}</b><span>${perf() ? "Leistungs-Elo aus deinen Partien" : "Partien gespielt"}</span></div>
    <div class="stat"><b>${Object.keys(P.lessons).length}/${LESSONS.length}</b><span>Lektionen</span></div>
    <div class="stat"><b>${Object.keys(P.openings).length}/${OPENINGS.length + TRAPS.length}</b><span>Eröffnungen geübt</span></div></div>
   ${planHTML()}
-  <div class="sec">Weitermachen</div>
-  <div class="grid">
-   <button class="card" data-go="place"><span class="pill">🎯 ${P.place && P.place.done ? "Einstufung: " + P.place.est + " Elo" : P.place ? "Einstufung " + P.place.games.length + "/" + P.place.n : "Neu"}</span><h3>${P.place && P.place.done ? "Deine Schwächen und Trainingsplan" : P.place ? "Einstufung fortsetzen" : "Einstufung: Finde deine Elo"}</h3><p>Partien gegen verdeckte Gegner, danach Elo-Schätzung und Schwächenprofil.</p></button>
-   <button class="card" data-lesson="${next.id}"><span class="pill">${esc(next.group)}</span><h3>${esc(next.title)}</h3><p>Nächste Lektion</p></button>
-   <button class="card" data-op="${op.id}"><span class="pill">${opDue(op.id) ? "Wiederholen fällig" : "Eröffnung für " + (op.side === "w" ? "Weiß" : "Schwarz")}</span><h3>${esc(op.name)}</h3><p>${esc(op.idea)}</p></button>
-   ${g ? `<button class="card" data-game="0"><span class="pill">Letzte Partie</span><h3>${esc(g.res)} gegen ${esc(g.bot)}</h3><p>Mit deinem Coach auswerten: Wo kippte die Partie?</p></button>` : `<button class="card" data-go="play"><span class="pill">Erste Partie</span><h3>Spiel gegen den Computer</h3><p>Wähle einen Gegner, der zu dir passt. Danach wertest du die Partie gemeinsam aus.</p></button>`}
-   <button class="card" data-daily="1"><span class="pill">${P.daily === new Date().toDateString() ? "✓ heute gelöst" : "Puzzle des Tages"}</span><h3>Tagesaufgabe</h3><p>Jeden Tag ein neues Puzzle auf deinem Niveau.</p></button>
-   <button class="card" data-go="puzzles"><span class="pill">Taktik</span><h3>Puzzle-Training</h3><p>${PUZ ? PUZ.length : "Viele"} Aufgaben, sortiert nach deiner Puzzle-Wertung.</p></button>
-  </div>
   <p class="note" style="margin-top:22px">Dein Coach rechnet mit Stockfish 19 direkt in deinem Browser. Dein Fortschritt wird nur in diesem Browser gespeichert.</p>`;
     $$("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
     $$("[data-daily]").forEach((b) => (b.onclick = () => go("puzzles", { daily: true })));
