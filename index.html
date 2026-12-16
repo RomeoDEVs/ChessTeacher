@@ -388,7 +388,8 @@ if('serviceWorker' in navigator&&window.top===window&&!/[?&]nosw/.test(location.
     if(!busy())return location.reload();
     const t=setInterval(()=>{if(!busy()){clearInterval(t);location.reload()}},4000)});
   // Beim ersten Besuch ist die Seite noch nicht isoliert: einmal neu laden, damit Stockfish alle Kerne nutzt
-  if(navigator.serviceWorker.controller&&!self.crossOriginIsolated&&!sessionStorage.getItem('coiReload')){sessionStorage.setItem('coiReload','1');location.reload()}
+  if(self.crossOriginIsolated)sessionStorage.removeItem('coiReload');
+  else if(!sessionStorage.getItem('coiReload'))navigator.serviceWorker.ready.then(()=>{if(done||!navigator.serviceWorker.controller)return;sessionStorage.setItem('coiReload','1');location.reload()});
 }
 </script>
 </body>
