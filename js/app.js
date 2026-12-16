@@ -165,18 +165,20 @@ function go(r,arg){if(!P.onboarded&&P.gate&&(!['place','play','analysis'].includ
   if(cur&&cur.leave)cur.leave();cur=null;board=null;line=null;
   window.scrollTo(0,0);VIEWS[r](arg)}
 function buildNav(){$('#nav').insertAdjacentHTML('beforeend',NAV.map(([k,t,s])=>`<button data-r="${k}" aria-current="false" aria-label="${t}">${ico(k)}<span class="lg">${t}</span><span class="sm" style="display:none">${s}</span></button>`).join('')+
-  `<div class="foot"><button id="toLay" style="min-height:36px;padding:6px 0;font-size:14px">🎨 Layout anpassen</button><label><input type="checkbox" id="snd" ${P.sound?'checked':''}> Töne</label><div id="engstat" style="margin-top:6px">Stockfish lädt …</div><div style="margin-top:6px">Figuren: Cburnett (CC BY-SA 3.0)</div></div>`);
+  `<div class="foot">${isStandalone()?'':'<button id="inst2" style="min-height:36px;padding:6px 0;font-size:14px;color:#fff">📲 Als App installieren</button>'}<button id="toLay" style="min-height:36px;padding:6px 0;font-size:14px">🎨 Layout anpassen</button><label><input type="checkbox" id="snd" ${P.sound?'checked':''}> Töne</label><div id="engstat" style="margin-top:6px">Stockfish lädt …</div><div style="margin-top:6px">Figuren: Cburnett (CC BY-SA 3.0)</div></div>`);
   $$('#nav button[data-r]').forEach(b=>b.onclick=()=>go(b.dataset.r));
-  $('#toLay').onclick=()=>go('layout');
+  $('#toLay').onclick=()=>go('layout');if($('#inst2'))$('#inst2').onclick=()=>doInstall();
+  if(!isStandalone()&&matchMedia('(max-width:820px)').matches&&!store.get('instHide',false)){const f=document.createElement('div');f.className='instfab';f.innerHTML='<button id="inst3">📲 App installieren</button><button id="instx" aria-label="Ausblenden">✕</button>';document.body.appendChild(f);
+    $('#inst3').onclick=()=>doInstall();$('#instx').onclick=()=>{store.set('instHide',true);f.remove()}}
   $('#snd').onchange=e=>{P.sound=soundsOn.v=e.target.checked;save()}}
 
 /* ---------- Start ---------- */
 function onbWelcome(){
   $('#main').innerHTML=`<div class="hero"><div style="width:100%"><h1>Willkommen beim Schachlehrer!</h1><p>Bevor es losgeht, finden wir heraus, wie stark du wirklich bist: Du spielst <b>8 Einstufungspartien</b> gegen Gegner mit geheimer Stärke. Danach kennt die App deine Elo und deine Schwächen und richtet Gegner, Puzzles, Lektionen und Eröffnungen genau darauf aus.</p>
    <p class="note">Keine Tipps, kein Zurücknehmen, kein Bewertungsbalken. Du kannst jederzeit Pause machen; der Stand bleibt gespeichert.</p>
-   <div class="row" style="max-width:620px;flex-wrap:wrap"><button class="pri" id="onbPlace" style="min-width:260px">🎯 Einstufung starten (8 Partien)</button><button id="onbSkip">Überspringen: Ich schätze mich selbst ein</button></div></div>
+   <div class="row" style="max-width:620px;flex-wrap:wrap"><button class="pri" id="onbPlace" style="min-width:260px">🎯 Einstufung starten (8 Partien)</button><button id="onbSkip">Überspringen: Ich schätze mich selbst ein</button>${instBtn()}</div></div>
    <div class="mini" style="width:150px"><svg viewBox="0 0 40 40" width="150" height="150"><use href="#wn"/></svg></div></div>`;
-  $('#onbPlace').onclick=()=>onbCoach(()=>{P.gate=true;save();plBegin(8,'0')});
+  bindInst();$('#onbPlace').onclick=()=>onbCoach(()=>{P.gate=true;save();plBegin(8,'0')});
   $('#onbSkip').onclick=()=>onbElo(()=>onbCoach(()=>{P.onboarded=true;save();go('home')}))}
 function onbElo(next){
   $('#main').innerHTML=`<div class="hero"><div><h1>Wie gut spielst du ungefähr?</h1><p>Danach richtet die App Gegner, Puzzles und Tipps aus. Die Einstufung kannst du später jederzeit auf der Startseite nachholen.</p>
@@ -219,12 +221,14 @@ const APP_URL='https://romeodevs.github.io/ChessTeacher/';let instEv=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(route==='home'&&P.onboarded)VIEWS.home()});
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function instBtn(){return isStandalone()?'':`<button id="inst" style="background:#2b3237;color:#fff">📲 Als App installieren</button>`}
-function bindInst(){const b=$('#inst');if(!b)return;b.onclick=async()=>{
+function bindInst(){const b=$('#inst');if(b)b.onclick=()=>doInstall()}
+async function doInstall(){{
   if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r.outcome==='accepted')toast('App wird installiert ✓');return}
   const embedded=window.top!==window||!location.hostname.endsWith('github.io');
   if(embedded){window.open(APP_URL,'_blank','noopener');toast('Öffne die Seite und installiere sie dort über den Knopf oder das Browsermenü.');return}
   if(/iPhone|iPad|iPod/.test(navigator.userAgent))toast('iPhone/iPad: Teilen-Symbol antippen → „Zum Home-Bildschirm“');
   else toast('Im Browsermenü „App installieren“ wählen (Chrome/Edge: Symbol rechts in der Adressleiste)')}}
+window.addEventListener('appinstalled',()=>{toast('Installiert ✓ Du findest Schachlehrer jetzt bei deinen Apps.');document.querySelector('.instfab')?.remove()});
 VIEWS.home=()=>{
   const next=LESSONS.find(l=>!P.lessons[l.id])||LESSONS[0];
   const op=allOps().find(o=>opDue(o.id))||OPENINGS.find(o=>!P.openings[o.id])||OPENINGS[0];
