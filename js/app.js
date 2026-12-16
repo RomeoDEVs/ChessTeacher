@@ -681,9 +681,9 @@ import { COURSES_B } from "./courses_b.js";
       "beforeend",
       NAV.map(
         ([k, t, s]) =>
-          `<button data-r="${k}" aria-current="false" aria-label="${t}">${NAVIC[k] ? `<svg class="ic" aria-hidden="true"><use href="#i-${NAVIC[k]}"/></svg>` : ico(k)}<span class="lg">${t}</span><span class="sm" style="display:none">${s}</span></button>`,
+          `<button data-r="${k}" aria-current="false" aria-label="${t}" title="${t}">${NAVIC[k] ? `<svg class="ic" aria-hidden="true"><use href="#i-${NAVIC[k]}"/></svg>` : ico(k)}<span class="lg">${t}</span><span class="sm" style="display:none">${s}</span></button>`,
       ).join("") +
-        `<div class="foot">${isStandalone() ? "" : '<button id="inst2" style="min-height:36px;padding:6px 0;font-size:14px;color:#fff">📲 Als App installieren</button>'}<button id="toLay" style="min-height:36px;padding:6px 0;font-size:14px">🎨 Layout anpassen</button><label><input type="checkbox" id="snd" ${P.sound ? "checked" : ""}> Töne</label><div id="engstat" style="margin-top:6px">Stockfish lädt …</div><div style="margin-top:6px">Figuren: Cburnett (CC BY-SA 3.0)</div></div>`,
+        `<div class="foot">${isStandalone() ? "" : '<button id="inst2" title="Als App installieren" style="min-height:36px;padding:6px 0;font-size:14px;color:#fff">📲 Als App installieren</button>'}<button id="toLay" title="Layout anpassen" style="min-height:36px;padding:6px 0;font-size:14px">🎨 Layout anpassen</button><label><input type="checkbox" id="snd" ${P.sound ? "checked" : ""}> Töne</label><div id="engstat" style="margin-top:6px">Stockfish lädt …</div><div style="margin-top:6px">Figuren: Cburnett (CC BY-SA 3.0)</div></div>`,
     );
     $$("#nav button[data-r]").forEach((b) => (b.onclick = () => go(b.dataset.r)));
     $("#toLay").onclick = () => go("layout");
