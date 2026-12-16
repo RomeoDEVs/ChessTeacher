@@ -1496,20 +1496,25 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
   }
   function endGame(t, res) {
     activity();
-    dg("g");
+    // per „Zurück“ wieder geöffnete Partie: das neue Ergebnis ersetzt das alte, sonst zählt dieselbe Partie doppelt
+    const old = G.rec ? P.games.indexOf(G.rec) : -1;
+    if (old >= 0) P.games.splice(old, 1);
+    else dg("g");
     G.over = true;
     G.result = t;
     G.res = res;
     sound("end");
     const youRes = res === "1/2-1/2" ? "Remis" : (res === "1-0") === (G.me === "w") ? "Sieg" : "Niederlage";
-    P.games.unshift({
-      date: new Date().toLocaleDateString("de-DE"),
-      pgn: G.line.pgn(hdr()),
-      res: youRes,
-      bot: G.place ? "Einstufung (" + G.bot.e + ")" : G.bot.n,
-      elo: G.bot.e,
-      me: G.me,
-    });
+    P.games.unshift(
+      (G.rec = {
+        date: new Date().toLocaleDateString("de-DE"),
+        pgn: G.line.pgn(hdr()),
+        res: youRes,
+        bot: G.place ? "Einstufung (" + G.bot.e + ")" : G.bot.n,
+        elo: G.bot.e,
+        me: G.me,
+      }),
+    );
     P.games = P.games.slice(0, 40);
     save();
     if (G.place) {
