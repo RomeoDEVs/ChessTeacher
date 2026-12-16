@@ -666,7 +666,17 @@ import { COURSES_B } from "./courses_b.js";
       m.remove();
       m.onGone && m.onGone();
     }
-    if (!P.onboarded && P.gate && (!["place", "play", "analysis"].includes(r) || (r === "play" && !(G && G.place)))) r = "place";
+    // Wer noch nicht eingestuft oder eingeschätzt ist, kommt auch per direktem Link (#play usw.) nur in die Begrüßung,
+    // während der Einstufung nur auf die erlaubten Ansichten (Auswertung nur für eine geladene Partie, nicht die freie Eingabe)
+    if (!P.onboarded && !P.gate) r = "home";
+    if (
+      !P.onboarded &&
+      P.gate &&
+      (!["place", "play", "analysis"].includes(r) ||
+        (r === "play" && !(G && G.place)) ||
+        (r === "analysis" && !(arg && arg.pgn) && (AN.state === "input" || !AN.line)))
+    )
+      r = "place";
     document.body.classList.toggle("gated", !P.onboarded && !!P.gate);
     route = r;
     try {
