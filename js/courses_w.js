@@ -1610,7 +1610,7 @@ export const COURSES_W = {
           {
             at: 9,
             san: 'Bc5',
-            note: 'Schwarz droht Matt auf f2 und greift d4 an. Le3 deckt beides, danach folgt Dd2 und die lange Rochade.',
+            note: 'Schwarz droht ...Dxf2+ und greift d4 an. Le3 deckt beides, danach folgt Dd2 und die lange Rochade.',
             reply: 'Be3'
           }
         ]
@@ -2407,8 +2407,8 @@ export const COURSES_W = {
           {
             at: 9,
             san: 'Bd7',
-            note: 'Schwarz hält e5 zunächst fest. Du rochierst; nach ...exd4 Sxd4 entsteht dieselbe Stellung.',
-            reply: 'O-O'
+            note: 'Schwarz hält e5 zunächst fest. Mit Lxc6 Lxc6 und Dd3 erhöhst du den Druck auf e5, bis Schwarz doch auf d4 tauschen muss.',
+            reply: 'Bxc6'
           }
         ]
       }
@@ -2424,7 +2424,7 @@ export const COURSES_W = {
           22: 'Du schlägst zuerst und reißt den Königsflügel auf.',
           24: 'Das Schach kommt einen Zug vor dem schwarzen Gegenstück.',
           26: 'Das Läuferopfer zieht den König heraus.',
-          30: 'Matt: Die Dame wird vom Springer e7 unterstützt, der g8 und g6 nimmt.'
+          30: 'Matt: Die Dame gibt Schach auf der Diagonale, und der Springer e7 nimmt dem König das Feld g8.'
         },
         winner: 'w',
         lesson: 'In symmetrischen Stellungen gewinnt, wer die erste echte Drohung aufstellt: Nachmachen ist keine Verteidigung.'
@@ -2517,5 +2517,313 @@ export const COURSES_W = {
       'Raumvorteil mit e4 gegen d6: Figuren umgruppieren und f4 vorbereiten.'
     ],
     endgame: 'Mit Doppelbauern auf der c-Linie ist das reine Bauernendspiel oft schlechter für dich. Behalte deshalb das Läuferpaar und tausche nur, wenn dein Zentrum dadurch stärker wird.'
+  },
+  legal: {
+    intro: 'Das Seekadettenmatt ist eine der ältesten Fallen im Schach. Du opferst scheinbar die Dame, weil die Fesselung deines Springers f3 nur gegen die Dame wirkt und nicht gegen den König. Nimmt Schwarz die Dame, setzen drei Leichtfiguren matt.',
+    structure: 'Es entsteht aus offenen Königsbauernspielen mit schwarzem Bauern auf d6 und Läufer auf g4. Der Punkt f7 ist nur vom König gedeckt, und der Läufer g4 steht oft ungedeckt. Beides zusammen macht das Opfer möglich.',
+    goals: [
+      'Erkenne die scheinbare Fesselung: Steht hinter dem Springer die Dame, darf er ziehen.',
+      'Das Mattbild lautet Läufer f7, Springer e5 und Springer d5.',
+      'Prüfe vor Sxe5 immer, ob Schwarz den Springer einfach schlagen kann und dabei den Läufer g4 deckt.',
+      'Auch bei bester Verteidigung soll das Opfer mindestens einen Bauern gewinnen.'
+    ],
+    chapters: [
+      {
+        id: 'seekadettenmatt',
+        title: 'Das Matt: Schwarz spielt sorglos 4...g6 und nimmt die Dame',
+        eco: 'C41',
+        freq: 'gelegentlich',
+        why: 'Dieses Kapitel zeigt die Falle mit den häufigen Fehlern 4...g6 und 5...Lxd1. Du musst das Mattbild sicher erkennen, weil es in vielen Eröffnungen wiederkehrt.',
+        moves: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#',
+        notes: {
+          0: 'Zentrum besetzen, Läufer und Dame öffnen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Schwarz deckt e5 mit dem Bauern und sperrt damit seinen Läufer f8 ein.',
+          4: 'Der Läufer zielt auf f7.',
+          5: 'Schwarz fesselt den Springer f3 gegen die Dame. Diese Fesselung ist nur relativ: Der Springer darf ziehen.',
+          6: 'Du entwickelst weiter und stellst die Falle: Dieser Springer wird gleich auf d5 gebraucht. Objektiv ist h3 mit Befragung des Läufers noch etwas genauer.',
+          7: 'Ein sorgloser Zug, der nichts deckt. Jetzt funktioniert die Kombination.',
+          8: 'Das Scheinopfer: Der Springer verlässt die Fesselung und bietet die Dame an.',
+          9: 'Der Fehler: Schwarz nimmt die Dame. Richtig war ...dxe5.',
+          10: 'Schach mit dem Läufer. Der König hat nur das Feld e7.',
+          11: 'Erzwungen, denn d7 ist vom Springer e5 gedeckt.',
+          12: 'Matt: Der Springer d5 gibt Schach, Läufer f7 und Springer e5 nehmen dem König alle Fluchtfelder.'
+        },
+        key: [8, 10, 12],
+        plan: 'Merke dir das Mattbild mit Läufer f7 und den Springern e5 und d5. Das Opfer funktioniert nur, wenn du nach der besten Verteidigung ...dxe5 den Läufer g4 mit der Dame schlagen kannst. Rechne deshalb immer zuerst die Antwort durch, bei der Schwarz die Dame nicht nimmt.',
+        alts: [
+          {
+            at: 7,
+            san: 'Nc6',
+            note: 'Die bessere Entwicklung. Jetzt deckt der Springer c6 das Feld e5, und sofortiges Sxe5 würde eine Figur kosten. Befrage erst den Läufer mit h3.',
+            reply: 'h3'
+          }
+        ]
+      },
+      {
+        id: 'beste-verteidigung',
+        title: 'Schwarz verteidigt sich richtig: 5...dxe5',
+        eco: 'C41',
+        freq: 'gelegentlich',
+        why: 'Ein aufmerksamer Gegner nimmt den Springer statt der Dame. Du musst wissen, dass du auch dann nach dem Fehler 4...g6 einen Bauern gewinnst.',
+        moves: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 dxe5 Qxg4',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Schwarz deckt e5 mit dem Bauern.',
+          4: 'Der Läufer zielt auf f7.',
+          5: 'Die scheinbare Fesselung des Springers f3.',
+          6: 'Du entwickelst den zweiten Springer und stellst die Falle. Objektiv ist h3 noch etwas genauer.',
+          7: 'Der sorglose Zug, der das Opfer erlaubt.',
+          8: 'Der Springer schlägt e5 und öffnet der Dame den Weg nach g4.',
+          9: 'Die beste Antwort: Schwarz nimmt den Springer und lässt die Dame stehen.',
+          10: 'Die Dame schlägt den Läufer, der seine Deckung verloren hat. Du hast einen gesunden Bauern mehr.'
+        },
+        key: [8, 10],
+        plan: 'Du hast einen Mehrbauern und die bessere Entwicklung. Rochiere, spiele d3 und Le3 und stelle einen Turm auf die d-Linie. Nebenbei droht Df3 mit Angriff auf f7. Tausche ruhig Figuren, denn im Endspiel entscheidet der Mehrbauer.',
+        alts: []
+      },
+      {
+        id: 'mit-sc6-erst-h3',
+        title: 'Mit ...Sc6 auf dem Brett: erst h3, dann Sxe5',
+        eco: 'C50',
+        freq: 'häufig',
+        why: 'In der Praxis steht meist schon ein Springer auf c6. Dann ist das sofortige Opfer falsch. Nach dem häufigen Fehler ...Lh5 funktioniert es aber wieder.',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5 Qxh5 Nxc4 Qb5+ c6 Qxc4',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Der Springer deckt e5.',
+          4: 'Der Läufer zielt auf f7.',
+          5: 'Schwarz stützt e5 und öffnet den Läufer c8.',
+          6: 'Du entwickelst den zweiten Springer.',
+          7: 'Wieder die Fesselung. Hier deckt aber der Springer c6 das Feld e5.',
+          8: 'Erst den Läufer befragen. Sofortiges Sxe5 wäre falsch: Nach ...Sxe5 deckt der Springer den Läufer g4 und greift c4 an.',
+          9: 'Der Läufer hält die Fesselung, steht auf h5 aber ungedeckt. Sicherer war der Tausch auf f3.',
+          10: 'Jetzt geht es, denn der Läufer h5 hängt.',
+          11: 'Nimmt Schwarz stattdessen die Dame, folgt wieder Lxf7+ Ke7 Sd5 matt.',
+          12: 'Du holst die Figur zurück. Dein Läufer c4 ist jetzt angegriffen.',
+          13: 'Schwarz schlägt den Läufer.',
+          14: 'Das Schach gabelt König und Springer c4.',
+          15: 'Schwarz pariert das Schach.',
+          16: 'Die Abrechnung: Du hast einen Bauern gewonnen.'
+        },
+        key: [8, 10, 14],
+        plan: 'Mit dem Mehrbauern entwickelst du dich ruhig: d3, Le3 und Rochade. Deine Dame steht auf c4 aktiv und zielt auf f7. Merke dir die Reihenfolge: Mit Springer auf c6 immer erst h3 spielen und schauen, wohin der Läufer geht.',
+        alts: [
+          {
+            at: 9,
+            san: 'Bxf3',
+            note: 'Die richtige Antwort: Schwarz tauscht. Nach Dxf3 droht Matt auf f7, und du hast das Läuferpaar.',
+            reply: 'Qxf3'
+          }
+        ]
+      }
+    ],
+    quiz: [
+      {
+        q: 'Warum darf der Springer f3 trotz ...Lg4 ziehen?',
+        a: [
+          'Weil hinter ihm die Dame steht und nicht der König: Die Fesselung ist nur relativ',
+          'Weil der Läufer g4 gefesselt ist',
+          'Weil Weiß danach sofort rochieren kann'
+        ],
+        ok: 0,
+        why: 'Nur eine Fesselung gegen den König verbietet den Zug. Hier darf der Springer ziehen, wenn die Folgen stimmen.'
+      },
+      {
+        q: 'Wann ist das Opfer Sxe5 falsch?',
+        a: [
+          'Wenn Schwarz schon ...g6 gespielt hat',
+          'Wenn ein Springer auf c6 e5 deckt und nach ...Sxe5 den Läufer g4 schützt',
+          'Wenn dein Springer schon auf c3 steht'
+        ],
+        ok: 1,
+        why: 'Dann schlägt Schwarz einfach den Springer, und du kannst den Läufer g4 nicht nehmen. Deshalb spielst du erst h3.'
+      },
+      {
+        q: 'Schwarz antwortet auf Sxe5 richtig mit ...dxe5. Was hast du erreicht?',
+        a: [
+          'Nichts, du hast eine Figur weniger',
+          'Du setzt trotzdem in drei Zügen matt',
+          'Du nimmst mit Dxg4 den Läufer und hast einen Bauern mehr'
+        ],
+        ok: 2,
+        why: 'Der Springer wird gegen den Läufer getauscht, und der Bauer e5 ist gewonnen. Das Opfer lohnt sich also auch ohne Matt.'
+      },
+      {
+        q: 'Welche Figuren bilden das Mattbild?',
+        a: [
+          'Dame h5 und Läufer c4',
+          'Läufer f7, Springer e5 und Springer d5',
+          'Turm e1 und Springer f6'
+        ],
+        ok: 1,
+        why: 'Der Läufer gibt zuerst Schach auf f7, die beiden Springer decken alle Fluchtfelder und setzen auf d5 matt.'
+      }
+    ],
+    mistakes: [
+      'Sxe5 spielen, obwohl ein Springer auf c6 steht und der Läufer g4 danach gedeckt ist: Das kostet eine Figur.',
+      'Nur das Matt sehen und die beste Verteidigung ...dxe5 nicht durchrechnen.',
+      'Das Opfer ohne den Springer auf c3 versuchen: Dann fehlt die Figur, die auf d5 matt setzt.'
+    ]
+  },
+  friedliver: {
+    intro: 'Der Fried-Liver-Angriff entsteht im Zweispringerspiel, wenn Schwarz nach 4.Sg5 d5 5.exd5 mit dem Springer zurückschlägt. Du opferst einen Springer auf f7 und jagst den schwarzen König in die Brettmitte. Auf Vereinsniveau gewinnt dieser Angriff sehr viele Partien.',
+    structure: 'Die Stellung ist völlig offen: Der schwarze König steht auf e6, sein Springer d5 ist vom Läufer c4 gefesselt. Es zählt nicht das Material, sondern wie schnell du Linien öffnest und Figuren mit Tempo heranführst.',
+    goals: [
+      'Mit Sg5 und Lc4 greifst du f7 zweimal an.',
+      'Nach ...Sxd5 opferst du auf f7 und ziehst den König mit Df3+ ins Zentrum.',
+      'Jede Figur kommt mit Drohung gegen den gefesselten Springer d5: Df3, Sc3, später d4.',
+      'Kennt Schwarz die richtige Antwort ...Sa5, spielst du ruhig mit einem Bauern mehr weiter.'
+    ],
+    chapters: [
+      {
+        id: 'opfer-auf-f7',
+        title: 'Der Angriff nach dem Fehler 5...Sxd5',
+        eco: 'C57',
+        freq: 'häufig',
+        why: 'Dieses Kapitel behandelt den häufigen Fehler 5...Sxd5. Unter 1400 Elo schlagen die meisten Gegner so zurück, und du musst die Angriffszüge genau kennen.',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Nb4 O-O c6 d4',
+        notes: {
+          0: 'Zentrum besetzen, Läufer und Dame öffnen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Der Springer deckt e5.',
+          4: 'Der Läufer zielt auf f7.',
+          5: 'Das Zweispringerspiel: Schwarz greift e4 an, f7 bleibt nur vom König gedeckt.',
+          6: 'Der zweite Angreifer auf f7.',
+          7: 'Schwarz sperrt die Diagonale des Läufers c4.',
+          8: 'Du nimmst den Bauern und greifst den Springer c6 an.',
+          9: 'Der Fehler, um den es hier geht. Richtig ist ...Sa5.',
+          10: 'Das Opfer: Der König wird ins Freie gezogen. Auch das ruhige d4 ist hier sehr stark.',
+          11: 'Schwarz muss nehmen, sonst gabelt der Springer Dame und Turm.',
+          12: 'Schach und zweiter Angriff auf den Springer d5, der jetzt vom Läufer c4 gefesselt ist.',
+          13: 'Der einzige Zug, der den Springer hält: Der König muss in die Brettmitte.',
+          14: 'Der dritte Angreifer auf d5. Jede Figur kommt mit Tempo.',
+          15: 'Die zäheste Verteidigung: Der Springer deckt d5 und droht eine Gabel auf c2.',
+          16: 'Dein König geht in Sicherheit, und der Turm kann auf die e-Linie.',
+          17: 'Schwarz stützt d5 mit dem Bauern.',
+          18: 'Du öffnest das Zentrum gegen den König auf e6.'
+        },
+        key: [6, 10, 12, 14],
+        plan: 'Der schwarze König steht mitten im Brett. Öffne Linien mit dxe5 oder Te1 und bringe den Läufer c1 mit Tempo heraus. Du brauchst das Material nicht sofort zurück: Wichtiger ist, dass jede Figur mit einer Drohung kommt. Tausche auf keinen Fall die Damen.',
+        alts: [
+          {
+            at: 13,
+            san: 'Kg8',
+            note: 'Der König geht zurück, aber jetzt fällt d5 mit Schach und es folgt Matt: Lxd5+ Dxd5 Dxd5+ Le6 Dxe6 matt.',
+            reply: 'Bxd5+'
+          },
+          {
+            at: 13,
+            san: 'Ke8',
+            note: 'Schwarz gibt den Springer zurück. Nach Lxd5 droht Matt auf f7; du hast einen Bauern mehr und weiter Angriff.',
+            reply: 'Bxd5'
+          }
+        ]
+      },
+      {
+        id: 'richtige-verteidigung-sa5',
+        title: 'Schwarz kennt die Theorie: 5...Sa5',
+        eco: 'C58',
+        freq: 'häufig',
+        why: 'Stärkere Gegner schlagen nicht auf d5, sondern spielen 5...Sa5. Dann gibt es keinen Fried-Liver-Angriff, aber du behältst einen gesunden Mehrbauern.',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Bd3',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Der Springer deckt e5.',
+          4: 'Der Läufer zielt auf f7.',
+          5: 'Schwarz greift e4 an.',
+          6: 'Der zweite Angreifer auf f7.',
+          7: 'Schwarz sperrt die Läuferdiagonale.',
+          8: 'Du nimmst den Bauern.',
+          9: 'Die richtige Verteidigung: Schwarz gibt den Bauern und greift deinen Läufer an.',
+          10: 'Das Schach rettet den Läufer mit Tempo und hält den Mehrbauern.',
+          11: 'Schwarz blockt und greift den Läufer noch einmal an.',
+          12: 'Du tauschst, damit der Läufer nicht ohne Gegenwert vertrieben wird.',
+          13: 'Schwarz hat offene Linien und Entwicklung für den Bauern.',
+          14: 'Der Läufer deckt e4, das Rückzugsfeld deines Springers g5.'
+        },
+        key: [10, 14],
+        plan: 'Du hast einen Bauern mehr, Schwarz hat Entwicklungsvorsprung. Bringe den Springer über e4 oder f3 zurück, rochiere und spiele Te1 und Sc3. Öffne die Stellung nicht zu früh und tausche Figuren, wo es geht. So wird der Mehrbauer immer wertvoller.',
+        alts: [
+          {
+            at: 11,
+            san: 'Bd7',
+            note: 'Schwarz blockt mit dem Läufer. Mit De2 deckst du den Läufer b5 und greifst e5 an.',
+            reply: 'Qe2'
+          }
+        ]
+      }
+    ],
+    traps: [
+      {
+        title: 'Der König geht zurück und wird matt',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Kg8 Bxd5+ Qxd5 Qxd5+ Be6 Qxe6#',
+        notes: {
+          9: 'Der erste Fehler: Schwarz schlägt mit dem Springer zurück.',
+          10: 'Das Springeropfer auf f7.',
+          13: 'Der entscheidende Fehler: Der König will sich verstecken, gibt aber den Springer d5 auf.',
+          14: 'Der Läufer schlägt mit Schach.',
+          18: 'Matt. Der König ist auf g8 von den eigenen Figuren eingesperrt.'
+        },
+        winner: 'w',
+        lesson: 'Nach dem Opfer auf f7 muss der schwarze König nach e6; jeder Rückzug verliert sofort.'
+      }
+    ],
+    quiz: [
+      {
+        q: 'Welcher schwarze Zug macht den Fried-Liver-Angriff erst möglich?',
+        a: [
+          '4...d5',
+          '5...Sxd5 statt 5...Sa5',
+          '3...Sf6'
+        ],
+        ok: 1,
+        why: 'Der Springer d5 wird zum Ziel: Nach dem Opfer auf f7 ist er gefesselt und dreifach angegriffen.'
+      },
+      {
+        q: 'Warum spielst du nach 6.Sxf7 Kxf7 das Schach 7.Df3+?',
+        a: [
+          'Die Dame greift König und den gefesselten Springer d5 zugleich an und zwingt den König nach e6',
+          'Die Dame will auf f7 matt setzen',
+          'Um die Damen zu tauschen'
+        ],
+        ok: 0,
+        why: 'Will Schwarz den Springer behalten, muss der König ihn von e6 aus decken. Dort steht er mitten im Feuer.'
+      },
+      {
+        q: 'Du hast eine Figur geopfert. Was ist jetzt am wichtigsten?',
+        a: [
+          'Schnell Bauern einsammeln',
+          'Die Damen tauschen',
+          'Jede Figur mit Tempo entwickeln und Linien gegen den König öffnen'
+        ],
+        ok: 2,
+        why: 'Der Angriff lebt von Zeit. Sc3, Rochade und d4 bringen alle Figuren ins Spiel, bevor der König fliehen kann.'
+      },
+      {
+        q: 'Schwarz spielt 5...Sa5. Wie geht es weiter?',
+        a: [
+          'Trotzdem auf f7 opfern',
+          'Mit Lb5+ den Läufer retten und den Mehrbauern behalten',
+          'Den Läufer auf c4 stehen lassen'
+        ],
+        ok: 1,
+        why: 'Ohne Springer auf d5 hat das Opfer kein Ziel. Du spielst positionell mit einem Bauern mehr.'
+      }
+    ],
+    mistakes: [
+      'Das Opfer auf f7 spielen, obwohl Schwarz gar nicht auf d5 geschlagen hat.',
+      'Nach dem Opfer Zeit verlieren, statt mit Df3+, Sc3 und d4 sofort nachzusetzen.',
+      'Die Damen tauschen: Ohne Dame ist der Angriff vorbei und die Figur fehlt.',
+      'Nach 5...Sa5 den Läufer c4 stehen lassen, statt mit Lb5+ Schach zu geben.'
+    ]
   }
 };
