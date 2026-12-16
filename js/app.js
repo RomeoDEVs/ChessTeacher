@@ -3677,7 +3677,8 @@ import { COURSES_B } from "./courses_b.js";
       { evalbar: false, top: "", bottom: "" },
     );
     mountBoard({
-      canMove: (c) => OP.mode === "practice" && !OP.busy && line.atEnd && c.turn() === o.side,
+      canMove: (c) =>
+        OP.mode === "practice" && !OP.busy && line.atEnd && !!OP.target && line.recs.length < OP.target.length && c.turn() === o.side,
       onMove: ocMove,
     });
     board.orient = o.side;
@@ -3931,7 +3932,9 @@ import { COURSES_B } from "./courses_b.js";
       note = ocNote(t, i);
     if (!note) lv++;
     if (lv <= 1) {
-      const tx = note.startsWith(de) ? "Der gesuchte Zug" + note.slice(de.length) : note.split(de).join("der gesuchte Zug");
+      // den Zug selbst nicht verraten: Figurenzüge und Schlagzüge in der Notiz ersetzen (Felder wie „d4“ bleiben stehen)
+      let tx = note.startsWith(de + " ") ? "Der gesuchte Zug" + note.slice(de.length) : note;
+      if (de.length > 2) tx = tx.split(de).join("der gesuchte Zug");
       return ["Tipp: " + tx, null];
     }
     if (lv === 2) return [`Tipp: Zieh ${C.AKK[em.piece] || "die Figur"} von ${em.from}.`, { marks: { [em.from]: "hint" } }];

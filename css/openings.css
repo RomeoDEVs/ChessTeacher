@@ -73,3 +73,4 @@
  .oc-tabs button{padding:6px 8px}
  .oc-main button{flex:1 1 100%}
 }
+.oc .stepper small{hyphens:auto;overflow-wrap:anywhere}
