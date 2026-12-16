@@ -1,0 +1,17 @@
+{
+  "name": "Schachlehrer",
+  "short_name": "Schachlehrer",
+  "description": "Schach lernen mit Stockfish 19: Einstufung, Partien mit Coach, Puzzles, Eröffnungen und Lektionen.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d2124",
+  "theme_color": "#141719",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
