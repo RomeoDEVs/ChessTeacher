@@ -2,7 +2,7 @@ import {Chess} from '../chess.js';
 import {Board,loadSprite,sound,soundsOn,playSound,pieceSvg} from './board.js';
 import {Engine} from './engine.js';
 import * as C from './coach.js';
-import {COACHES,say,speak,canSpeak} from './persona.js';
+import {COACHES,say,speak,canSpeak,faceSVG} from './persona.js';
 import {OPENINGS,TRAPS,LESSONS,THEMES,THEME_DESC,MASTERS,OPMETA,REPERTOIRE} from './content.js';
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -67,7 +67,7 @@ const IC={
 const ico=(k,c='currentColor')=>`<svg viewBox="0 0 24 24" fill="${c}">${IC[k]}</svg>`;
 const NAV=[['home','Start','Start'],['play','Spielen','Spielen'],['puzzles','Puzzles','Puzzles'],['learn','Lernen','Lernen'],['openings','Eröffnungen','Eröffn.'],['analysis','Analyse','Analyse'],['progress','Fortschritt','Statistik']];
 const CO=()=>COACHES[P.coachId||'max']||COACHES.max;
-const coachFace=()=>`<svg viewBox="0 0 40 40" width="52" height="52"><use href="#${CO().face}"/></svg>`;
+const coachFace=()=>`<svg viewBox="0 0 40 40" width="52" height="52">${faceSVG(CO())}</svg>`;
 
 /* ---------- Gemeinsames Brett ---------- */
 class Line{constructor(fen=START){this.fens=[fen];this.recs=[];this.evals=[];this.view=0}
@@ -237,7 +237,7 @@ VIEWS.home=()=>{
   $('#main').innerHTML=`
   <div class="hero"><div><h1>Hallo! Was willst du heute lernen?</h1><p><b style="color:${CO().ring}">${esc(CO().name)}:</b> ${esc(say(P.coachId||'max','start')||'Spiel gegen den Computer, löse Puzzles oder lerne eine Eröffnung.')} Nach jeder Partie zeige ich dir, was gut war und was besser geht.</p>
    ${xpHTML()}<div class="row" style="max-width:520px"><button class="pri" data-go="play">Partie spielen</button><button class="pri" style="background:#4a86e0;box-shadow:0 4px 0 #2f62ad" data-go="puzzles">Puzzle lösen</button>${instBtn()}</div></div>
-   <div class="mini" style="width:150px"><span class="cf" style="width:140px;height:140px;box-shadow:0 0 0 5px ${CO().ring}"><svg viewBox="0 0 40 40" style="width:115px;height:115px"><use href="#${CO().face}"/></svg></span></div></div>
+   <div class="mini" style="width:150px"><span class="cf" style="width:140px;height:140px;box-shadow:0 0 0 5px ${CO().ring}"><svg viewBox="0 0 40 40" style="width:${CO().art?140:115}px;height:${CO().art?140:115}px">${faceSVG(CO())}</svg></span></div></div>
   ${dgHTML()}
   <div class="sec">Dein Stand</div>
   <div class="stats">
@@ -285,7 +285,7 @@ function planHTML(){const e=P.myElo;let focus,items;
   else{focus='Pläne und Ungleichgewichte, Prophylaxe, tiefes Rechnen.';items=[['learn:figur','Schlechteste Figur verbessern, zwei Schwächen'],opPlanItem(),['learn','Meisterpartien nachspielen und bewerten lassen'],['play','Lange Partien gegen Dame Dora oder stärker']]}
   return `<div class="sec">Dein Trainingsplan (Elo ${e})</div><div class="panel"><div class="pb"><p style="margin:0 0 10px"><b>Schwerpunkt:</b> ${esc(focus)}</p><div style="display:grid;gap:8px">${items.map(([r,t],i)=>`<button data-plan="${r}" style="text-align:left;display:flex;gap:10px;align-items:center"><span class="pill ok">${i+1}</span>${esc(t)}</button>`).join('')}</div><p class="note" style="margin-top:10px">Tipp aus der Trainingslehre: unter 1500 etwa 50 % Taktik, 20 % Endspiele, 20 % eigene Partien, 10 % Eröffnungen.</p></div></div>`}
 
-function coachPick(){const cur=P.coachId||'max';return `<div class="bots coaches">${Object.entries(COACHES).map(([id,c])=>`<button class="bot" data-co="${id}" aria-pressed="${id===cur}"><span class="cf" style="box-shadow:0 0 0 3px ${c.ring}"><svg viewBox="0 0 40 40"><use href="#${c.face}"/></svg></span><b>${esc(c.name)}</b><small>${esc(c.short)}</small></button>`).join('')}</div>
+function coachPick(){const cur=P.coachId||'max';return `<div class="bots coaches">${Object.entries(COACHES).map(([id,c])=>`<button class="bot" data-co="${id}" aria-pressed="${id===cur}"><span class="cf" style="box-shadow:0 0 0 3px ${c.ring}"><svg viewBox="0 0 40 40"${c.art?' style="width:100%;height:100%"':''}>${faceSVG(c)}</svg></span><b>${esc(c.name)}</b><small>${esc(c.short)}</small></button>`).join('')}</div>
   ${canSpeak?`<label class="switch" style="margin-top:8px"><input type="checkbox" id="voice" ${P.voice?'checked':''}> 🔊 Coach spricht laut (Sprachausgabe des Browsers)</label>`:''}`}
 function bindCoachPick(){$$('[data-co]').forEach(b=>b.onclick=()=>{P.coachId=b.dataset.co;save();$$('[data-co]').forEach(x=>x.setAttribute('aria-pressed',x===b));const c=COACHES[P.coachId];toast(c.name+': '+c.desc);if(P.voice)speak(say(P.coachId,'start')||c.desc,P.coachId)});
   const v=$('#voice');if(v)v.onchange=e=>{P.voice=e.target.checked;save();if(P.voice)speak('Hallo! Ab jetzt lese ich dir meine Kommentare vor.',P.coachId||'max');else try{speechSynthesis.cancel()}catch{}}}
