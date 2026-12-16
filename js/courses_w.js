@@ -2879,6 +2879,40 @@ export const COURSES_W = {
             reply: 'Qe2'
           }
         ]
+      },
+      {
+        id: 'verteidigung-sce7',
+        title: 'Nach dem Fehler 5...Sxd5: die schwächere Verteidigung 8...Sce7',
+        eco: 'C57',
+        freq: 'gelegentlich',
+        why: 'Viele Gegner decken d5 nach dem Fehler 5...Sxd5 mit ...Sce7 statt mit ...Sb4. Dann schlägt dein Angriff noch schneller durch, wenn du das Zentrum sofort öffnest.',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Ne7 d4 c6 dxe5 Kd7 Bg5',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Der Springer deckt e5.',
+          4: 'Der Läufer zielt auf f7.',
+          5: 'Schwarz greift e4 an.',
+          6: 'Der zweite Angreifer auf f7.',
+          7: 'Schwarz sperrt die Läuferdiagonale.',
+          8: 'Du nimmst den Bauern.',
+          9: 'Der bekannte Fehler: Schwarz schlägt mit dem Springer zurück.',
+          10: 'Das Springeropfer zieht den König heraus.',
+          11: 'Schwarz muss nehmen.',
+          12: 'Schach und Angriff auf den gefesselten Springer d5.',
+          13: 'Der König muss den Springer von e6 aus decken.',
+          14: 'Der dritte Angreifer auf d5.',
+          15: 'Schwarz deckt d5 mit dem Springer von c6. Das ist schwächer als ...Sb4, weil der Springer den Läufer f8 einsperrt.',
+          16: 'Du öffnest sofort das Zentrum, und dein Läufer c1 bekommt freie Bahn.',
+          17: 'Schwarz stützt d5 mit dem Bauern.',
+          18: 'Du schlägst auf e5: Die d-Linie ist offen, und der Bauer e5 nimmt dem König Felder.',
+          19: 'Der König flieht in Richtung Damenflügel.',
+          20: 'Der Läufer greift den Springer e7 an, hinter dem die Dame steht. Als Nächstes folgt die lange Rochade.'
+        },
+        key: [16, 18, 20],
+        plan: 'Du hast zwei Bauern für die Figur, und alle deine Figuren greifen an. Rochiere lang: Dann steht der Turm auf der d-Linie dem König gegenüber, und der Springer d5 ist wieder gefesselt. Mit Sxd5 oder Lxd5 holst du das Material zurück und behältst den Angriff. Tausche die Damen nicht.',
+        alts: []
       }
     ],
     traps: [
