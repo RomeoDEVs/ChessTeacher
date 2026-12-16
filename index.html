@@ -373,7 +373,11 @@ body:not(:has(.hm-top)) .instfab{display:none}
 // Installierbare App: Service Worker nur auf der eigenen Webseite (nicht eingebettet)
 if('serviceWorker' in navigator&&window.top===window&&!/[?&]nosw/.test(location.search)&&(location.protocol==='https:'||location.hostname==='localhost')){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
-  let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;location.reload()});
+  let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;
+    // Neue Version: sofort neu laden, außer es läuft gerade eine Partie. Dann erst, wenn sie vorbei ist.
+    const busy=()=>{try{const a=window.__app,g=a&&a.G;return !!(g&&!g.over&&g.line&&g.line.recs.length)}catch(e){return false}};
+    if(!busy())return location.reload();
+    const t=setInterval(()=>{if(!busy()){clearInterval(t);location.reload()}},4000)});
   // Beim ersten Besuch ist die Seite noch nicht isoliert: einmal neu laden, damit Stockfish alle Kerne nutzt
   if(navigator.serviceWorker.controller&&!self.crossOriginIsolated&&!sessionStorage.getItem('coiReload')){sessionStorage.setItem('coiReload','1');location.reload()}
 }

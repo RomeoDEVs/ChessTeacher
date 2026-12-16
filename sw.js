@@ -10,7 +10,7 @@ const CORE = ['./', 'index.html', 'manifest.webmanifest', 'chess.js', 'pieces.sv
   'stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm', 'stockfish-19-lite.js', 'stockfish-19-lite.wasm',
   'icons/icon-192.png', 'icons/icon-512.png'];
 // Zusatzdateien: werden mit vorgeladen, dürfen aber fehlen, ohne dass die Installation scheitert
-const EXTRA = ['js/courses_w.js', 'js/courses_b.js', 'css/engine.css', 'css/openings.css'];
+const EXTRA = ['js/courses_w.js', 'js/courses_b.js', 'js/icons.js', 'css/engine.css', 'css/openings.css', 'fonts/InstrumentSans-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));

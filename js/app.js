@@ -2,7 +2,7 @@ import { Chess } from "../chess.js";
 import { Board, loadSprite, sound, soundsOn, playSound, pieceSvg } from "./board.js";
 import { Engine, botEvals } from "./engine.js";
 import * as C from "./coach.js";
-import { COACHES, say, speak, canSpeak, faceSVG, moodOf } from "./persona.js";
+import { COACHES, say, speak, canSpeak, faceSVG, moodOf, BOTSAY, botLine } from "./persona.js";
 import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOIRE } from "./content.js";
 import { COURSES_W } from "./courses_w.js";
 import { COURSES_B } from "./courses_b.js";
@@ -129,8 +129,12 @@ import { COURSES_B } from "./courses_b.js";
   function dg(k, n = 1) {
     const d = dayKey();
     if (!P.dg || P.dg.d !== d) P.dg = { d, g: 0, p: 0, l: 0 };
+    const full = () => P.dg.g >= 1 && P.dg.p >= 5 && P.dg.l >= 1,
+      was = full();
     P.dg[k] += n;
     save();
+    if (!was && full())
+      setTimeout(() => toast(CO().name + ": " + (say(P.coachId || "max", "goalDone") || "Tagesziele geschafft!")), 1200);
   }
   function dgHTML() {
     const d = dayKey(),
@@ -983,7 +987,7 @@ import { COURSES_B } from "./courses_b.js";
      ${nx('data-go="place"', "target", P.place && P.place.done ? "Deine Schwächen und Trainingsplan" : P.place ? "Einstufung fortsetzen" : "Einstufung: Finde deine Elo", "Partien gegen verdeckte Gegner, danach Elo-Schätzung und Schwächenprofil", P.place && P.place.done ? P.place.est + " Elo" : P.place ? P.place.games.length + "/" + P.place.n : "")}
     </div></div>
    <div class="hm-side">
-    <div class="hm-coach"><span class="cf" style="box-shadow:0 0 0 2px ${CO().ring}"><svg viewBox="0 0 40 40" style="width:${CO().art ? 100 : 82}%;height:${CO().art ? 100 : 82}%">${faceSVG(CO(), "joy")}</svg></span><div><div class="say nm">${esc(CO().name)}</div><p>${esc(tip)}</p></div></div>
+    <div class="hm-coach"><span class="cf" style="box-shadow:0 0 0 2px ${CO().ring}"><svg viewBox="0 0 40 40" style="width:${CO().art ? 100 : 82}%;height:${CO().art ? 100 : 82}%">${faceSVG(CO(), "joy")}</svg></span><div><div class="say nm">${esc(CO().name)}</div><p class="hm-hello">${esc(say(P.coachId || "max", "hello"))}</p><p>${esc(tip)}</p></div></div>
     <div class="hm-goals">${dgHTML()}</div>
    </div>
   </div>
@@ -1065,6 +1069,12 @@ import { COURSES_B } from "./courses_b.js";
   }
   function xpHTML() {
     const x = xpInfo();
+    if (!Number.isFinite(P.lvSeen)) P.lvSeen = x.lv;
+    else if (x.lv > P.lvSeen) {
+      P.lvSeen = x.lv;
+      save();
+      setTimeout(() => toast(`Level ${x.lv} · ${x.title}. ${CO().name}: ${say(P.coachId || "max", "levelUp")}`), 700);
+    }
     return `<div class="xp"><b>Level ${x.lv} · ${x.title}</b><div class="prog"><i style="width:${Math.min(100, (x.cur / x.need) * 100)}%"></i></div><small>${x.cur} / ${x.need} XP bis zum nächsten Titel</small></div>`;
   }
   function planHTML() {
@@ -1125,7 +1135,7 @@ import { COURSES_B } from "./courses_b.js";
           $$("[data-co]").forEach((x) => x.setAttribute("aria-pressed", x === b));
           const c = COACHES[P.coachId];
           toast(c.name + ": " + c.desc);
-          if (P.voice) speak(say(P.coachId, "start") || c.desc, P.coachId);
+          if (P.voice) speak(say(P.coachId, "hello") || c.desc, P.coachId);
         }),
     );
     const v = $("#voice");
@@ -1142,18 +1152,8 @@ import { COURSES_B } from "./courses_b.js";
   }
 
   /* Gegner reden ein bisschen, wie in einer echten Partie */
-  const BOTSAY = {
-    hi: [
-      "Viel Glück! Du wirst es brauchen. Oder auch nicht.",
-      "Hallo! Lass uns eine schöne Partie spielen.",
-      "Ich bin bereit. Bist du es auch?",
-    ],
-    capBig: ["Danke für das Geschenk!", "Mmh, lecker.", "Das nehme ich gern."],
-    lostBig: ["Oh nein! Das hab ich nicht gesehen.", "Autsch. Gut gespielt.", "Hey, das war meine Lieblingsfigur!"],
-    check: ["Schach!", "Pass auf deinen König auf!"],
-    winning: ["Ich glaube, das läuft gut für mich.", "Hmm, deine Stellung wird eng."],
-    losing: ["Du spielst heute richtig stark.", "Okay, ich muss mich konzentrieren."],
-  };
+  // Sprüche der Gegner stehen in persona.js. In Einstufungspartien nur allgemeine Sprüche, sonst verrät der Ton den verdeckten Gegner.
+  const bl = (k) => (G && G.place ? pick(BOTSAY[k] || []) : botLine(G && G.bot ? G.bot.n : "", k));
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   function guardMarks() {
     if (!G || G.place || !board || !(setup.guard ?? P.myElo < 1200)) return;
@@ -1180,14 +1180,14 @@ import { COURSES_B } from "./courses_b.js";
   }
   function botReact(m, lr) {
     const V = { p: 1, n: 3, b: 3, r: 5, q: 9 };
-    if (m.captured && V[m.captured] >= 3) return botSay(pick(BOTSAY.capBig));
-    if (lr && lr.move.captured && V[lr.move.captured] >= 3 && Math.random() < 0.7) return botSay(pick(BOTSAY.lostBig));
-    if (m.san.includes("+") && Math.random() < 0.5) return botSay(pick(BOTSAY.check));
+    if (m.captured && V[m.captured] >= 3) return botSay(bl("capBig"));
+    if (lr && lr.move.captured && V[lr.move.captured] >= 3 && Math.random() < 0.7) return botSay(bl("lostBig"));
+    if (m.san.includes("+") && Math.random() < 0.5) return botSay(bl("check"));
     const e = G && G.line.evals[G.line.evals.length - 1];
     if (e && Math.random() < 0.12) {
       const s = (G.me === "w" ? 1 : -1) * (e.mate != null ? (e.mate > 0 ? 1e4 : -1e4) : e.cp);
-      if (s < -300) botSay(pick(BOTSAY.winning));
-      else if (s > 300) botSay(pick(BOTSAY.losing));
+      if (s < -300) botSay(bl("winning"));
+      else if (s > 300) botSay(bl("losing"));
     }
   }
 
@@ -1241,7 +1241,7 @@ import { COURSES_B } from "./courses_b.js";
    <p class="note" id="odds"></p>
    <button class="pri big" id="start" style="margin-top:8px;position:sticky;bottom:10px;z-index:5">Spielen</button>
   </div></div>
-  <div class="panel"><div class="pb"><button class="card" id="toPlace" style="width:100%;margin-bottom:14px;color:var(--ink)"><span class="pill">🎯 Einstufung</span><h3>${P.place && P.place.done ? "Deine Einstufung: " + P.place.est + " Elo" : P.place ? "Einstufung fortsetzen (" + P.place.games.length + "/" + P.place.n + ")" : "Wie stark bist du wirklich?"}</h3><p>Mehrere Partien gegen Gegner mit geheimer Stärke. Danach: Elo-Schätzung, Schwächen und Trainingsplan.</p></button><h3>Wie stark ist der Computer?</h3><p class="note" style="font-size:15px">Ganz oben spielt Stockfish 19 mit neuronaler Bewertung (NNUE) ohne Bremse: bis zu 3 Sekunden pro Zug, meist über 20 Halbzüge tief. Das ist weit stärker als jeder Mensch (der Weltmeister liegt bei etwa 2830 FIDE-Elo). Ab 1320 benutzt die App Stockfishs eigene, gegen Computer-Ranglisten kalibrierte Elo-Begrenzung. Darunter schwächt die App ihn selbst ab, indem er flacher rechnet und manchmal schlechtere Züge wählt; diese Stufen sind geschätzt.</p>
+  <div class="panel"><div class="pb"><button class="card" id="toPlace" style="width:100%;margin-bottom:14px;color:var(--ink)"><span class="pill">🎯 Einstufung</span><h3>${P.place && P.place.done ? "Deine Einstufung: " + P.place.est + " Elo" : P.place ? "Einstufung fortsetzen (" + P.place.games.length + "/" + P.place.n + ")" : "Wie stark bist du wirklich?"}</h3><p>Mehrere Partien gegen Gegner mit geheimer Stärke. Danach: Elo-Schätzung, Schwächen und Trainingsplan.</p></button><h3>Wie stark ist der Computer?</h3><p class="note" style="font-size:15px">Ganz oben spielt Stockfish 19 mit neuronaler Bewertung (NNUE) ohne Bremse, mit der Denkzeit, die du oben einstellst (1, 3 oder 10 Sekunden pro Zug). In der installierten App rechnet das volle Netz auf allen Prozessorkernen. Das ist weit stärker als jeder Mensch (der Weltmeister liegt bei etwa 2830 FIDE-Elo). Ab 1320 benutzt die App Stockfishs eigene, gegen Computer-Ranglisten kalibrierte Elo-Begrenzung. Darunter schwächt die App ihn selbst ab, indem er flacher rechnet und manchmal schlechtere Züge wählt; diese Stufen sind geschätzt.</p>
   <p class="note" style="font-size:15px">Tipp: Spiel gegen einen Gegner etwa 100 bis 200 Punkte über dir. So gewinnst du manchmal und lernst am meisten.</p></div></div></div>`;
     const odds = () => {
       const b = BOTS[setup.bot],
@@ -1252,12 +1252,12 @@ import { COURSES_B } from "./courses_b.js";
           : `Nach der Elo-Formel holst du gegen ${b.n} etwa ${Math.round(E * 100)} % der Punkte.`;
     };
     odds();
-    $$(".bot").forEach(
+    $$(".bot[data-i]").forEach(
       (b) =>
         (b.onclick = () => {
           setup.bot = +b.dataset.i;
           store.set("bot", setup.bot);
-          $$(".bot").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          $$(".bot[data-i]").forEach((x) => x.setAttribute("aria-pressed", x === b));
           odds();
         }),
     );
@@ -1357,9 +1357,9 @@ import { COURSES_B } from "./courses_b.js";
           (G.me === "w" ? "Du beginnst. Viel Erfolg!" : `${b.n} beginnt.`),
         null,
         "",
-        "start",
+        PL ? "placeStart" : "start",
       );
-    if (!G.over && !line.recs.length) setTimeout(() => botSay(pick(BOTSAY.hi)), 600);
+    if (!G.over && !line.recs.length) setTimeout(() => botSay(bl("hi")), 600);
     else {
       const r = [...line.recs].reverse().find((x) => x.cls);
       r ? recCoach(r) : coach("Weiter geht’s", "Du bist am Zug.");
@@ -1371,7 +1371,10 @@ import { COURSES_B } from "./courses_b.js";
       $("#undo").onclick = undo;
     } else $("#plsave").onclick = () => go("place");
     $("#resign").onclick = () => {
-      if (!G.over) endGame("Du hast aufgegeben.", G.me === "w" ? "0-1" : "1-0");
+      if (!G.over) {
+        G.resigned = true;
+        endGame("Du hast aufgegeben.", G.me === "w" ? "0-1" : "1-0");
+      }
     };
     if (PL)
       return void (cur = {
@@ -1484,6 +1487,11 @@ import { COURSES_B } from "./courses_b.js";
     updOpening();
     const r = line.recs[line.recs.length - 1],
       i = line.fens.length - 2;
+    if (!g.coach && !g.place) {
+      // neutrale Momente kommentieren (verrät nichts über die Stellung)
+      const evk = m.promotion ? "promo" : /[kq]/.test(m.flags) ? "castle" : m.san.includes("+") && !m.san.includes("#") ? "check" : null;
+      if (evk) coach({ promo: "Umwandlung", castle: "Rochade", check: "Schach" }[evk], "", null, "", evk);
+    }
     if (g.coach) {
       coach(CO().name + " schaut sich deinen Zug an …");
       const prev = line.recs.length >= 2 ? line.recs[line.recs.length - 2].cls : null;
@@ -1522,7 +1530,8 @@ import { COURSES_B } from "./courses_b.js";
   async function botTurn() {
     const g = G;
     g.busy = true;
-    const f = line.fens[line.fens.length - 1];
+    const gl = g.line || line; // Zugliste DIESER Partie, auch wenn inzwischen eine andere Ansicht offen ist
+    const f = gl.fens[gl.fens.length - 1];
     g.thinking = true;
     $$(".think").forEach((e) => e.classList.add("on"));
     const u = await botMove(f, g.bot.e);
@@ -1531,10 +1540,10 @@ import { COURSES_B } from "./courses_b.js";
     if (G !== g || !u) return;
     if (g.over) return;
     const sr = botMove.last && botMove.last.fen === f ? botMove.last : null;
-    const m = line.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }, sr ? { bot: true, sr } : { bot: true });
+    const m = gl.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }, sr ? { bot: true, sr } : { bot: true });
     addInc(m.color);
     g.busy = false;
-    if (route === "play" && board) {
+    if (route === "play" && board && line === gl) {
       showLine(true);
       guardMarks();
       drawMoves();
@@ -1559,11 +1568,19 @@ import { COURSES_B } from "./courses_b.js";
         }
       } else coach(`${g.bot.n} spielt ${C.de(m.san)}`, why + " Du bist am Zug.");
     }
-    const c = new Chess(line.fen);
+    const c = new Chess(gl.fen);
     if (c.isGameOver()) {
-      if (board) board.pre = null;
+      if (board && line === gl) board.pre = null;
       return over(c);
     }
+    // Dreifache Stellungswiederholung auch nach dem Zug des Gegners prüfen
+    const posKey = (x) => x.split(" ").slice(0, 4).join(" "),
+      nowKey = posKey(gl.fen);
+    if (gl.fens.filter((x) => posKey(x) === nowKey).length >= 3) {
+      if (board && line === gl) board.pre = null;
+      return endGame("Dreifache Wiederholung – Remis.", "1/2-1/2");
+    }
+    if (line !== gl) return; // Ansicht gewechselt: beim Zurückkommen geht es weiter
     startPre();
     if (board && board.pre && route === "play") {
       const pr = board.pre;
@@ -1629,10 +1646,11 @@ import { COURSES_B } from "./courses_b.js";
       t,
       null,
       `<p><button class="pri" id="rev2">Partie mit deinem Coach auswerten</button></p>`,
-      { Sieg: "win", Remis: "draw", Niederlage: "loss" }[youRes],
+      G.resigned ? "resign" : { Sieg: "win", Remis: "draw", Niederlage: "loss" }[youRes],
     );
     const b = $("#rev2");
     if (b) b.onclick = () => go("analysis", { pgn: G.line.pgn(hdr()), me: G.me });
+    botSay(bl(youRes === "Sieg" ? "ggLost" : youRes === "Remis" ? "ggDraw" : "gg"));
     if (route === "play") endModal(youRes, t);
   }
   function endModal(youRes, t) {
@@ -1653,7 +1671,7 @@ import { COURSES_B } from "./courses_b.js";
    <div class="mcls">${ks.map((k) => `<span title="${C.CLS[k].t}"><i style="background:${C.CLS[k].c}">${C.CLS[k].s}</i>${cnt(k)}</span>`).join("")}</div>`
        : ""
    }
-   <p class="say" style="margin:10px 0"><b>${esc(co.name)}:</b> ${esc(say(P.coachId || "max", { Sieg: "win", Remis: "draw", Niederlage: "loss" }[youRes]) || "Gut gespielt!")}</p>
+   <p class="say" style="margin:10px 0"><b>${esc(co.name)}:</b> ${esc(say(P.coachId || "max", g.resigned ? "resign" : { Sieg: "win", Remis: "draw", Niederlage: "loss" }[youRes]) || "Gut gespielt!")}</p>
    <button class="pri big" data-a="rev">📊 Partie auswerten</button>
    ${(() => {
      const n = openingOf(g.line.fens.slice(0, 25));
@@ -1697,7 +1715,7 @@ import { COURSES_B } from "./courses_b.js";
     G.hint++;
     if (G.hint === 1) {
       board.setMarks({ [m.from]: "hint" });
-      coach("Tipp", `Schau dir ${C.AKK[m.piece]} auf ${m.from} an. Was kann er Gutes tun?`);
+      coach("Tipp", `Schau dir ${C.AKK[m.piece]} auf ${m.from} an. Was kann er Gutes tun?`, null, "", "hint");
     } else {
       board.setMarks({});
       board.setArrows([{ from: m.from, to: m.to, c: "#4a86e0" }]);
@@ -1707,13 +1725,14 @@ import { COURSES_B } from "./courses_b.js";
   function undo() {
     if (!G || G.place || G.busy || !line.recs.length) return;
     G.over = false;
+    G.resigned = false;
     G.id = Date.now();
     let n = line.recs[line.recs.length - 1].bot ? 2 : 1;
     line.pop(Math.min(n, line.recs.length));
     showLine();
     drawMoves();
     updOpening();
-    coach("Zurückgenommen", "Versuch einen anderen Zug.");
+    coach("Zurückgenommen", "Versuch einen anderen Zug.", null, "", "undo");
     if (new Chess(line.fen).turn() !== G.me) botTurn();
     else startPre();
   }
@@ -1838,7 +1857,7 @@ import { COURSES_B } from "./courses_b.js";
     function fin(ok, t) {
       st.done = true;
       sound(ok ? "good" : "bad");
-      coach(ok ? "Geschafft!" : "Nicht geschafft", t);
+      coach(ok ? "Geschafft!" : "Nicht geschafft", t, null, "", ok && arg.lesson ? "lessonDone" : null);
       if (ok && arg.lesson) {
         P.lessons[arg.lesson] = true;
         dg("l");
@@ -2221,7 +2240,7 @@ import { COURSES_B } from "./courses_b.js";
           return d ? `<p class="tip">✓ ${esc(C.de(r.move.san))} ${esc(d)}.</p>` : "";
         })
         .join("")}<p><button id="pzAn">Stellung mit deinem Coach analysieren</button></p>`,
-      pz.failed ? null : "pzSolved",
+      pz.failed ? null : P.streak >= 3 && P.streak % 3 === 0 ? "pzStreak" : "pzSolved",
     );
     const ab = $("#pzAn");
     if (ab)
@@ -2244,7 +2263,7 @@ import { COURSES_B } from "./courses_b.js";
     }
     if (pz.hint === 1) {
       board.setMarks({ [u.slice(0, 2)]: "hint" });
-      coach("Tipp", "Mit dieser Figur geht es los.");
+      coach("Tipp", "Mit dieser Figur geht es los.", null, "", "hint");
     } else {
       board.setArrows([{ from: u.slice(0, 2), to: u.slice(2, 4), c: "#4a86e0" }]);
       coach("Tipp", "So geht der Zug.");
@@ -3244,7 +3263,7 @@ import { COURSES_B } from "./courses_b.js";
           `${Q.score} von ${Q.qs.length} richtig.${ok ? "" : " Lies die Erklärungen nochmal und versuch es erneut."}`,
           null,
           `<p><button class="pri" id="qAgain">Nochmal</button></p>`,
-          ok ? "quizOk" : "pzFail",
+          ok ? "quizOk" : "quizFail",
         );
         $("#qAgain").onclick = () => opQuiz();
         if (ok) opStep(o.id, "quiz");
@@ -3813,6 +3832,8 @@ import { COURSES_B } from "./courses_b.js";
         const ok = Q.score >= Math.ceil(qs.length * 0.7);
         el.innerHTML = `<div class="oc-q"><h3>${ok ? "Quiz bestanden" : "Noch nicht bestanden"}</h3><p>${Q.score} von ${qs.length} richtig.${ok ? "" : " Lies die Begründungen und versuch es nochmal."}</p><div class="row"><button class="pri" id="ocQuizGo">Nochmal</button></div></div>`;
         $("#ocQuizGo").onclick = ocQuiz;
+        const ql = say(P.coachId || "max", ok ? "quizOk" : "quizFail");
+        if (ql) el.querySelector(".oc-q")?.insertAdjacentHTML("beforeend", `<p class="say"><b>${esc(CO().name)}:</b> ${esc(ql)}</p>`);
         sound(ok ? "good" : "bad");
         if (ok) opStep(o.id, "quiz");
         return;
@@ -4103,6 +4124,9 @@ import { COURSES_B } from "./courses_b.js";
     coach(
       t.title,
       t.intro || `Du spielst ${o.side === "w" ? "Weiß" : "Schwarz"}. Zieh die Kurszüge aus dem Gedächtnis, der Gegner antwortet von selbst.`,
+      null,
+      "",
+      "opStart",
     );
     $("#opNext").textContent = t.kind === "mix" ? "Andere Aufgabe" : "Zurück zum Ansehen";
     const pb = $("#opPrac");
@@ -4138,7 +4162,7 @@ import { COURSES_B } from "./courses_b.js";
     OP.mist++;
     OP.wrongHere++;
     const [txt, fx] = ocHint(OP.wrongHere);
-    coach("Tipp", txt.replace(/^Tipp: /, ""));
+    coach("Tipp", txt.replace(/^Tipp: /, ""), null, "", OP.wrongHere === 1 ? "hint" : null);
     ocFx(fx);
   }
   async function ocMove() {
@@ -4173,7 +4197,13 @@ import { COURSES_B } from "./courses_b.js";
       OP.busy = true;
       board.setMarks({ [m.to]: "bad" });
       const [txt, fx] = ocHint(OP.wrongHere);
-      coach("Das ist nicht der Kurszug", "Der Zug wird zurückgenommen. Versuch es nochmal.", null, `<p class="oc-tip">${esc(txt)}</p>`);
+      coach(
+        "Das ist nicht der Kurszug",
+        "Der Zug wird zurückgenommen. Versuch es nochmal.",
+        null,
+        `<p class="oc-tip">${esc(txt)}</p>`,
+        OP.wrongHere === 1 ? "opFail" : null,
+      );
       await sleep(700);
       if (!board || !line || OP.t !== t) return;
       board.setMarks({});
@@ -4194,6 +4224,7 @@ import { COURSES_B } from "./courses_b.js";
       ocNote(t, i) || autoNote(line.recs[i]),
       null,
       t.kind === "ch" && t.it.key.has(i) ? '<p class="oc-keytag">Das war ein Schlüsselzug.</p>' : "",
+      "opOk",
     );
     await ocAuto();
   }
@@ -4296,7 +4327,7 @@ import { COURSES_B } from "./courses_b.js";
         (t.it.plan ? `<div class="oc-plan"><b>Das lernst du daraus</b><p>${esc(t.it.plan)}</p></div>` : "") +
         `<p class="oc-endrow">${ok ? "" : '<button class="pri" id="ocAgain">Nochmal versuchen</button>'}${back}</p>`;
     }
-    coach(head, txt, null, extra);
+    coach(head, txt, null, extra, ok ? "opDone" : null);
     const on = (id, f) => {
       const e = $("#" + id);
       if (e) e.onclick = f;
@@ -5203,6 +5234,7 @@ import { COURSES_B } from "./courses_b.js";
     if (!st.done) {
       st.done = Date.now();
       st.est = R.est;
+      setTimeout(() => toast(CO().name + ": " + (say(P.coachId || "max", "placeDone") || "Deine Einstufung ist fertig.")), 900);
       if (first) {
         P.myElo = R.est;
         const bi = BOTS.findIndex((b) => b.e >= R.est + 100);

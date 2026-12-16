@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Versionsnummer in den Service Worker schreiben
-        run: sed -i "s/schachlehrer-v1/schachlehrer-${GITHUB_SHA::7}/" sw.js
+        run: sed -i -E "s/schachlehrer-v[0-9]+/schachlehrer-${GITHUB_SHA::7}/" sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
