@@ -214,6 +214,17 @@ VIEWS.layout=()=>{const L=P.lay=P.lay||{};
   $('#lslim').onchange=e=>{L.slim=e.target.checked;up()};$('#lco').onchange=e=>{L.coord=e.target.checked;up()};$('#lan').onchange=e=>{L.anim=e.target.checked;up()};$('#lpre').onchange=e=>{P.premove=e.target.checked;save()};
   $('#lres').onclick=()=>{P.lay={};P.boardTheme='petrol';P.ui='dark';P.premove=true;up();VIEWS.layout()};
 };
+/* App installieren: auf der eigenen Seite der Browser-Dialog, im eingebetteten Artifact ein Link zur installierbaren Seite */
+const APP_URL='https://romeodevs.github.io/ChessTeacher/';let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(route==='home'&&P.onboarded)VIEWS.home()});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function instBtn(){return isStandalone()?'':`<button id="inst" style="background:#2b3237;color:#fff">📲 Als App installieren</button>`}
+function bindInst(){const b=$('#inst');if(!b)return;b.onclick=async()=>{
+  if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r.outcome==='accepted')toast('App wird installiert ✓');return}
+  const embedded=window.top!==window||!location.hostname.endsWith('github.io');
+  if(embedded){window.open(APP_URL,'_blank','noopener');toast('Öffne die Seite und installiere sie dort über den Knopf oder das Browsermenü.');return}
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent))toast('iPhone/iPad: Teilen-Symbol antippen → „Zum Home-Bildschirm“');
+  else toast('Im Browsermenü „App installieren“ wählen (Chrome/Edge: Symbol rechts in der Adressleiste)')}}
 VIEWS.home=()=>{
   const next=LESSONS.find(l=>!P.lessons[l.id])||LESSONS[0];
   const op=allOps().find(o=>opDue(o.id))||OPENINGS.find(o=>!P.openings[o.id])||OPENINGS[0];
@@ -221,7 +232,7 @@ VIEWS.home=()=>{
   if(!P.onboarded){if(P.gate&&P.place)return go('place');return onbWelcome()}
   $('#main').innerHTML=`
   <div class="hero"><div><h1>Hallo! Was willst du heute lernen?</h1><p><b style="color:${CO().ring}">${esc(CO().name)}:</b> ${esc(say(P.coachId||'max','start')||'Spiel gegen den Computer, löse Puzzles oder lerne eine Eröffnung.')} Nach jeder Partie zeige ich dir, was gut war und was besser geht.</p>
-   ${xpHTML()}<div class="row" style="max-width:520px"><button class="pri" data-go="play">Partie spielen</button><button class="pri" style="background:#4a86e0;box-shadow:0 4px 0 #2f62ad" data-go="puzzles">Puzzle lösen</button></div></div>
+   ${xpHTML()}<div class="row" style="max-width:520px"><button class="pri" data-go="play">Partie spielen</button><button class="pri" style="background:#4a86e0;box-shadow:0 4px 0 #2f62ad" data-go="puzzles">Puzzle lösen</button>${instBtn()}</div></div>
    <div class="mini" style="width:150px"><span class="cf" style="width:140px;height:140px;box-shadow:0 0 0 5px ${CO().ring}"><svg viewBox="0 0 40 40" style="width:115px;height:115px"><use href="#${CO().face}"/></svg></span></div></div>
   ${dgHTML()}
   <div class="sec">Dein Stand</div>
@@ -244,7 +255,7 @@ VIEWS.home=()=>{
   </div>
   <p class="note" style="margin-top:22px">Dein Coach rechnet mit Stockfish 19 direkt in deinem Browser. Dein Fortschritt wird nur in diesem Browser gespeichert.</p>`;
   $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $$('[data-daily]').forEach(b=>b.onclick=()=>go('puzzles',{daily:true}));
+  $$('[data-daily]').forEach(b=>b.onclick=()=>go('puzzles',{daily:true}));bindInst();
   $$('[data-plan]').forEach(b=>b.onclick=()=>{const [r,a]=b.dataset.plan.split(':');a?go(r,a):go(r)});
   $$('[data-lesson]').forEach(b=>b.onclick=()=>go('learn',b.dataset.lesson));
   $$('[data-op]').forEach(b=>b.onclick=()=>go('openings',b.dataset.op));
