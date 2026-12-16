@@ -2137,7 +2137,7 @@ export const COURSES_W = {
           {
             at: 7,
             san: 'Nf6',
-            note: 'Der Springer greift die Dame an, aber f7 ist ungedeckt: Das ist Matt in einem Zug.',
+            note: 'Der Springer greift die Dame an, aber f7 deckt nur der König: Dxf7 ist Matt in einem Zug.',
             reply: 'Qxf7#'
           },
           {

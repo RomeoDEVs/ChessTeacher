@@ -64,7 +64,7 @@ caro:{
   alts:[{at:6,san:'Bd3',note:'Weiß tauscht deinen guten Läufer gegen seinen guten. Das erleichtert dein Spiel: tausche und spiele ...e6 und ...Db6.',reply:'Bxd3'},
    {at:6,san:'h4',note:'Weiß droht g4 und h5 mit Läuferfang. Jetzt nicht ...e6?, sondern zuerst das Feld g4 kontrollieren.',reply:'h5'},
    {at:6,san:'g4',note:'Weiß jagt den Läufer sofort und schwächt dabei seinen Königsflügel.',reply:'Be4'},
-   {at:6,san:'Nc3',note:'Weiß plant g4 und Sge2. Mit ...e6 hältst du dem Läufer den Rückzug offen.',reply:'e6'}]},
+   {at:6,san:'Nc3',note:'Weiß plant g4 und Sge2. Spiele ...e6: Auf g4 weicht der Läufer nach g6 aus, danach greifst du mit ...c5 an.',reply:'e6'}]},
  {id:'abtausch',title:'Abtauschvariante: 3.exd5 cxd5 4.Ld3',eco:'B13',freq:'häufig',
   why:'Viele Gegner tauschen einfach auf d5. Die Stellung ist ruhig, aber du brauchst einen Plan, sonst drückt Weiß am Königsflügel.',
   moves:'e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3 Qd7 Nd2 e6 Ngf3 Bxf3 Nxf3 Bd6 Bxd6 Qxd6 O-O O-O',
@@ -413,7 +413,7 @@ franzoesisch:{
   alts:[{at:6,san:'e5',note:'Steinitz-Variante: Weiß stößt sofort vor. Der Springer geht nach d7 und du spielst ...c5 und ...Sc6.',reply:'Nfd7'},
    {at:8,san:'Bxf6',note:'Weiß gibt das Läuferpaar. Schlage mit dem Läufer zurück und spiele bald ...c5.',reply:'Bxf6'},
    {at:6,san:'exd5',note:'Weiß tauscht doch. Schlage mit dem Bauern zurück, dann ist dein Lc8 befreit.',reply:'exd5'},
-   {at:10,san:'h4',note:'Weiß bietet den Läufer g5 an, um nach ...Lxg5 die h-Linie zu öffnen. Lehne ab und frage den Läufer.',reply:'h6'}]},
+   {at:10,san:'h4',note:'Weiß opfert einen Bauern: Nach ...Lxg5 hxg5 Dxg5 ist die h-Linie für seinen Angriff offen. Lehne ab und frage den Läufer.',reply:'h6'}]},
  {id:'steinitz',title:'Steinitz-Variante: 3.Sc3 Sf6 4.e5 Sfd7',eco:'C11',freq:'häufig',
   why:'Viele Gegner stoßen im vierten Zug sofort vor. Die Struktur ist dieselbe wie in der klassischen Variante, aber alle Läufer bleiben auf dem Brett.',
   moves:'e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6 Be3 a6 Qd2 b5 dxc5 Bxc5 Bxc5 Nxc5 Qf2 Qb6',
@@ -781,7 +781,7 @@ zweispringer:{
   plan:'Spiele ...c5 mit Tempo auf die Dame und stelle die Läufer auf b7 und d6 gegen den weißen Königsflügel. Die Türme gehören auf die e- und b-Linie. Scheue den Damentausch nicht: Auch im Endspiel sind zwei Läufer stark.',
   alts:[{at:8,san:'Bxf7+',note:'Weiß gibt den Läufer für deinen f-Bauern. Nimm ihn: Nach ...d5 hast du das Zentrum und das Läuferpaar, dein König steht sicher genug.',reply:'Kxf7'},
    {at:10,san:'Bxd5',note:'Weiß gibt die Figur anders zurück. Schlage mit der Dame und du stehst aktiv im Zentrum.',reply:'Qxd5'},
-   {at:10,san:'Bb5',note:'Der Läufer weicht mit Fesselung aus. Schlage den Springer und halte e5 danach gedeckt.',reply:'dxe4'}]}
+   {at:10,san:'Bb5',note:'Der Läufer weicht mit Fesselung aus. Schlage den Springer: Auf Sxe5 greift ...Dg5 Springer und g2 zugleich an.',reply:'dxe4'}]}
  ],
  traps:[
  {title:'Opfer auf f7 nach ...Sxd5',moves:'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Kg8 Bxd5+ Qxd5 Qxd5+ Be6 Qxe6#',
