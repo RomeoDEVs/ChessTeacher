@@ -1614,6 +1614,47 @@ export const COURSES_W = {
             reply: 'Be3'
           }
         ]
+      },
+      {
+        id: 'philidor-d6',
+        title: 'Schwarz hält e5 fest: 3...d6',
+        eco: 'C41',
+        freq: 'häufig',
+        why: 'Unter 1200 Elo deckt Schwarz e5 oft mit dem Bauern, statt auf d4 zu tauschen. Du lernst, wie du ihm mit dem Damentausch die Rochade nimmst.',
+        moves: 'e4 e5 Nf3 Nc6 d4 d6 dxe5 dxe5 Qxd8+ Kxd8 Bc4 f6 Be3 Bd6 Nc3',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Der Springer deckt e5.',
+          4: 'Das Zentrum wird sofort geöffnet.',
+          5: 'Schwarz deckt e5, statt zu tauschen. Das ist passiv und erlaubt dir den Damentausch.',
+          6: 'Du tauschst im Zentrum und öffnest die d-Linie.',
+          7: 'Schwarz schlägt mit dem Bauern zurück. Nach ...Sxe5 Sxe5 dxe5 entsteht dieselbe Struktur.',
+          8: 'Der Damentausch nimmt Schwarz das Rochaderecht.',
+          9: 'Schlägt der Springer zurück, hängt der Bauer e5.',
+          10: 'Angriff auf f7. Schwarz muss einen Zug für die Deckung ausgeben.',
+          11: 'Der Bauer verlässt das angegriffene Feld und stützt e5, schwächt aber die Diagonale nach g8 und das Feld e6.',
+          12: 'Der Läufer kommt heraus und macht die lange Rochade möglich.',
+          13: 'Schwarz entwickelt den Läufer und deckt c7.',
+          14: 'Der Springer zielt auf b5 und d5.'
+        },
+        key: [6, 8],
+        plan: 'Ohne Damen hast du die bessere Entwicklung, und der schwarze König steht in der Mitte. Rochiere lang, damit der Turm sofort auf der d-Linie steht, und spiele Sb5 oder Sd5 gegen den Läufer d6 und den Bauern c7. Der Zug ...f6 hat das Feld e6 geschwächt: Dort steht dein Läufer c4 später sehr stark.',
+        alts: [
+          {
+            at: 7,
+            san: 'Nxe5',
+            note: 'Schwarz schlägt mit dem Springer. Nach Sxe5 dxe5 tauschst du die Damen und spielst Lc4 mit demselben Vorteil.',
+            reply: 'Nxe5'
+          },
+          {
+            at: 9,
+            san: 'Nxd8',
+            note: 'Schwarz will die Rochade behalten, lässt aber e5 ungedeckt. Du nimmst den Bauern.',
+            reply: 'Nxe5'
+          }
+        ]
       }
     ],
     traps: [
@@ -1878,6 +1919,43 @@ export const COURSES_W = {
             san: 'Nxd5',
             note: 'Schwarz schlägt mit dem Springer. Mit e4 vertreibst du ihn und hast das volle Zentrum.',
             reply: 'e4'
+          }
+        ]
+      },
+      {
+        id: 'koenigsindisch-sf6-g6',
+        title: 'Königsindischer Aufbau: ...Sf6, ...g6 und ...d6',
+        eco: 'A26',
+        freq: 'häufig',
+        why: 'Viele Gegner spielen gegen alles ihren königsindischen Aufbau. Gegen Englisch entsteht daraus dieselbe geschlossene Struktur, und dein Plan am Damenflügel bleibt gleich.',
+        moves: 'c4 Nf6 Nc3 g6 g3 Bg7 Bg2 O-O Nf3 d6 O-O e5 d3 Nc6 Rb1 a5 a3',
+        notes: {
+          0: 'Der Bauer kontrolliert d5.',
+          1: 'Schwarz legt sich noch nicht fest und kontrolliert d5 und e4.',
+          2: 'Der Springer verstärkt die Kontrolle über d5.',
+          3: 'Der königsindische Aufbau: Der Läufer geht nach g7.',
+          4: 'Auch dein Läufer geht auf die lange Diagonale.',
+          5: 'Der schwarze Läufer zielt auf c3 und b2.',
+          6: 'Der Läufer wirkt über e4 und d5 bis nach b7.',
+          7: 'Schwarz bringt den König in Sicherheit.',
+          8: 'Der Springer entwickelt sich und bereitet die Rochade vor.',
+          9: 'Schwarz bereitet ...e5 vor.',
+          10: 'Dein König steht sicher.',
+          11: 'Schwarz besetzt das Zentrum. Es ist die geschlossene Struktur entstanden.',
+          12: 'Öffnet den Läufer c1 und kontrolliert e4.',
+          13: 'Der Springer deckt e5 und kontrolliert d4.',
+          14: 'Der Turm stützt b4 und verlässt die Diagonale des Läufers g7.',
+          15: 'Schwarz bremst b4 für einen Zug.',
+          16: 'Bereitet b4 erneut vor.'
+        },
+        key: [14],
+        plan: 'Dein Plan ist b4-b5: Der Bauer vertreibt den Springer c6 und verlängert die Diagonale des Läufers g2. Danach folgen Lb2 oder Lg5, Sd2 und der Sprung Sd5. Schwarz greift mit ...h6, ...Le6 und ...Dd7 oder mit ...Sh5 und ...f5 am Königsflügel an. Dein Läufer g2 ist der wichtigste Verteidiger: Tausche ihn nicht freiwillig.',
+        alts: [
+          {
+            at: 11,
+            san: 'c5',
+            note: 'Schwarz wählt eine symmetrische Struktur. Mit d4 öffnest du das Zentrum zuerst und bekommst nach ...cxd4 Sxd4 Raumvorteil.',
+            reply: 'd4'
           }
         ]
       }
@@ -2409,6 +2487,47 @@ export const COURSES_W = {
             san: 'Bd7',
             note: 'Schwarz hält e5 zunächst fest. Mit Lxc6 Lxc6 und Dd3 erhöhst du den Druck auf e5, bis Schwarz doch auf d4 tauschen muss.',
             reply: 'Bxc6'
+          }
+        ]
+      },
+      {
+        id: 'reflex-a6',
+        title: 'Der Spanisch-Reflex 4...a6',
+        eco: 'C48',
+        freq: 'häufig',
+        why: 'Wer den Spanier kennt, spielt auch hier automatisch ...a6. Im Vierspringerspiel ist das ungenau, weil dein Springer c3 den Bauern e4 schon deckt.',
+        moves: 'e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 a6 Bxc6 dxc6 Nxe5 Nxe4 Nxe4 Qd4 O-O Qxe5 Re1 Be6 d4 Qf5 Bg5',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Der Springer deckt e5.',
+          4: 'Der zweite Springer deckt e4.',
+          5: 'Schwarz greift e4 an.',
+          6: 'Druck auf den Springer c6.',
+          7: 'Ein Reflex aus dem Spanier. Hier steht aber schon dein Springer auf c3 und deckt e4.',
+          8: 'Du tauschst den Verteidiger von e5 ab.',
+          9: 'Schwarz schlägt zurück und öffnet Dame und Läufer.',
+          10: 'Im Spanier scheitert das an ...Dd4. Hier ist e4 gedeckt, also kannst du nehmen.',
+          11: 'Der einzige Weg, den Bauern zurückzubekommen: Schwarz gibt kurz den Springer.',
+          12: 'Du nimmst den Springer.',
+          13: 'Doppelangriff auf beide Springer.',
+          14: 'Du gibst einen Springer zurück und gewinnst dafür Zeit.',
+          15: 'Material ist wieder gleich, aber der schwarze König steht noch auf e8.',
+          16: 'Der Turm stellt sich König und Dame gegenüber. Es droht ein Abzug des Springers e4.',
+          17: 'Schwarz verstellt die e-Linie.',
+          18: 'Mit Tempo gegen die Dame besetzt du das Zentrum.',
+          19: 'Die Dame weicht aus und greift den Springer e4 an.',
+          20: 'Der Läufer nimmt dem schwarzen Turm das Feld d8 und verhindert so die lange Rochade.'
+        },
+        key: [8, 10, 14],
+        plan: 'Material ist gleich, aber du bist fertig entwickelt und der schwarze König steht in der Mitte. Stelle die Dame nach d2 oder e2 und den zweiten Turm nach d1, dann suchst du den Durchbruch d5 oder einen Springerzug mit Abzug auf der e-Linie. Schwarz hat das Läuferpaar: Halte die Initiative und lasse ihn nicht in Ruhe rochieren.',
+        alts: [
+          {
+            at: 9,
+            san: 'bxc6',
+            note: 'Schwarz schlägt zum Zentrum hin. Jetzt gewinnt Sxe5 einfach einen Bauern, weil ...Dd4 nicht mehr möglich ist.',
+            reply: 'Nxe5'
           }
         ]
       }
