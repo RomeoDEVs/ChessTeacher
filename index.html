@@ -163,6 +163,7 @@ label{cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row>*{flex:1 1 auto}
 #lacc>button{flex:0 0 40px}
+@media(max-width:1000px){.strip:empty{display:none}}
 .row:has(>button[data-pg]):last-child{border-bottom:0!important;padding-bottom:0!important}.row:has(>button[data-pg]):first-child{padding-top:0!important}
 @media(min-width:821px){.row:has(>button[data-pg])>button{flex:0 0 auto}.row:has(>button[data-pg])>span:first-child{flex:0 0 150px}.row:has(>button[data-pg])>b{flex:0 0 90px}.row:has(>button[data-pg])>span:nth-child(3){flex:0 0 100px}.row:has(>button[data-pg])>span:nth-child(4){flex:0 0 150px}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
@@ -207,7 +208,7 @@ tr:last-child>td{border-bottom:0}
 @keyframes fade{from{opacity:0}}@keyframes pop{from{transform:translateY(6px);opacity:0}}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:var(--r2);padding:8px 14px;font-weight:600;font-size:13.5px;line-height:1.4;max-width:min(92vw,560px);box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:90;display:none}
 .strip .botsay,.botsay{position:static;order:1;flex:0 1 auto;min-width:0;max-width:0;margin:-6px 0;background:var(--ivory);color:#1b1d1c;font:600 12.5px/1.25 var(--fb);padding:0;border:solid transparent;border-width:4px 0;border-radius:var(--r2) var(--r2) var(--r2) 0;opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s,max-width 0s .2s,padding 0s .2s;pointer-events:none;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.botsay:empty{display:none}.botsay.on{opacity:1;transform:none;max-width:1000px;padding:0 9px;transition:opacity .2s,transform .2s}
-.strip>.cap{order:2}.strip>.clk{order:3}.strip:has(>.botsay)>.av+div{flex:none;white-space:nowrap}
+.strip>.cap{order:2}.strip>.clk{order:3}.strip>.think{flex:none;white-space:nowrap}.strip .av:empty{width:20px;height:20px;margin:0 5px;border-radius:50%;border:2px solid var(--line3)}.strip:has(>.botsay)>.av+div{flex:none;white-space:nowrap}
 @media(max-width:600px){.strip .botsay,.botsay{font-size:12px}.botsay.on{padding:0 8px}.strip:has(>.botsay)>.av+div{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
 
 @media(max-width:1000px){.stage>.panel{display:flex;flex-direction:column}.stage>.panel>.ph{order:-2}.stage>.panel>#coach{order:-1}.stage>.panel>.oact{order:-1;padding-top:12px!important}#anp>.ph{order:-2}#anp>.tourb,#anp>#coach{order:-1}#anp>.tourb{padding-top:12px}}
