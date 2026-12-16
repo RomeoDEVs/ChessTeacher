@@ -1,6 +1,6 @@
 import { Chess } from "../chess.js";
 import { Board, loadSprite, sound, soundsOn, playSound, pieceSvg } from "./board.js";
-import { Engine } from "./engine.js";
+import { Engine, botEvals } from "./engine.js";
 import * as C from "./coach.js";
 import { COACHES, say, speak, canSpeak, faceSVG, moodOf } from "./persona.js";
 import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOIRE } from "./content.js";
@@ -211,6 +211,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
   /* ---------- Engine + Daten ---------- */
   const eng = new Engine();
   let engOk = false;
+  eng.onStatus = () => refreshStatus();
   const engReady = eng.init().then(() => {
     engOk = true;
     refreshStatus();
@@ -244,8 +245,11 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
   }
   function refreshStatus() {
     const s = $("#engstat");
-    if (s)
-      s.textContent = engOk ? `Stockfish 19 bereit${eng.threads > 1 ? " · " + eng.threads + " Kerne" : ""}` : "Stockfish lädt …";
+    if (s) s.textContent = engOk ? eng.statusText() : "Stockfish lädt …";
+    const mx = $('.bot[data-i="' + (BOTS.length - 1) + '"] small');
+    if (mx) mx.textContent = "max · " + maxDesc();
+    const ei = $("#engInfo");
+    if (ei) ei.textContent = engInfoText();
   }
 
   /* ---------- Icons ---------- */
@@ -512,19 +516,86 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     { n: "Dame Dora", e: 1600, p: "q", d: "Starker Vereinsspieler" },
     { n: "König Kai", e: 2000, p: "k", d: "Experte" },
     { n: "Meisterin Mila", e: 2400, p: "q", d: "Internationale Meisterin" },
-    { n: "Stockfish", e: 3200, p: "k", d: "Volle Stärke" },
+    {
+      n: "Stockfish",
+      e: 3200,
+      p: "k",
+      get d() {
+        return maxDesc();
+      },
+    },
   ];
+  // Stärkster Gegner: beste verfügbare Engine, feste Denkzeit pro Zug, kein Zufall
+  const BOT_TIMES = [1000, 3000, 10000];
+  const botTime = () => (BOT_TIMES.includes(P.botTime) ? P.botTime : 3000);
+  const kerne = (n) => n + (n === 1 ? " Kern" : " Kerne");
+  const maxDesc = () => `${eng.isFull ? "volles Netz" : "lite"} · ${kerne(eng.threads)} · ${botTime() / 1000} s`;
+  function engInfoText() {
+    const i = eng.info();
+    const cfg = `${kerne(i.threads)}, ${i.hash} MB Hash, ${botTime() / 1000} s pro Zug, keine Stärkebegrenzung`;
+    if (i.full) return `Stockfish 19 mit vollem Netz: ${cfg}.`;
+    let t = `Stockfish 19 lite (kleines Netz): ${cfg}.`;
+    if (i.state === "loading") t += ` Das volle Netz lädt im Hintergrund: ${Math.round(i.prog * 100)} %.`;
+    else if (i.state === "failed") t += ` Das volle Netz konnte nicht geladen werden (${i.err || "Fehler"}).`;
+    else if (i.note === "crash")
+      t += " Das volle Netz ist abgeschaltet, weil der Browser beim letzten Laden abgestürzt ist. Mit „Auto“ oder „Voll“ kannst du es noch einmal versuchen.";
+    else if (i.mode === "lite") t += " Das volle Netz ist abgeschaltet.";
+    else if (i.blocker)
+      t += !i.iso
+        ? ` Das volle Netz (99 MB, einmaliger Download) geht hier nicht: ${i.blocker}.`
+        : ` Auto lädt das volle Netz hier nicht (${i.blocker}). Mit „Voll“ kannst du es trotzdem laden (99 MB).`;
+    return t;
+  }
+  function engSetupHTML() {
+    const m = eng.mode;
+    return `<div class="sec">Engine</div><div class="seg engseg" id="engMode">${[
+      ["auto", "Auto"],
+      ["full", "Voll"],
+      ["lite", "Lite"],
+    ]
+      .map(([v, t]) => `<button data-m="${v}" aria-pressed="${m === v}">${t}</button>`)
+      .join("")}</div>
+   <div class="englab">Denkzeit des stärksten Gegners (Stockfish)</div><div class="seg engseg" id="botTime">${BOT_TIMES.map((v) => `<button data-t="${v}" aria-pressed="${botTime() === v}">${v / 1000} s</button>`).join("")}</div>
+   <p class="note engnote" id="engInfo">${esc(engInfoText())}</p>`;
+  }
+  function bindEngSetup() {
+    $$("#engMode button").forEach(
+      (b) =>
+        (b.onclick = () => {
+          eng.setMode(b.dataset.m);
+          $$("#engMode button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          refreshStatus();
+        }),
+    );
+    $$("#botTime button").forEach(
+      (b) =>
+        (b.onclick = () => {
+          P.botTime = +b.dataset.t;
+          save();
+          $$("#botTime button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+          refreshStatus();
+        }),
+    );
+  }
   async function botMove(fen, elo) {
     const c = new Chess(fen),
       t0 = performance.now();
     let u;
+    botMove.last = null;
     if (elo >= 3200) {
-      let mt = 3000;
+      let mt = botTime();
       if (G && G.clock) {
         const me = c.turn();
-        mt = Math.max(300, Math.min(3000, G.clock[me] / 30 + G.clock.inc * 0.8));
+        mt = Math.max(300, Math.min(mt, G.clock[me] / 30 + G.clock.inc * 0.8));
       }
-      u = (await eng.go(fen, { movetime: Math.round(mt) })).best;
+      // Immer der beste Zug der stärksten verfügbaren Engine. Das Suchergebnis wird für die Auswertung gemerkt.
+      const a = await eng.go(fen, { movetime: Math.round(mt) }),
+        l = a.lines[0];
+      u = a.best;
+      if (u && l && l.pv[0] === u) {
+        botEvals.put(fen, l);
+        botMove.last = { fen, depth: l.depth, cp: l.cp, mate: l.mate ?? null, best: u, pv: l.pv.slice(0, 10), full: !!a.full };
+      }
     } else if (elo >= 1320) u = (await eng.go(fen, { movetime: elo >= 2200 ? 1200 : 700, elo })).best;
     else {
       const depth = Math.max(1, Math.round((elo - 250) / 130)),
@@ -1142,6 +1213,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
      .map(([v, t]) => `<button data-t="${v}" aria-pressed="${(setup.tc || "0") === v}">${t}</button>`)
      .join("")}</div>
    <p class="note">Zum Lernen ist „Ohne“ oder 15+10 am besten: Schnellschach verleitet zum Hoffnungsschach.</p>
+   ${engSetupHTML()}
    <div class="sec">Dein Coach</div>${coachPick()}
    <div class="sec">Optionen</div>
    <label class="switch"><input type="checkbox" id="coachOn" ${setup.coach ? "checked" : ""}> Züge schon während der Partie bewerten (zeigt sofort, ob ein Zug der beste war)</label>
@@ -1201,6 +1273,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       odds();
     };
     bindCoachPick();
+    bindEngSetup();
     $("#start").onclick = () => {
       const me = setup.color === "r" ? (Math.random() < 0.5 ? "w" : "b") : setup.color;
       const tc = setup.tc && setup.tc !== "0" ? setup.tc.split("+").map(Number) : null;
@@ -1423,7 +1496,8 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     $$(".think").forEach((e) => e.classList.remove("on"));
     if (G !== g || !u) return;
     if (g.over) return;
-    const m = line.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }, { bot: true });
+    const sr = botMove.last && botMove.last.fen === f ? botMove.last : null;
+    const m = line.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }, sr ? { bot: true, sr } : { bot: true });
     addInc(m.color);
     g.busy = false;
     if (route === "play" && board) {
@@ -2266,11 +2340,21 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
         drawEval();
       }
     }
+    // Gespeicherte Suche des stärksten Gegners für Stellung i (nur wenn er dort genau diesen Zug gespielt hat)
+    const botSaved = (i, d) => {
+      const sv = L.recs[i] ? botEvals.get(L.fens[i], d) : null;
+      return sv && sv.pv[0] === C.uciOf(L.recs[i].move) ? sv : null;
+    };
+    // Mit vollem Netz etwas tiefer, aber nur wenn es keine Zeit kostet (gesparte Stellungen oder sehr schneller Rechner)
+    const dBase = REVD[P.revDepth || "normal"],
+      dR = dBase + eng.depthBonus(L.fens.filter((f, i) => botSaved(i, dBase + 1)).length / L.fens.length);
     for (let i = 0; i < L.fens.length; i++) {
       if (AN.run !== run) return;
       const b = new Chess(L.fens[i]);
       const t = terminal(b);
-      res[i] = t ? { lines: [t] } : await eng.go(L.fens[i], { depth: REVD[P.revDepth || "normal"], multipv: 2 });
+      // Züge des stärksten Gegners: seine eigene, tiefere Suche zählt, wenn sie mindestens so tief war
+      const sv = t ? null : botSaved(i, dR);
+      res[i] = t ? { lines: [t] } : sv ? { lines: [sv] } : await eng.go(L.fens[i], { depth: dR, multipv: 2 });
       if (AN.run !== run) return;
       if (res[i].lines[0]) {
         const s = b.turn() === "w" ? 1 : -1,
@@ -3825,7 +3909,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
   let plE = null;
   function plEng() {
     if (!plE) {
-      plE = new Engine();
+      plE = new Engine({ lite: true, threads: 1 });
       plE.ready = plE.init();
     }
     return plE;
