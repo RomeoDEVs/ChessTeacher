@@ -5,7 +5,7 @@ const CACHE = 'schachlehrer-v2';
 // Nur erhöhen, wenn sich die Dateien unter engine/ ändern.
 const FULL = 'sf19-full-v1';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'chess.js', 'pieces.svg',
-  'js/app.js', 'js/board.js', 'js/coach.js', 'js/content.js', 'js/engine.js', 'js/persona.js',
+  'js/accounts.js', 'js/app.js', 'js/board.js', 'js/coach.js', 'js/content.js', 'js/engine.js', 'js/persona.js',
   'data/book.json', 'data/lines.json', 'data/puzzles.json',
   'stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm', 'stockfish-19-lite.js', 'stockfish-19-lite.wasm',
   'icons/icon-192.png', 'icons/icon-512.png'];

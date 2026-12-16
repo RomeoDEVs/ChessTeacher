@@ -12,10 +12,13 @@ import { COURSES_B } from "./courses_b.js";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const START = new Chess().fen();
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Jedes Konto speichert unter eigenem Präfix (js/accounts.js). Ohne Konto gilt das alte Präfix.
+  const ACC = globalThis.__SL || null,
+    NS = (ACC && ACC.prefix) || "sl2_";
   const store = {
     get(k, d) {
       try {
-        const v = localStorage.getItem("sl2_" + k);
+        const v = localStorage.getItem(NS + k);
         return v == null ? d : JSON.parse(v);
       } catch {
         return d;
@@ -23,7 +26,7 @@ import { COURSES_B } from "./courses_b.js";
     },
     set(k, v) {
       try {
-        localStorage.setItem("sl2_" + k, JSON.stringify(v));
+        localStorage.setItem(NS + k, JSON.stringify(v));
       } catch {
         // Speicher voll oder gesperrt: einmal Bescheid sagen, statt den Fortschritt stumm zu verlieren
         if (!store.warned) {
@@ -94,7 +97,7 @@ import { COURSES_B } from "./courses_b.js";
     store.set("profile", P);
     store.set("mig1216", true);
     try {
-      localStorage.removeItem("sl2_bot");
+      localStorage.removeItem(NS + "bot");
     } catch {}
   }
   if (!P.mig1215) {
@@ -103,10 +106,18 @@ import { COURSES_B } from "./courses_b.js";
     store.set("profile", P);
   }
   const save = () => store.set("profile", P);
+  document.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("[data-accout]")) accLogout();
+  });
+  function accLogout() {
+    if (!ACC) return;
+    save();
+    ACC.logout();
+  }
   // Ein anderer Tab hat das Profil gespeichert: dessen Stand übernehmen, sonst überschreibt dieser Tab ihn beim nächsten
   // Speichern mit seinem alten. P bleibt dasselbe Objekt; eine laufende Partie, Puzzle oder Übung wird nicht neu gezeichnet.
   addEventListener("storage", (e) => {
-    if (e.key !== "sl2_profile" || e.newValue == null) return;
+    if (e.key !== NS + "profile" || e.newValue == null) return;
     let n = null;
     try {
       n = JSON.parse(e.newValue);
@@ -778,6 +789,12 @@ import { COURSES_B } from "./courses_b.js";
     line = null;
     window.scrollTo(0, 0);
     VIEWS[r](arg);
+    // Auf der Startseite (und in der Einführung) steht, wer angemeldet ist; am Handy ist das der Weg zum Abmelden
+    if (ACC && r === "home" && !$("#main .accline"))
+      $("#main").insertAdjacentHTML(
+        "beforeend",
+        `<p class="note accline" style="margin:18px 2px 8px">Angemeldet als <b>${esc(ACC.user.name)}</b> · <button class="lnk" data-accout style="background:none;border:0;padding:0;min-height:0;color:var(--acc);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline">Abmelden oder Konto wechseln</button></p>`,
+      );
   }
   const NAVIC = { home: "home", play: "pawn", puzzles: "puzzle", learn: "cap", openings: "book", analysis: "trend", progress: "chart" };
   function buildNav() {
@@ -787,10 +804,11 @@ import { COURSES_B } from "./courses_b.js";
         ([k, t, s]) =>
           `<button data-r="${k}" aria-current="false" aria-label="${t}" title="${t}">${NAVIC[k] ? `<svg class="ic" aria-hidden="true"><use href="#i-${NAVIC[k]}"/></svg>` : ico(k)}<span class="lg">${t}</span><span class="sm" style="display:none">${s}</span></button>`,
       ).join("") +
-        `<div class="foot">${isStandalone() ? "" : '<button id="inst2" title="Als App installieren" style="min-height:36px;padding:6px 0;font-size:14px;color:#fff">📲 Als App installieren</button>'}<button id="toLay" title="Layout anpassen" style="min-height:36px;padding:6px 0;font-size:14px">🎨 Layout anpassen</button><label><input type="checkbox" id="snd" ${P.sound ? "checked" : ""}> Töne</label><div id="engstat" style="margin-top:6px">Stockfish lädt …</div><div style="margin-top:6px">Figuren: Cburnett (CC BY-SA 3.0)</div></div>`,
+        `<div class="foot">${isStandalone() ? "" : '<button id="inst2" title="Als App installieren" style="min-height:36px;padding:6px 0;font-size:14px;color:#fff">📲 Als App installieren</button>'}<button id="toLay" title="Layout anpassen" style="min-height:36px;padding:6px 0;font-size:14px">🎨 Layout anpassen</button>${ACC ? `<button id="accOut" title="Abmelden (${esc(ACC.user.name)})" style="min-height:36px;padding:6px 0;font-size:14px"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>${esc(ACC.user.name)} · Abmelden</button>` : ""}<label><input type="checkbox" id="snd" ${P.sound ? "checked" : ""}> Töne</label><div id="engstat" style="margin-top:6px">Stockfish lädt …</div><div style="margin-top:6px">Figuren: Cburnett (CC BY-SA 3.0)</div></div>`,
     );
     $$("#nav button[data-r]").forEach((b) => (b.onclick = () => go(b.dataset.r)));
     $("#toLay").onclick = () => go("layout");
+    if ($("#accOut")) $("#accOut").onclick = () => accLogout();
     if ($("#inst2")) $("#inst2").onclick = () => doInstall();
     if (!isStandalone() && matchMedia("(max-width:820px)").matches && !store.get("instHide", false)) {
       const f = document.createElement("div");
@@ -5536,6 +5554,7 @@ import { COURSES_B } from "./courses_b.js";
      .map(([v, t]) => `<option value="${v}" ${(P.revDepth || "normal") === v ? "selected" : ""}>${t}</option>`)
      .join("")}</select></label>
    <label>Meine Elo <input id="myE" type="number" value="${P.myElo}" step="50" style="width:6.5em"></label></div><div class="pb" style="padding-top:0"><button class="pri" id="toLay2">🎨 Layout anpassen</button></div><div class="pb" style="padding-top:0"><b>Coach</b>${coachPick()}</div></div>
+  ${ACC ? `<div class="sec">Konto</div><div class="panel"><div class="pb"><p style="margin:0 0 10px">Angemeldet als <b>${esc(ACC.user.name)}</b>. Die Konten gelten nur für dieses Gerät und diesen Browser.</p><button id="accOut2">Abmelden</button> <button id="accDel">Konto löschen …</button><div id="accDelBox" style="display:none;margin-top:12px"><label>Passwort zur Bestätigung <input id="accDelPw" type="password" autocomplete="current-password" style="width:12em"></label> <button id="accDelGo" style="color:var(--bad)">Konto und Fortschritt endgültig löschen</button> <span class="note" id="accDelMsg"></span></div></div></div>` : ""}
   <div class="sec">Daten</div><button id="reset">Fortschritt zurücksetzen</button> <span class="note" id="rs"></span>`;
     const calc = () => {
       const a = +$("#ea").value || 0,
@@ -5581,6 +5600,17 @@ import { COURSES_B } from "./courses_b.js";
         }),
     );
     let armed = false;
+    if ($("#accOut2")) {
+      $("#accOut2").onclick = () => accLogout();
+      $("#accDel").onclick = () => {
+        $("#accDelBox").style.display = "block";
+        $("#accDelPw").focus();
+      };
+      $("#accDelGo").onclick = async () => {
+        const ok = await ACC.deleteAccount($("#accDelPw").value);
+        if (!ok) $("#accDelMsg").textContent = "Passwort stimmt nicht.";
+      };
+    }
     $("#reset").onclick = () => {
       if (!armed) {
         armed = true;
