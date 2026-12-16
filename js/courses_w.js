@@ -1663,13 +1663,13 @@ export const COURSES_W = {
         moves: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Nf6 Nxc6 bxc6 Bxc5',
         notes: {
           7: 'Der Läufer greift den Springer d4 an.',
-          8: 'Deckt d4 und stellt eine Drohung auf: Der Läufer c5 ist nur einmal gedeckt, nämlich vom Springer c6.',
+          8: 'Deckt d4 und stellt eine Drohung auf: Der Läufer c5 ist ungedeckt, und hinter dem Springer d4 zielt dein Läufer e3 auf ihn.',
           9: 'Der Fehler: Schwarz entwickelt natürlich, übersieht aber die Drohung. Richtig war ...Df6 oder ...Lb6.',
-          10: 'Du beseitigst den Verteidiger des Läufers c5.',
+          10: 'Abzugsangriff: Der Springer greift die Dame d8 an und gibt dem Läufer e3 den Blick auf c5 frei.',
           12: 'Der Läufer ist weg. Du hast eine Figur mehr.'
         },
         winner: 'w',
-        lesson: 'Stehen sich zwei Läufer gegenüber, prüfe immer, ob du den Verteidiger des gegnerischen Läufers abtauschen kannst.'
+        lesson: 'Stehen sich zwei Läufer gegenüber und nur dein Springer steht dazwischen, prüfe immer, ob er mit Tempo abziehen kann.'
       }
     ],
     quiz: [
@@ -1691,7 +1691,7 @@ export const COURSES_W = {
           'Sf5 mit Angriff auf g7'
         ],
         ok: 1,
-        why: 'Der Läufer c5 hängt am Springer c6. Tauschst du diesen ab, fällt der Läufer.'
+        why: 'Der Läufer c5 ist ungedeckt. Schlägt dein Springer auf c6, greift er die Dame an und öffnet dem Läufer e3 die Diagonale nach c5.'
       },
       {
         q: 'Warum tauschst du in der Hauptvariante mit 5.Sxc6, bevor du e5 spielst?',

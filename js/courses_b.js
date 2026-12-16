@@ -526,14 +526,14 @@ franzoesisch:{
  ],
  traps:[
  {title:'Vergifteter Bauer d4 in der Vorstoßvariante',moves:'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4 Nxd4 Qxd4 Bb5+',
-  notes:{10:'Der Läufer verstellt die d-Linie. Der Bauer d4 sieht ungedeckt aus.',13:'Der Fehler: Der Bauer ist vergiftet. Richtig ist zuerst ...Ld7.',15:'Deine Dame steht jetzt der weißen Dame gegenüber, nur der Läufer d3 ist dazwischen.',16:'Abzugsschach: Der Läufer gibt Schach, danach schlägt die Dame d1 auf d4.'},
+  notes:{10:'Der Läufer verstellt die d-Linie. Der Bauer d4 sieht ungedeckt aus.',13:'Der Fehler: Der Bauer ist vergiftet. Richtig ist zuerst ...Ld7.',15:'Deine Dame steht jetzt der weißen Dame gegenüber, nur der Läufer d3 ist dazwischen.',16:'Abzugsangriff mit Schach: Der Läufer gibt Schach, danach schlägt die Dame d1 auf d4.'},
   winner:'w',lesson:'Schlage nach Ld3 erst auf d4, wenn ...Ld7 das Läuferschach auf b5 entschärft hat.'}
  ],
  quiz:[
  {q:'Was ist der Preis für den Zug 1...e6?',a:['Der Läufer c8 ist zunächst hinter dem Bauern e6 eingesperrt','Der König kann nicht mehr kurz rochieren','Der Springer g8 hat kein Feld mehr'],ok:0,why:'Der Lc8 ist das Sorgenkind. Du tauschst ihn über a6 oder aktivierst ihn später über d7 und e8.'},
  {q:'Weiß hat die Kette d4-e5 gebildet. Wo greifst du zuerst an?',a:['An der Spitze mit ...f6','An der Basis mit ...c5 gegen d4','Am Rand mit ...h5'],ok:1,why:'Eine Bauernkette greift man an der Basis an. Fällt d4, verliert e5 seine Stütze. Danach kommt oft ...f6.'},
  {q:'Warum spielst du in der Vorstoßvariante ...Db6?',a:['Um die Damen zu tauschen','Um d4 ein drittes Mal anzugreifen und b2 zu bedrohen','Um lang zu rochieren'],ok:1,why:'Die Dame erhöht den Druck auf d4 und bindet den Lc1 an die Deckung von b2.'},
- {q:'Nach 6.Ld3 cxd4 7.cxd4 ist d4 scheinbar zu wenig gedeckt. Warum schlägst du nicht sofort?',a:['Weil nach ...Sxd4 Sxd4 Dxd4 das Abzugsschach Lb5+ die Dame gewinnt','Weil der Springer c6 gefesselt ist','Weil Weiß dann sofort matt setzt'],ok:0,why:'Der Läufer zieht mit Schach weg und die Dame d1 schlägt auf d4. Mit ...Ld7 nimmst du dem Trick die Kraft.'},
+ {q:'Nach 6.Ld3 cxd4 7.cxd4 ist d4 scheinbar zu wenig gedeckt. Warum schlägst du nicht sofort?',a:['Weil nach ...Sxd4 Sxd4 Dxd4 der Abzug Lb5+ mit Schach die Dame gewinnt','Weil der Springer c6 gefesselt ist','Weil Weiß dann sofort matt setzt'],ok:0,why:'Der Läufer zieht mit Schach weg und die Dame d1 schlägt auf d4. Mit ...Ld7 nimmst du dem Trick die Kraft.'},
  {q:'Warum darfst du gegen 3.Sd2 sofort ...c5 spielen?',a:['Weil der Springer auf d2 keinen Druck auf d5 ausübt','Weil Weiß nicht mehr rochieren kann','Weil der Bauer e4 gefesselt ist'],ok:0,why:'Von c3 aus würde der Springer d5 angreifen. Auf d2 steht er passiver, also kannst du das Zentrum sofort öffnen.'},
  {q:'Was ist in der Abtauschvariante anders als in den anderen Varianten?',a:['Du hast mehr Raum als Weiß','Dein Läufer c8 ist sofort frei','Weiß hat einen vereinzelten Bauern'],ok:1,why:'Nach ...exd5 öffnet sich die Diagonale c8-h3. Die Stellung ist symmetrisch und ausgeglichen.'}
  ],
