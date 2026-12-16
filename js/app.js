@@ -2424,13 +2424,28 @@ import { COURSES_B } from "./courses_b.js";
     // Mit vollem Netz etwas tiefer, aber nur wenn es keine Zeit kostet (gesparte Stellungen oder sehr schneller Rechner)
     const dBase = REVD[P.revDepth || "normal"],
       dR = dBase + eng.depthBonus(L.fens.filter((f, i) => botSaved(i, dBase + 1)).length / L.fens.length);
+    // Das volle Netz rechnet pro Sekunde nur halb so viele Knoten wie lite. Damit die Auswertung nicht länger dauert:
+    // Buchzüge am Anfang rechnet lite wie bisher (dort lautet die Einstufung ohnehin "Buch"), alle anderen Stellungen
+    // das volle Netz mit einer Knotengrenze pro Stellung (eng.revNodes: so viel Rechenzeit, wie lite im Mittel braucht).
+    let nBook = 0;
+    while (nBook < L.recs.length && nBook < 30 && inBook(L.recs[nBook].fenAfter)) nBook++;
     for (let i = 0; i < L.fens.length; i++) {
       if (AN.run !== run) return;
       const b = new Chess(L.fens[i]);
       const t = terminal(b);
-      // Züge des stärksten Gegners: seine eigene, tiefere Suche zählt, wenn sie mindestens so tief war
-      const sv = t ? null : botSaved(i, dR);
-      res[i] = t ? { lines: [t] } : sv ? { lines: [sv] } : await eng.go(L.fens[i], { depth: dR, multipv: 2 });
+      // Züge des stärksten Gegners: seine eigene Suche zählt, wenn sie mindestens so tief war wie die eingestellte Tiefe
+      const sv = t ? null : botSaved(i, dBase);
+      if (t) res[i] = { lines: [t] };
+      else if (sv) res[i] = { lines: [sv] };
+      else {
+        res[i] = await eng.go(
+          L.fens[i],
+          i < nBook ? { depth: dBase, multipv: 2, lite: true } : { depth: dR, multipv: 2, nodes: eng.revNodes(dR) },
+        );
+        // Flachere gespeicherte Suche: Sie zählt trotzdem, wenn die Auswertung hier selbst nicht tiefer gekommen ist
+        const s2 = botSaved(i, 1);
+        if (s2 && res[i].lines[0] && s2.depth >= res[i].lines[0].depth) res[i] = { lines: [s2] };
+      }
       if (AN.run !== run) return;
       if (res[i].lines[0]) {
         const s = b.turn() === "w" ? 1 : -1,
