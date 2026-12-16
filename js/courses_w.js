@@ -2742,6 +2742,19 @@ export const COURSES_W = {
         ]
       }
     ],
+    traps: [
+      {
+        title: 'Das verfrühte Opfer: Sxe5 ohne h3',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 Nxe5 Nxe5',
+        notes: {
+          7: 'Die Fesselung. Diesmal steht ein schwarzer Springer auf c6 und deckt e5.',
+          8: 'Der Fehler: Das Opfer ohne Vorbereitung. Richtig ist zuerst h3.',
+          9: 'Der Springer schlägt zurück, deckt den Läufer g4 und greift den Läufer c4 an. Schwarz behält eine Figur mehr.'
+        },
+        winner: 'b',
+        lesson: 'Vor dem Damenopfer immer prüfen, ob Schwarz den Springer e5 einfach schlagen kann und dabei g4 deckt.'
+      }
+    ],
     quiz: [
       {
         q: 'Warum darf der Springer f3 trotz ...Lg4 ziehen?',
@@ -2788,6 +2801,11 @@ export const COURSES_W = {
       'Sxe5 spielen, obwohl ein Springer auf c6 steht und der Läufer g4 danach gedeckt ist: Das kostet eine Figur.',
       'Nur das Matt sehen und die beste Verteidigung ...dxe5 nicht durchrechnen.',
       'Das Opfer ohne den Springer auf c3 versuchen: Dann fehlt die Figur, die auf d5 matt setzt.'
+    ],
+    middlegame: [
+      'Nach gewonnenem Bauern entwickelst du dich ruhig, rochierst und tauschst Figuren.',
+      'Das Motiv kehrt wieder: Ein ungedeckter Läufer auf g4 oder h5 erlaubt oft Sxe5 mit Angebot der Dame.',
+      'Der Punkt f7 bleibt dein Ziel: Dame auf f3 und Läufer auf c4 drohen gemeinsam.'
     ]
   },
   friedliver: {
@@ -2977,6 +2995,11 @@ export const COURSES_W = {
       'Nach dem Opfer Zeit verlieren, statt mit Df3+, Sc3 und d4 sofort nachzusetzen.',
       'Die Damen tauschen: Ohne Dame ist der Angriff vorbei und die Figur fehlt.',
       'Nach 5...Sa5 den Läufer c4 stehen lassen, statt mit Lb5+ Schach zu geben.'
+    ],
+    middlegame: [
+      'Steht der König in der Mitte, öffnest du Linien mit d4 und Te1, bevor Schwarz sich ordnen kann.',
+      'Druck auf den gefesselten Springer d5 mit Dame, Läufer und Springer; oft entscheidet ein weiterer Angreifer.',
+      'Nach 5...Sa5 hältst du den Mehrbauern fest, führst den Springer über e4 zurück und tauschst Figuren.'
     ]
   }
 };
