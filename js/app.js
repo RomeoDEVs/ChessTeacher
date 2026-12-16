@@ -1891,6 +1891,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     const side = c.turn() === "w" ? "b" : "w";
     PZ.p = { src: p, step: 1, side, failed: retry ? true : false, done: false, busy: true, hint: 0, retry };
     line = new Line(p.fen);
+    const L = line;
     board.orient = side;
     showLine();
     $("#stTop").innerHTML =
@@ -1900,7 +1901,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     if (PZ.lesson) $("#lessonInfo") && ($("#lessonInfo").textContent = `Lektion: ${PZ.lesson.n} von 5 Puzzles gelöst`);
     coach("Schau genau hin …", "Der Gegner zieht gleich.");
     await sleep(700);
-    if (!board || !line) return;
+    if (!board || line !== L) return; // anderes Puzzle oder andere Ansicht
     if (PZ.p.src !== p) return;
     const u = p.moves[0];
     const m = line.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -1919,6 +1920,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       p = pz.src,
       m = board.last,
       exp = p.moves[pz.step];
+    const L = line;
     const c = new Chess(line.fen);
     c.move({ from: m.from, to: m.to, promotion: m.promotion });
     const ok = C.uciOf(m) === exp || c.isCheckmate();
@@ -1933,7 +1935,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       if (PZ.rush) {
         coach("Daneben", "Hier die Lösung.", null, rushInfo());
         await sleep(600);
-        if (!board || !line) return;
+        if (!board || line !== L) return;
         board.setMarks({});
         showLine();
         pz.busy = false;
@@ -1957,7 +1959,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
           );
         });
       await sleep(700);
-      if (!board || !line) return;
+      if (!board || line !== L) return;
       if (PZ.p !== pz) return;
       board.setMarks({});
       showLine();
@@ -1972,7 +1974,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     coach("Richtig! ✓", "Weiter so, der Gegner antwortet …", null, "", "pzOk");
     pz.busy = true;
     await sleep(550);
-    if (!board || !line) return;
+    if (!board || line !== L) return;
     if (PZ.p !== pz) return;
     const u = p.moves[pz.step];
     const r = line.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -2154,6 +2156,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       rate(false);
     }
     pz.busy = true;
+    const L = line;
     while (pz.step < pz.src.moves.length) {
       const u = pz.src.moves[pz.step];
       const m = line.push({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -2161,7 +2164,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       showLine(true);
       playSound(m, new Chess(line.fen));
       await sleep(700);
-      if (!board || !line) return;
+      if (!board || line !== L) return;
       if (PZ.p !== pz) return;
     }
     pz.done = true;
