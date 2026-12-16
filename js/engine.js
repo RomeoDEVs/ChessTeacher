@@ -238,7 +238,8 @@ class Core {
     await this.wait("isready", "readyok", ms);
   }
   // depth | movetime ; multipv ; elo (>=1320 limits strength) ; onInfo(lines) for live updates
-  go(fen, { depth, movetime, multipv = 1, elo = 0, onInfo } = {}) {
+  // nodes: zusätzliche Knotengrenze zu depth (die Suche endet, sobald Tiefe ODER Knotenzahl erreicht ist)
+  go(fen, { depth, movetime, nodes = 0, multipv = 1, elo = 0, onInfo } = {}) {
     return new Promise((res, rej) => {
       if (this.dead) return rej(new Error("Engine beendet"));
       const lines = [];
@@ -301,7 +302,7 @@ class Core {
           end(res, { lines: lines.filter(Boolean), best: bm && bm !== "(none)" ? bm : null });
         }
       };
-      this.send(movetime ? "go movetime " + movetime : "go depth " + depth);
+      this.send(movetime ? "go movetime " + movetime : "go depth " + depth + (nodes ? " nodes " + Math.round(nodes) : ""));
     });
   }
   stop() {
@@ -482,9 +483,12 @@ export class Engine {
   }
   // Suchen mit Elo-Begrenzung und sehr flache Suchen (schwächere Gegner, schnelle Vorschau der Auswertung)
   // laufen immer auf lite, wie bisher. Alles andere nimmt den stärksten Motor, der gerade bereit ist.
+  // { lite:true } erzwingt lite für diese eine Suche (beide Worker bleiben geladen, das Wechseln kostet nichts).
+  // { nodes } gilt nur für das volle Netz: lite rechnet immer bis zur verlangten Tiefe.
   go(fen, opts = {}) {
     return this.run(async () => {
-      const c = opts.elo || (!opts.movetime && opts.depth <= 10) ? this.lite : this.cur;
+      const c = opts.lite || opts.elo || (!opts.movetime && opts.depth <= 10) ? this.lite : this.cur;
+      if (opts.nodes && !c.full) opts = { ...opts, nodes: 0 };
       this.act = c;
       try {
         const r = await c.go(fen, opts);
@@ -496,7 +500,7 @@ export class Engine {
         // Volle Engine ausgefallen: nie hängen bleiben, mit lite weiterrechnen
         if (this.full === c) this.dropFull("failed", deErr(e));
         this.act = this.lite;
-        const r = await this.lite.go(fen, opts);
+        const r = await this.lite.go(fen, { ...opts, nodes: 0 });
         r.full = false;
         r.threads = this.lite.threads;
         return r;
@@ -515,6 +519,14 @@ export class Engine {
     if (!this.isFull) return 0;
     const n = this.full.nps || this.full.threads * 300000;
     return (saved >= 0.4 ? 1 : 0) + (n >= 6e6 ? 1 : 0);
+  }
+  // Knotengrenze pro Stellung für die Auswertung mit vollem Netz. Das volle Netz schafft nur etwa halb so viele
+  // Knoten pro Sekunde wie lite (gemessen: 0,71 gegen 1,41 Mio. auf 3 Kernen). Es bekommt deshalb pro Stellung
+  // höchstens halb so viele Knoten, wie lite im Mittel für Tiefe d braucht (lite, Tiefe 15, 2 Linien: 815 000 Knoten,
+  // je Halbzug Faktor 1,6). So dauert keine Stellung länger als bei lite im Mittel.
+  revNodes(d) {
+    if (!this.isFull) return 0;
+    return Math.round(407500 * Math.pow(1.6, d - 15));
   }
   info() {
     return {
