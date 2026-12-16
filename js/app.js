@@ -3739,14 +3739,19 @@ import { COURSES_B } from "./courses_b.js";
       `${o.name} · ${trap ? "Falle" : "Kapitel " + (it.idx + 1)}`,
       trap ? (it.src.winner === o.side ? "Finde die Bestrafung" : "") : "Üben",
     );
-    OP.help = P.opHelp ?? !(chSt(o.id, it.id) || {}).n;
-    if (trap) OP.help = false;
-    $("#opHelp").checked = OP.help;
+    ocHelpDefault(it);
     showLine();
     ocDraw();
     ocInfo();
     opArrow();
     if (practice && $("#opPrac") && !$("#opPrac").hidden) ocStartPractice();
+  }
+  // Hilfspfeile: ohne eigene Einstellung nur an, solange das Kapitel noch nie durchgespielt wurde; bei Fallen-Aufgaben aus
+  function ocHelpDefault(it) {
+    const st = chSt(OP.sel.id, it.id) || {};
+    OP.help = it.kind === "trap" ? false : (P.opHelp ?? !(st.seen || st.n));
+    const h = $("#opHelp");
+    if (h) h.checked = OP.help;
   }
   function ocDraw() {
     drawMoves();
@@ -3898,6 +3903,7 @@ import { COURSES_B } from "./courses_b.js";
         title: "Finde die Bestrafung",
         intro: "Der Gegner hat gerade den Fehler gemacht. Zieh selbst und bestrafe ihn, bis die Falle zuschnappt.",
       });
+    if (P.opHelp == null) ocHelpDefault(it);
     ocPractice({ kind: "ch", it, sans: it.sans, notes: it.notes, start: 0, title: "Aus dem Gedächtnis" });
   }
   function ocPractice(t) {
