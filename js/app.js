@@ -4,6 +4,8 @@ import { Engine, botEvals } from "./engine.js";
 import * as C from "./coach.js";
 import { COACHES, say, speak, canSpeak, faceSVG, moodOf } from "./persona.js";
 import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOIRE } from "./content.js";
+import { COURSES_W } from "./courses_w.js";
+import { COURSES_B } from "./courses_b.js";
 {
   const $ = (s) => document.querySelector(s),
     $$ = (s) => [...document.querySelectorAll(s)];
@@ -1010,12 +1012,12 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     for (const [id, t] of Object.entries(P.oprev || {})) {
       const s = (P.opc || {})[id] || {};
       const o = OPENINGS.find((x) => x.id === id);
-      if (o && STEPS.every(([k]) => s[k]) && Date.now() - t > 3 * 864e5)
+      if (o && ((crs(id) && opDue(id)) || (stepsOf(id).every(([k]) => s[k]) && Date.now() - t > 3 * 864e5)))
         return ["openings:" + id, `🔁 Wiederholung fällig: ${o.name} aus dem Gedächtnis spielen`];
     }
     for (const [id] of [R.w, R.e4, R.d4]) {
       const s = (P.opc || {})[id] || {};
-      const nx = STEPS.find(([k]) => !s[k]);
+      const nx = stepsOf(id).find(([k]) => !s[k]);
       const o = OPENINGS.find((x) => x.id === id);
       if (nx && o) return ["openings:" + id, `Eröffnung ${o.name}: nächster Lernschritt „${nx[1]}“`];
     }
@@ -2893,11 +2895,20 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     if (!v) return null;
     return v === true ? { n: 1, last: 0 } : v;
   }
+  // Kurse: Kapitelinhalte aus js/courses_w.js und js/courses_b.js. Ohne Kurs (leeres Objekt) gilt die alte Einzelvariante.
+  const COURSES = { ...COURSES_W, ...COURSES_B };
+  function crs(id) {
+    const c = COURSES[id];
+    return c && Array.isArray(c.chapters) && c.chapters.length ? c : null;
+  }
   function opDue(id) {
+    const c = crs(id);
+    if (c && c.chapters.some((k) => chDue(id, k.id))) return true;
     const s = opState(id);
+    if (c && s && c.chapters.some((k) => (chSt(id, k.id) || {}).n)) return false; // im Kurs gelten die Kapitelstände
     return s && Date.now() - s.last >= GAPS[Math.min(s.n, GAPS.length) - 1] * DAY;
   }
-  const OP = { sel: null, mode: "view", idx: 0, mist: 0, line: null };
+  const OP = { sel: null, mode: "view", idx: 0, mist: 0, line: null, courses: COURSES };
   const allOps = () => [...OPENINGS, ...TRAPS.map((t) => ({ ...t, trap: true, level: "Falle" }))];
   VIEWS.openings = async (arg) => {
     if (arg) {
@@ -2906,7 +2917,10 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     }
     if (!OP.sel) return opList();
     await Promise.all([bookP, linesP]);
-    opDetail();
+    if (route !== "openings" || !OP.sel) return;
+    if (crs(OP.sel.id)) ocOverview();
+    else opDetail();
+    OP.shown = (OP.shown || 0) + 1;
   };
   const STEPS = [
     ["read", "Idee verstehen"],
@@ -2923,12 +2937,15 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     s[k] = true;
     dg("l");
     save();
-    const n = STEPS.filter(([x]) => s[x]).length;
+    const ST = stepsOf(id),
+      me = ST.find(([x]) => x === k);
+    const n = ST.filter(([x]) => s[x]).length;
     renderSteps();
-    if (n === STEPS.length) {
-      toast("🎓 Eröffnung gemeistert!");
+    if (!me) return;
+    if (n === ST.length) {
+      toast(crs(id) ? "Alle Lernschritte dieses Kurses geschafft!" : "🎓 Eröffnung gemeistert!");
       activity();
-    } else toast("✓ Lernschritt geschafft: " + STEPS.find(([x]) => x === k)[1]);
+    } else toast("✓ Lernschritt geschafft: " + me[1]);
   }
   function fitsMe(id) {
     const m = OPMETA[id];
@@ -2948,15 +2965,18 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     return `<div class="panel" style="margin-bottom:6px"><div class="pb"><div class="row" style="align-items:center;margin-bottom:4px"><h3>Dein Repertoire <span class="note">(${esc(R.title)})</span></h3><label class="note" style="margin-left:auto">Meine Elo <input id="repElo" type="number" value="${P.myElo}" step="100" min="100" max="3000" style="width:6em;min-height:36px"></label></div><p class="note" style="margin:0 0 10px;font-size:15px">${esc(R.tip)}</p>
    <div class="grid">${c("Mit Weiß", R.w)}${c("Schwarz gegen 1.e4", R.e4)}${c("Schwarz gegen 1.d4", R.d4)}${R.alt ? c("Alternative mit Weiß", R.alt) : ""}</div>
    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Empfehlungen für alle Spielstärken</summary><div class="reptab">${REPERTOIRE.map((r) => `<div><b>${esc(r.title)}</b><span>Weiß: ${esc(O(r.w[0]).name)}${r.alt ? " (oder " + esc(O(r.alt[0]).name) + ")" : ""}</span><span>Gegen 1.e4: ${esc(O(r.e4[0]).name)}</span><span>Gegen 1.d4: ${esc(O(r.d4[0]).name)}</span><small class="note">${esc(r.tip)}</small></div>`).join("")}</div></details>
-   <p class="note" style="margin:10px 0 0">Jede Eröffnung hat 6 Lernschritte: Idee, Züge, Quiz, Üben, Abweichungen und selbst spielen.</p></div></div>`;
+   <p class="note" style="margin:10px 0 0">Jede Eröffnung ist ein Kurs mit Lernschritten: Ideen lesen, Kapitel durchspielen, aus dem Gedächtnis üben, Fallen, Quiz und gemischtes Training.</p></div></div>`;
   }
   function opList() {
     const card = (o) => {
       const m = OPMETA[o.id],
-        s = o.level === "Falle" ? null : (P.opc || {})[o.id] || {},
-        n = s ? STEPS.filter(([x]) => s[x]).length : 0;
+        cc = crs(o.id),
+        s = o.level === "Falle" && !cc ? null : (P.opc || {})[o.id] || {},
+        ST = stepsOf(o.id),
+        n = s ? ST.filter(([x]) => s[x]).length : 0,
+        pct = s ? ocPct(o.id) : 0;
       const dr = (P.drill || {})[o.id];
-      return `<button class="card opc" data-o="${o.id}">${miniBoard(fenAfter(o.moves), o.side === "b" ? "b" : "w")}<div><div class="meta" style="margin:0">${dr ? `<span class="pill" style="background:rgba(74,134,224,.25)">🏋️ ${mastery(o.id)} %</span>` : ""}<span class="pill">${esc(o.level)}</span>${m ? `<span class="pill">Elo ${m.elo[0]}–${m.elo[1] >= 3000 ? "∞" : m.elo[1]}</span>` : ""}${fitsMe(o.id) ? '<span class="pill ok">passt zu dir</span>' : ""}${P.openings[o.id] ? (opDue(o.id) ? '<span class="pill" style="background:#e8a33a;color:#fff">Wiederholen</span>' : '<span class="pill ok">✓ sitzt ' + opState(o.id).n + "×</span>") : ""}</div><h3>${esc(o.name)}</h3><p>${esc(o.idea)}</p>${m ? `<p class="note" style="margin:0">Stil: ${esc(m.style)}</p>` : ""}${s ? `<div class="prog" style="margin-top:8px"><i style="width:${(n / STEPS.length) * 100}%"></i></div><small class="note">${n}/${STEPS.length} Lernschritte</small>` : ""}</div></button>`;
+      return `<button class="card opc" data-o="${o.id}">${miniBoard(fenAfter(o.moves), o.side === "b" ? "b" : "w")}<div><div class="meta" style="margin:0">${dr ? `<span class="pill" style="background:rgba(74,134,224,.25)">🏋️ ${mastery(o.id)} %</span>` : ""}<span class="pill">${esc(o.level)}</span>${m ? `<span class="pill">Elo ${m.elo[0]}–${m.elo[1] >= 3000 ? "∞" : m.elo[1]}</span>` : ""}${fitsMe(o.id) ? '<span class="pill ok">passt zu dir</span>' : ""}${P.openings[o.id] ? (opDue(o.id) ? '<span class="pill" style="background:#e8a33a;color:#fff">Wiederholen</span>' : '<span class="pill ok">✓ sitzt ' + opState(o.id).n + "×</span>") : ""}</div><h3>${esc(o.name)}</h3><p>${esc(o.idea)}</p>${m ? `<p class="note" style="margin:0">Stil: ${esc(m.style)}</p>` : ""}${s ? `<div class="prog" style="margin-top:8px"><i style="width:${pct}%"></i></div><small class="note oc-cardp"><b>${pct} %</b> · ${cc ? `${cc.chapters.filter((k) => (chSt(o.id, k.id) || {}).n).length} von ${cc.chapters.length} Kapiteln sitzen` : `${n}/${ST.length} Lernschritte`}</small>` : ""}</div></button>`;
     };
     $("#main").innerHTML =
       `<h1 class="page">Eröffnungen</h1><p class="sub">Lerne die Ideen, sieh dir die Züge an und übe sie, bis sie sitzen. Fang mit einer Eröffnung pro Farbe an.</p>${repHTML()}
@@ -3101,9 +3121,29 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
   function renderSteps() {
     const el = $("#steps");
     if (!el || !OP.sel) return;
-    const s = opc(OP.sel.id);
-    const next = STEPS.find(([k]) => !s[k]);
-    el.innerHTML = `<div class="stepper">${STEPS.map(([k, t], i) => `<span class="${s[k] ? "ok" : next && next[0] === k ? "nx" : ""}" title="${t}"><i>${s[k] ? "✓" : i + 1}</i><small>${t}</small></span>`).join("")}</div>${next ? `<p class="note" style="margin:6px 0 0">Nächster Schritt: <b>${next[1]}</b> – ${{ read: "lies die Idee unten.", watch: "klick dich mit „Nächster Zug“ bis zum Ende.", quiz: "starte das Quiz und erkläre die Züge.", prac: "spiel die Hauptvariante fehlerfrei mit „Üben“.", var: "übe eine Abweichung des Gegners fehlerfrei.", play: "spiel ab der Endstellung gegen den Computer weiter." }[next[0]]}</p>` : '<p class="note" style="margin:6px 0 0">🎓 Alle Schritte geschafft. Wiederhole die Eröffnung ab und zu, damit sie sitzt.</p>'}`;
+    const s = opc(OP.sel.id),
+      cc = crs(OP.sel.id),
+      ST = stepsOf(OP.sel.id);
+    const next = ST.find(([k]) => !s[k]);
+    const HINT = cc
+      ? {
+          read: "lies Einleitung und Leitideen.",
+          watch: "spiel jedes Kapitel einmal bis zum Ende durch.",
+          prac: "spiel jedes Kapitel ohne Hilfspfeile fehlerfrei aus dem Gedächtnis.",
+          trap: "spiel die Fallen im Reiter „Fallen“ durch.",
+          quiz: "beantworte im Reiter „Quiz“ mindestens 70 % der Fragen richtig.",
+          var: "löse im gemischten Training drei Aufgaben fehlerfrei.",
+        }
+      : {
+          read: "lies die Idee unten.",
+          watch: "klick dich mit „Nächster Zug“ bis zum Ende.",
+          quiz: "starte das Quiz und erkläre die Züge.",
+          prac: "spiel die Hauptvariante fehlerfrei mit „Üben“.",
+          var: "übe eine Abweichung des Gegners fehlerfrei.",
+          play: "spiel ab der Endstellung gegen den Computer weiter.",
+        };
+    const pct = ocPct(OP.sel.id);
+    el.innerHTML = `<div class="stepper">${ST.map(([k, t], i) => `<span class="${s[k] ? "ok" : next && next[0] === k ? "nx" : ""}" title="${t}"><i>${s[k] ? "✓" : i + 1}</i><small>${t}</small></span>`).join("")}</div>${cc ? `<div class="oc-pct"><div class="prog"><i style="width:${pct}%"></i></div><b>${pct} %</b></div>` : ""}${next ? `<p class="note" style="margin:6px 0 0">Nächster Schritt: <b>${next[1]}</b> – ${HINT[next[0]]}</p>` : `<p class="note" style="margin:6px 0 0">${cc ? "Alle Lernschritte geschafft. Fällige Kapitel wiederholst du über den großen Knopf." : "🎓 Alle Schritte geschafft. Wiederhole die Eröffnung ab und zu, damit sie sitzt."}</p>`}`;
   }
   // Quiz: Warum wird dieser Zug gespielt? Drei Antworten, eine stimmt.
   function opQuiz() {
@@ -3210,6 +3250,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       try {
         const m = new Chess(line.fen).move(exp);
         board.setArrows([{ from: m.from, to: m.to, c: "#3ea87a", o: 0.6 }]);
+        OP.usedHelp = true;
       } catch {}
     }
   }
@@ -3424,6 +3465,16 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     }
     const id = pool[k],
       old = $("#opPrac");
+    if (crs(id)) {
+      // Kurs: Der Drill zieht ein zufälliges Kapitel oder eine Abweichung
+      const tok = OP.shown;
+      go("openings", id);
+      for (let t = 0; t < 60 && !(OP.shown !== tok && OP.sel && OP.sel.id === id); t++) await sleep(50);
+      if (!OP.sel || OP.sel.id !== id || route !== "openings") return;
+      OP.drill = true;
+      ocMixed();
+      return;
+    }
     go("openings", id);
     for (let t = 0; t < 60 && !(OP.sel && OP.sel.id === id && $("#opPrac") && $("#opPrac") !== old && board); t++)
       await sleep(50);
@@ -3462,6 +3513,788 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     const pb = $("#opPrac");
     if (pb) pb.textContent = "💡 Tipp";
     opAuto();
+  }
+
+  /* ---------- Eröffnungskurse: Kapitel, Abweichungen, Fallen, Quiz, gemischtes Training ---------- */
+  const CSTEPS = [
+    ["read", "Ideen lesen"],
+    ["watch", "Kapitel durchspielen"],
+    ["prac", "Aus dem Gedächtnis"],
+    ["trap", "Fallen kennen"],
+    ["quiz", "Quiz"],
+    ["var", "Gemischt üben"],
+  ];
+  function stepsOf(id) {
+    return crs(id) ? CSTEPS : STEPS;
+  }
+  const FREQ = { "sehr häufig": 4, häufig: 3, gelegentlich: 2, selten: 1 };
+  const sanCache = new Map();
+  // Zugfolge einmal durchspielen: liefert die SAN so, wie chess.js sie schreibt (mit + und #), bricht bei einem illegalen Zug ab
+  function sansOf(moves) {
+    if (sanCache.has(moves)) return sanCache.get(moves);
+    const c = new Chess(),
+      out = [];
+    for (const s of String(moves || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)) {
+      let m = null;
+      try {
+        m = c.move(s);
+      } catch {}
+      if (!m) break;
+      out.push(m.san);
+    }
+    sanCache.set(moves, out);
+    return out;
+  }
+  // Lernstand je Kapitel: P.opch[eröffnung][kapitelId] = {n, last, seen}. Fallen liegen unter dem Schlüssel "t:<index>".
+  function chSt(id, cid) {
+    return ((P.opch || {})[id] || {})[cid] || null;
+  }
+  function chSet(id, cid) {
+    P.opch = P.opch || {};
+    const m = P.opch[id] || (P.opch[id] = {});
+    return m[cid] || (m[cid] = { n: 0, last: 0 });
+  }
+  function chDue(id, cid) {
+    const s = chSt(id, cid);
+    return !!(s && s.n > 0 && Date.now() - s.last >= GAPS[Math.min(s.n, GAPS.length) - 1] * DAY);
+  }
+  function chState(id, cid) {
+    const s = chSt(id, cid);
+    if (!s || (!s.n && !s.seen)) return ["new", "neu"];
+    if (!s.n) return ["seen", "durchgespielt"];
+    if (chDue(id, cid)) return ["due", "Wiederholung fällig"];
+    return ["ok", "sitzt " + s.n + "×"];
+  }
+  // Fortschritt in Prozent. Alte opc-Flags zählen weiter als erledigte Schritte.
+  function ocPct(id) {
+    const s = (P.opc || {})[id] || {},
+      c = crs(id);
+    if (!c) return Math.round((100 * STEPS.filter(([k]) => s[k]).length) / STEPS.length);
+    const st = c.chapters.map((k) => chSt(id, k.id) || {}),
+      tr = c.traps || [];
+    const seen = s.watch ? 1 : st.filter((x) => x.seen || x.n).length / st.length;
+    const mem = s.prac ? 1 : st.filter((x) => x.n).length / st.length;
+    const tp = s.trap ? 1 : tr.length ? tr.filter((_, i) => (chSt(id, "t:" + i) || {}).seen).length / tr.length : s.read ? 1 : 0;
+    return Math.round(10 * (s.read ? 1 : 0) + 25 * seen + 35 * mem + 10 * tp + 10 * (s.quiz ? 1 : 0) + 10 * (s.var ? 1 : 0));
+  }
+  function ocItem(kind, idx) {
+    const c = crs(OP.sel.id);
+    if (kind === "trap") {
+      const t = c.traps[idx];
+      return { kind, idx, id: "t:" + idx, title: t.title, sans: sansOf(t.moves), notes: t.notes || {}, key: new Set(), alts: [], plan: t.lesson || "", src: t };
+    }
+    const k = c.chapters[idx],
+      sans = sansOf(k.moves);
+    return {
+      kind: "ch",
+      idx,
+      id: k.id,
+      title: k.title,
+      sans,
+      notes: k.notes || {},
+      key: new Set(k.key || []),
+      alts: (k.alts || []).filter((a) => a && a.at >= 0 && a.at < sans.length && a.san),
+      plan: k.plan || "",
+      src: k,
+    };
+  }
+  // Was als Nächstes sinnvoll ist: fällige Wiederholung, dann neue Kapitel, üben, Fallen, Quiz, gemischt
+  function ocNext(o, c) {
+    const s = opc(o.id),
+      ch = c.chapters;
+    let i = ch.findIndex((k) => chDue(o.id, k.id));
+    if (i >= 0) return ["Wiederholen: " + ch[i].title, () => ocChapter(ocItem("ch", i), true)];
+    i = ch.findIndex((k) => {
+      const x = chSt(o.id, k.id);
+      return !(x && (x.seen || x.n));
+    });
+    if (i >= 0) return [`Kapitel ${i + 1} durchspielen`, () => ocChapter(ocItem("ch", i))];
+    i = ch.findIndex((k) => !(chSt(o.id, k.id) || {}).n);
+    if (i >= 0) return [`Kapitel ${i + 1} aus dem Gedächtnis üben`, () => ocChapter(ocItem("ch", i), true)];
+    i = (c.traps || []).findIndex((_, j) => !(chSt(o.id, "t:" + j) || {}).seen);
+    if (i >= 0 && !s.trap) return ["Falle durchspielen", () => ocChapter(ocItem("trap", i))];
+    if (!s.quiz && (c.quiz || []).length)
+      return [
+        "Quiz starten",
+        () => {
+          ocTab("quiz");
+          ocQuiz();
+          $("#ocTab").scrollIntoView({ block: "center" });
+        },
+      ];
+    return ["Gemischtes Training starten", () => ocMixed()];
+  }
+  function ocOverview() {
+    const o = OP.sel,
+      c = crs(o.id),
+      m = OPMETA[o.id];
+    board = null;
+    line = null;
+    cur = null;
+    OP.mode = "course";
+    OP.ch = null;
+    OP.t = null;
+    OP.quiz = null;
+    OP.drill = false;
+    const nx = ocNext(o, c);
+    $("#main").innerHTML = `<div class="oc">
+  <div class="panel"><div class="ph"><button id="opBack" aria-label="Zurück zu allen Eröffnungen">←</button><h2>${esc(o.name)}</h2></div>
+   <div class="pb"><div class="oc-chm"><span class="pill">${o.trap ? "Falle" : "Kurs für " + (o.side === "w" ? "Weiß" : "Schwarz")}</span>${o.level && !o.trap ? `<span class="pill">${esc(o.level)}</span>` : ""}${m ? `<span class="pill">Elo ${m.elo[0]}–${m.elo[1] >= 3000 ? "∞" : m.elo[1]}</span>` : ""}${fitsMe(o.id) ? '<span class="pill ok">passt zu dir</span>' : ""}<span class="pill">${c.chapters.length} Kapitel</span></div>
+   <p class="oc-intro">${esc(c.intro || o.idea || "")}</p>
+   <div class="steps" id="steps"></div>
+   <div class="row oc-main"><button class="pri" id="ocGo">${esc(nx[0])}</button><button id="ocMix">Gemischtes Training</button></div></div></div>
+  <div class="sec">Kapitel</div>
+  <div class="oc-chs">${c.chapters
+    .map((k, i) => {
+      const [sk, stx] = chState(o.id, k.id),
+        f = FREQ[k.freq] || 0;
+      return `<div class="oc-ch" data-ch="${esc(k.id)}"><div class="oc-chn">${i + 1}</div><div class="oc-chb"><h3>${esc(k.title)}</h3><div class="oc-chm">${k.freq ? `<span class="pill oc-fq" title="So oft kommt die Variante vor"><span class="oc-dots" aria-hidden="true">${[1, 2, 3, 4].map((x) => `<i${x <= f ? ' class="on"' : ""}></i>`).join("")}</span>${esc(k.freq)}</span>` : ""}${k.eco ? `<span class="pill">${esc(k.eco)}</span>` : ""}<span class="pill oc-st oc-st-${sk}">${esc(stx)}</span></div><p>${esc(k.why || "")}</p></div><div class="oc-cha"><button data-chv="${i}">Durchspielen</button><button data-chp="${i}"${sk === "due" || sk === "seen" ? ' class="pri"' : ""}>Üben</button></div></div>`;
+    })
+    .join("")}</div>
+  <div class="oc-tabs" role="tablist">${[
+    ["ideen", "Ideen"],
+    ["fallen", "Fallen"],
+    ["fehler", "Fehler"],
+    ["plaene", "Pläne"],
+    ["quiz", "Quiz"],
+  ]
+    .map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="false">${t}</button>`)
+    .join("")}</div>
+  <div class="panel"><div class="pb oc-tab" id="ocTab"></div></div></div>`;
+    renderSteps();
+    opStep(o.id, "read");
+    // Schritte ohne Inhalt (Kurs ohne Fallen oder ohne Quiz) gelten als erledigt
+    for (const [k, list] of [
+      ["trap", c.traps],
+      ["quiz", c.quiz],
+    ])
+      if (!(list || []).length && !opc(o.id)[k]) {
+        opc(o.id)[k] = true;
+        save();
+        renderSteps();
+      }
+    ocTab(OP.tab && OP.tabOf === o.id ? OP.tab : "ideen");
+    $("#opBack").onclick = () => {
+      OP.sel = null;
+      OP.drill = false;
+      go("openings");
+    };
+    $("#ocGo").onclick = nx[1];
+    $("#ocMix").onclick = () => ocMixed();
+    $$(".oc-tabs [data-tab]").forEach((b) => (b.onclick = () => ocTab(b.dataset.tab)));
+    $$("[data-chv]").forEach((b) => (b.onclick = () => ocChapter(ocItem("ch", +b.dataset.chv))));
+    $$("[data-chp]").forEach((b) => (b.onclick = () => ocChapter(ocItem("ch", +b.dataset.chp), true)));
+  }
+  function ocTab(k) {
+    const o = OP.sel,
+      c = crs(o.id),
+      m = OPMETA[o.id],
+      el = $("#ocTab");
+    if (!el) return;
+    OP.tab = k;
+    OP.tabOf = o.id;
+    OP.quiz = null;
+    $$(".oc-tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === k ? "true" : "false"));
+    const ul = (a) =>
+      a && a.length ? `<ul class="oc-ul">${a.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : '<p class="note">Dazu gibt es in diesem Kurs noch nichts.</p>';
+    if (k === "ideen")
+      el.innerHTML = `${c.structure ? `<h4>Bauernstruktur</h4><p>${esc(c.structure)}</p>` : ""}<h4>Leitideen</h4>${ul(c.goals && c.goals.length ? c.goals : o.plans)}${m ? `<h4>Für wen passt das?</h4><p>Geeignet für Elo ${m.elo[0]} bis ${m.elo[1] >= 3000 ? "Weltklasse" : m.elo[1]}. Stil: ${esc(m.style)}.${fitsMe(o.id) ? " Das passt zu deiner Spielstärke." : ""}</p>` : ""}`;
+    else if (k === "fehler") el.innerHTML = `<h4>Typische Fehler</h4>${ul(c.mistakes && c.mistakes.length ? c.mistakes : m ? m.mistakes : [])}`;
+    else if (k === "plaene")
+      el.innerHTML = `<h4>Mittelspielpläne und Motive</h4>${ul(c.middlegame)}${c.endgame ? `<h4>Im Endspiel</h4><p>${esc(c.endgame)}</p>` : ""}`;
+    else if (k === "quiz") {
+      const n = (c.quiz || []).length;
+      el.innerHTML = n
+        ? `<h4>Quiz</h4><p>${n} Fragen zum Verständnis. Nach jeder Antwort siehst du die Begründung. Ab 70 % ist das Quiz bestanden.${opc(o.id).quiz ? " Du hast es schon einmal bestanden." : ""}</p><div class="row"><button class="pri" id="ocQuizGo">Quiz starten</button></div>`
+        : '<p class="note">Für diesen Kurs gibt es noch kein Quiz.</p>';
+      if (n) $("#ocQuizGo").onclick = ocQuiz;
+    } else {
+      const tr = c.traps || [],
+        rel = (OPTRAPS[o.id] || []).map((t) => TRAPS.find((y) => y.id === t)).filter(Boolean);
+      el.innerHTML =
+        (tr.length
+          ? tr
+              .map((t, i) => {
+                const mine = t.winner === o.side,
+                  st = chSt(o.id, "t:" + i) || {};
+                return `<div class="oc-trap"><div class="oc-chm"><span class="pill ${mine ? "ok" : "oc-warn"}">${mine ? "Diese Falle stellst du" : "In diese Falle darfst du nicht laufen"}</span>${st.n ? '<span class="pill ok">Bestrafung gefunden</span>' : st.seen ? '<span class="pill">durchgespielt</span>' : ""}</div><h3>${esc(t.title)}</h3><p>${esc(t.lesson || "")}</p><div class="row"><button data-trv="${i}">Durchspielen</button>${mine ? `<button data-trp="${i}" class="pri">Finde die Bestrafung</button>` : ""}</div></div>`;
+              })
+              .join("")
+          : '<p class="note">Zu diesem Kurs gibt es keine eigenen Fallen.</p>') +
+        (rel.length
+          ? `<h4>Verwandte Fallen</h4><div class="row">${rel.map((x) => `<button data-trap="${x.id}">${esc(x.name)}</button>`).join("")}</div>`
+          : "");
+      $$("[data-trv]").forEach((b) => (b.onclick = () => ocChapter(ocItem("trap", +b.dataset.trv))));
+      $$("[data-trp]").forEach((b) => (b.onclick = () => ocChapter(ocItem("trap", +b.dataset.trp), true)));
+      $$("#ocTab [data-trap]").forEach((b) => (b.onclick = () => go("openings", b.dataset.trap)));
+    }
+  }
+  // Quiz aus course.quiz: Frage, Antworten in zufälliger Reihenfolge, danach die Begründung
+  function ocQuiz() {
+    const o = OP.sel,
+      c = crs(o.id),
+      el = $("#ocTab");
+    const qs = (c.quiz || []).filter((q) => q && Array.isArray(q.a) && q.a.length > 1).sort(() => Math.random() - 0.5);
+    if (!el || !qs.length) return;
+    const Q = { k: 0, score: 0 };
+    OP.quiz = Q;
+    const ask = () => {
+      if (OP.quiz !== Q || !el.isConnected) return;
+      if (Q.k >= qs.length) {
+        const ok = Q.score >= Math.ceil(qs.length * 0.7);
+        el.innerHTML = `<div class="oc-q"><h3>${ok ? "Quiz bestanden" : "Noch nicht bestanden"}</h3><p>${Q.score} von ${qs.length} richtig.${ok ? "" : " Lies die Begründungen und versuch es nochmal."}</p><div class="row"><button class="pri" id="ocQuizGo">Nochmal</button></div></div>`;
+        $("#ocQuizGo").onclick = ocQuiz;
+        sound(ok ? "good" : "bad");
+        if (ok) opStep(o.id, "quiz");
+        return;
+      }
+      const q = qs[Q.k],
+        ord = q.a.map((_, i) => i).sort(() => Math.random() - 0.5);
+      el.innerHTML = `<div class="oc-q"><div class="note">Frage ${Q.k + 1} von ${qs.length}</div><h3>${esc(q.q)}</h3><div class="quiz">${ord.map((i) => `<button data-q="${i}">${esc(q.a[i])}</button>`).join("")}</div><div id="ocQw"></div></div>`;
+      $$("#ocTab [data-q]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            if (Q.lock) return;
+            Q.lock = true;
+            const ok = +b.dataset.q === q.ok;
+            b.classList.add(ok ? "qok" : "qno");
+            if (!ok)
+              $$("#ocTab [data-q]").forEach((x) => {
+                if (+x.dataset.q === q.ok) x.classList.add("qok");
+              });
+            sound(ok ? "good" : "bad");
+            if (ok) Q.score++;
+            $("#ocQw").innerHTML =
+              `<div class="oc-why"><b>${ok ? "Richtig." : "Nicht ganz."}</b> ${esc(q.why || "")}</div><div class="row"><button class="pri" id="ocQn">${Q.k + 1 < qs.length ? "Nächste Frage" : "Ergebnis ansehen"}</button></div>`;
+            $("#ocQn").onclick = () => {
+              Q.lock = false;
+              Q.k++;
+              ask();
+            };
+          }),
+      );
+    };
+    ask();
+  }
+  // Brettansicht für Kapitel, Fallen und gemischtes Training
+  function ocStage(head, sub, prac) {
+    const o = OP.sel;
+    $("#main").innerHTML = stageHTML(
+      `<div class="ph"><button id="opBack" aria-label="Zurück zur Kursübersicht">←</button><h2 class="oc-cht">${esc(head)}</h2></div>
+   <div class="pb oc-sub"><span class="note">${esc(sub)}</span><div class="prog"><i id="ocBar" style="width:0%"></i></div></div>
+   <div class="pb" id="coach"></div>
+   <div class="pb row oact" style="padding-top:0"><button class="pri" id="opNext">Nächster Zug</button><button id="opPrac"${prac ? "" : " hidden"}>${esc(prac || "Üben")}</button></div>
+   <div class="pb oc-alt" id="ocAlt"></div>
+   <div class="pb" style="padding-top:0"><label class="switch"><input type="checkbox" id="opHelp"> Hilfspfeile beim Üben (zeigen den nächsten Zug)</label></div>
+   <div class="moves" id="mv"></div>`,
+      { evalbar: false, top: "", bottom: "" },
+    );
+    mountBoard({
+      canMove: (c) =>
+        OP.mode === "practice" && !OP.busy && line.atEnd && !!OP.target && line.recs.length < OP.target.length && c.turn() === o.side,
+      onMove: ocMove,
+    });
+    board.orient = o.side;
+    $("#opBack").onclick = () => {
+      OP.drill = false;
+      OP.t = null;
+      go("openings", o.id);
+    };
+    $("#opNext").onclick = () => {
+      if (OP.mode === "practice") {
+        if (OP.t && OP.t.kind === "mix") return ocMixed();
+        return ocChapter(OP.ch);
+      }
+      if (OP.mode === "alt") OP.mode = "view";
+      nav(line.view + 1);
+    };
+    $("#opPrac").onclick = () => {
+      if (OP.mode === "practice") return ocTip();
+      ocStartPractice();
+    };
+    $("#opHelp").onchange = (e) => {
+      OP.help = e.target.checked;
+      if (!OP.t || OP.t.kind !== "mix") {
+        P.opHelp = OP.help;
+        save();
+      }
+      if (!OP.help && OP.mode === "practice") board.setArrows([]);
+      opArrow();
+    };
+    cur = {
+      onNav() {
+        if (OP.mode === "alt") OP.mode = "view";
+        ocDraw();
+        ocInfo();
+        opArrow();
+      },
+    };
+  }
+  function ocChapter(it, practice) {
+    const o = OP.sel,
+      trap = it.kind === "trap";
+    OP.ch = it;
+    OP.quiz = null;
+    OP.t = null;
+    OP.busy = false;
+    line = new Line();
+    OP.line = line;
+    OP.mode = "view";
+    for (const s of it.sans) line.push(s);
+    line.view = 0;
+    ocStage(
+      it.title,
+      `${o.name} · ${trap ? "Falle" : "Kapitel " + (it.idx + 1)}`,
+      trap ? (it.src.winner === o.side ? "Finde die Bestrafung" : "") : "Üben",
+    );
+    ocHelpDefault(it);
+    showLine();
+    ocDraw();
+    ocInfo();
+    opArrow();
+    if (practice && $("#opPrac") && !$("#opPrac").hidden) ocStartPractice();
+  }
+  // Hilfspfeile: ohne eigene Einstellung nur an, solange das Kapitel noch nie durchgespielt wurde; bei Fallen-Aufgaben aus
+  function ocHelpDefault(it) {
+    const st = chSt(OP.sel.id, it.id) || {};
+    OP.help = it.kind === "trap" ? false : (P.opHelp ?? !(st.seen || st.n));
+    const h = $("#opHelp");
+    if (h) h.checked = OP.help;
+  }
+  function ocDraw() {
+    drawMoves();
+    const it = OP.ch;
+    if (it && OP.mode !== "practice")
+      for (const k of it.key) {
+        const e = $(`#mv .m[data-i="${k + 1}"]`);
+        if (e) e.classList.add("oc-key");
+      }
+    const b = $("#ocBar");
+    if (b && line)
+      b.style.width =
+        (OP.mode === "practice" && OP.target ? line.recs.length / Math.max(1, OP.target.length) : line.view / Math.max(1, line.recs.length)) * 100 + "%";
+  }
+  const plyNo = (i) => `${Math.floor(i / 2) + 1}${i % 2 === 0 ? "." : "…"}`;
+  function ocInfo() {
+    const it = OP.ch,
+      o = OP.sel;
+    if (!it || !line || OP.mode !== "view") return;
+    const i = line.view - 1,
+      r = line.recs[i],
+      trap = it.kind === "trap";
+    if (!r)
+      coach(
+        trap ? "Falle durchspielen" : "Kapitel durchspielen",
+        `Klick auf „Nächster Zug“. Zu jedem Zug steht hier, wozu er gut ist.${it.key.size ? " Schlüsselzüge sind in der Zugliste markiert." : ""}`,
+      );
+    else {
+      const end = line.atEnd,
+        canP = $("#opPrac") && !$("#opPrac").hidden;
+      coach(
+        `${plyNo(i)} ${C.de(r.move.san)}`,
+        it.notes[i] || autoNote(r),
+        null,
+        (it.key.has(i) ? '<p class="oc-keytag">Schlüsselzug. Den musst du sicher können.</p>' : "") +
+          (end && it.plan ? `<div class="oc-plan"><b>${trap ? "Das lernst du daraus" : "Dein Plan ab hier"}</b><p>${esc(it.plan)}</p></div>` : "") +
+          (end
+            ? `<p class="oc-endrow">${canP ? `<button class="pri" id="ocEndP">${trap ? "Finde die Bestrafung" : "Jetzt aus dem Gedächtnis üben"}</button>` : ""}<button id="ocToCourse">Zur Kursübersicht</button></p>`
+            : ""),
+      );
+      if (end) {
+        if ($("#ocEndP")) $("#ocEndP").onclick = ocStartPractice;
+        $("#ocToCourse").onclick = () => go("openings", o.id);
+      }
+    }
+    const el = $("#ocAlt");
+    if (el) {
+      el.innerHTML = it.alts
+        .map((a, j) => {
+          if (a.at !== line.view && a.at !== line.view - 1) return "";
+          let m = null;
+          try {
+            m = new Chess(line.fens[a.at]).move(a.san);
+          } catch {}
+          return m ? `<button class="oc-altb" data-alt="${j}">Was, wenn der Gegner ${plyNo(a.at)} ${esc(C.de(m.san))} spielt?</button>` : "";
+        })
+        .join("");
+      $$("#ocAlt [data-alt]").forEach((b) => (b.onclick = () => ocAltShow(+b.dataset.alt)));
+    }
+    if (r && line.atEnd) ocSeen();
+  }
+  // Abweichung des Gegners zeigen: abweichender Zug (orange) und empfohlene Antwort (grün), danach zurück zur Hauptfolge
+  function ocAltShow(j) {
+    const it = OP.ch,
+      a = it.alts[j];
+    let c, m, rm = null;
+    try {
+      c = new Chess(line.fens[a.at]);
+      m = c.move(a.san);
+    } catch {
+      return;
+    }
+    const fenA = c.fen();
+    if (a.reply)
+      try {
+        rm = c.move(a.reply);
+      } catch {}
+    const fenR = c.fen();
+    OP.mode = "alt";
+    board.set(fenA, { last: m, animate: true });
+    board.setBadge(null);
+    board.setArrows([{ from: m.from, to: m.to, c: "#e8a33a", o: 0.75 }, ...(rm ? [{ from: rm.from, to: rm.to, c: "#3ea87a", o: 0.85 }] : [])]);
+    $("#ocAlt").innerHTML = "";
+    coach(
+      `Abweichung: ${plyNo(a.at)} ${C.de(m.san)}`,
+      a.note || "",
+      null,
+      `<p class="tip">In der Hauptfolge kommt hier ${esc(C.de(it.sans[a.at]))}.</p>${rm ? `<div class="oc-plan"><b>Deine Antwort: ${esc(C.de(rm.san))}</b><p>Der grüne Pfeil zeigt sie auf dem Brett.</p></div>` : ""}<p class="oc-endrow"><button class="pri" id="ocAltBack">Zurück zur Hauptfolge</button>${rm ? '<button id="ocAltPlay">Antwort vorspielen</button>' : ""}</p>`,
+    );
+    $("#ocAltBack").onclick = () => nav(a.at + 1);
+    if (rm)
+      $("#ocAltPlay").onclick = () => {
+        if (OP.mode !== "alt" || !board) return;
+        board.set(fenR, { last: rm, animate: true });
+        board.setArrows([]);
+        playSound(rm, new Chess(fenR));
+      };
+  }
+  function ocSeen() {
+    const o = OP.sel,
+      it = OP.ch,
+      c = crs(o.id),
+      s = chSet(o.id, it.id);
+    if (!s.seen) {
+      s.seen = true;
+      save();
+      dg("l");
+    }
+    if (it.kind === "ch") {
+      if (
+        c.chapters.every((k) => {
+          const x = chSt(o.id, k.id);
+          return x && (x.seen || x.n);
+        })
+      )
+        opStep(o.id, "watch");
+    } else if ((c.traps || []).every((_, i) => (chSt(o.id, "t:" + i) || {}).seen)) opStep(o.id, "trap");
+  }
+  // Ab welchem Halbzug die Lernseite bei „Finde die Bestrafung“ selbst zieht: direkt nach dem Fehler des Gegners
+  function punishStart(it, side) {
+    const n = it.sans.length,
+      mine = (i) => (i % 2 === 0 ? "w" : "b") === side;
+    const ks = Object.keys(it.notes)
+      .map(Number)
+      .filter((i) => i + 1 < n && !mine(i))
+      .sort((a, b) => a - b);
+    let e = ks.find((i) => /fehler|patzer|greift .*zu|schnappt|gierig|übersieht|falsch/i.test(it.notes[i]));
+    if (e == null && ks.length) e = ks[ks.length - 1];
+    if (e != null) return e + 1;
+    let st = n - 1,
+      cnt = 0;
+    for (let i = n - 1; i >= 0; i--)
+      if (mine(i)) {
+        st = i;
+        if (++cnt >= 3) break;
+      }
+    return Math.max(0, st);
+  }
+  function ocStartPractice() {
+    const it = OP.ch,
+      o = OP.sel;
+    if (it.kind === "trap")
+      return ocPractice({
+        kind: "trap",
+        it,
+        sans: it.sans,
+        notes: it.notes,
+        start: punishStart(it, o.side),
+        title: "Finde die Bestrafung",
+        intro: "Der Gegner hat gerade den Fehler gemacht. Zieh selbst und bestrafe ihn, bis die Falle zuschnappt.",
+      });
+    if (P.opHelp == null) ocHelpDefault(it);
+    ocPractice({ kind: "ch", it, sans: it.sans, notes: it.notes, start: 0, title: "Aus dem Gedächtnis" });
+  }
+  function ocPractice(t) {
+    const o = OP.sel;
+    line = new Line();
+    OP.line = line;
+    OP.mode = "practice";
+    OP.t = t;
+    OP.target = t.sans;
+    OP.mist = 0;
+    OP.wrongHere = 0;
+    OP.busy = false;
+    OP.usedHelp = false;
+    for (let k = 0; k < (t.start || 0); k++) line.push(t.sans[k]);
+    board.orient = o.side;
+    showLine();
+    ocDraw();
+    const el = $("#ocAlt");
+    if (el) el.innerHTML = "";
+    coach(
+      t.title,
+      t.intro || `Du spielst ${o.side === "w" ? "Weiß" : "Schwarz"}. Zieh die Kurszüge aus dem Gedächtnis, der Gegner antwortet von selbst.`,
+    );
+    $("#opNext").textContent = t.kind === "mix" ? "Andere Aufgabe" : "Zurück zum Ansehen";
+    const pb = $("#opPrac");
+    pb.hidden = false;
+    pb.textContent = "Tipp";
+    ocAuto();
+  }
+  const ocNote = (t, i) => (t.dev && i >= t.dev.i ? (i === t.dev.i + 1 ? t.dev.note : "") : (t.notes && t.notes[i]) || "");
+  // Tipp in Stufen: erst die Idee (Notiz ohne den Zug), dann die Figur, erst zuletzt die Lösung
+  function ocHint(lv) {
+    const t = OP.t,
+      i = line.recs.length,
+      em = new Chess(line.fens[i]).move(OP.target[i]),
+      de = C.de(em.san).replace(/[+#]/g, ""),
+      note = ocNote(t, i);
+    if (!note) lv++;
+    if (lv <= 1) {
+      // den Zug selbst nicht verraten: Figurenzüge und Schlagzüge in der Notiz ersetzen (Felder wie „d4“ bleiben stehen)
+      let tx = note.startsWith(de + " ") ? "Der gesuchte Zug" + note.slice(de.length) : note;
+      if (de.length > 2) tx = tx.split(de).join("der gesuchte Zug");
+      return ["Tipp: " + tx, null];
+    }
+    if (lv === 2) return [`Tipp: Zieh ${C.AKK[em.piece] || "die Figur"} von ${em.from}.`, { marks: { [em.from]: "hint" } }];
+    return [`Die Lösung ist ${C.de(em.san)}. Präg dir den Zug ein.`, { arrow: em }];
+  }
+  function ocFx(fx) {
+    if (!fx || !board) return;
+    if (fx.marks) board.setMarks(fx.marks);
+    if (fx.arrow) board.setArrows([{ from: fx.arrow.from, to: fx.arrow.to, c: "#4a86e0", o: 0.6 }]);
+  }
+  function ocTip() {
+    if (OP.busy || !OP.t || !line.atEnd || line.recs.length >= OP.target.length) return;
+    OP.mist++;
+    OP.wrongHere++;
+    const [txt, fx] = ocHint(OP.wrongHere);
+    coach("Tipp", txt.replace(/^Tipp: /, ""));
+    ocFx(fx);
+  }
+  async function ocMove() {
+    const t = OP.t;
+    if (!t || OP.mode !== "practice") return;
+    const i = line.recs.length,
+      m = board.last;
+    let exp = OP.target[i];
+    if (!exp) return;
+    if (m.san !== exp && t.kind === "mix") {
+      // gleiche Vorgeschichte, aber der Zug gehört zu einem anderen Kapitel: dorthin wechseln statt als Fehler werten
+      const pre = t.sans.slice(0, i).join(" "),
+        c = crs(OP.sel.id);
+      const j = c.chapters.findIndex((k) => {
+        const s = sansOf(k.moves);
+        return s.length > i && s[i] === m.san && s.slice(0, i).join(" ") === pre;
+      });
+      if (j >= 0) {
+        t.it = ocItem("ch", j);
+        t.sans = t.it.sans;
+        t.notes = t.it.notes;
+        t.dev = null;
+        OP.ch = t.it;
+        OP.target = t.sans;
+        exp = m.san;
+      }
+    }
+    if (m.san !== exp) {
+      sound("bad");
+      OP.mist++;
+      OP.wrongHere++;
+      OP.busy = true;
+      board.setMarks({ [m.to]: "bad" });
+      const [txt, fx] = ocHint(OP.wrongHere);
+      coach("Das ist nicht der Kurszug", "Der Zug wird zurückgenommen. Versuch es nochmal.", null, `<p class="oc-tip">${esc(txt)}</p>`);
+      await sleep(700);
+      if (!board || !line || OP.t !== t) return;
+      board.setMarks({});
+      showLine();
+      OP.busy = false;
+      opArrow();
+      ocFx(fx);
+      return;
+    }
+    OP.wrongHere = 0;
+    board.setMarks({});
+    line.push(m);
+    sound("good");
+    showLine();
+    ocDraw();
+    coach(
+      "Richtig",
+      ocNote(t, i) || autoNote(line.recs[i]),
+      null,
+      t.kind === "ch" && t.it.key.has(i) ? '<p class="oc-keytag">Das war ein Schlüsselzug.</p>' : "",
+    );
+    await ocAuto();
+  }
+  async function ocAuto() {
+    const o = OP.sel,
+      t = OP.t;
+    while (line.recs.length < OP.target.length && new Chess(line.fens[line.recs.length]).turn() !== o.side) {
+      OP.busy = true;
+      await sleep(500);
+      if (!board || !line || OP.t !== t || OP.mode !== "practice") return;
+      const m = line.push(OP.target[line.recs.length]);
+      showLine(true);
+      ocDraw();
+      playSound(m, new Chess(line.fen));
+      const i = line.recs.length - 1;
+      if (t.dev && t.dev.i === i)
+        coach(`Abweichung: ${C.de(m.san)}`, `Der Gegner verlässt die Hauptfolge (dort kommt ${C.de(t.dev.main)}). Finde die beste Antwort.`);
+      else if (t.kind !== "trap" && ocNote(t, i)) coach(`Gegner: ${C.de(m.san)}`, ocNote(t, i));
+      else if (i > (t.start || 0)) coach(`Gegner: ${C.de(m.san)}`, "Du bist am Zug.");
+    }
+    if (OP.t !== t) return;
+    OP.busy = false;
+    opArrow();
+    if (line.recs.length >= OP.target.length) ocDone();
+  }
+  // Kapitel fehlerfrei aus dem Gedächtnis: Lernstand weiterschalten (gleiche Abstände wie GAPS), alte Profilfelder mitpflegen
+  function chOk(o, cid) {
+    const c = crs(o.id),
+      due = chDue(o.id, cid),
+      s = chSet(o.id, cid);
+    if (!s.n || due) s.n++;
+    s.last = Date.now();
+    s.seen = true;
+    const ls = opState(o.id) || { n: 0, last: 0 },
+      ldue = !ls.n || Date.now() - ls.last >= GAPS[Math.min(ls.n, GAPS.length) - 1] * DAY;
+    P.openings[o.id] = { n: ldue ? ls.n + 1 : ls.n, last: Date.now() };
+    (P.oprev = P.oprev || {})[o.id] = Date.now();
+    save();
+    dg("l");
+    activity();
+    if (c.chapters.every((k) => (chSt(o.id, k.id) || {}).n)) opStep(o.id, "prac");
+  }
+  function ocDone() {
+    const o = OP.sel,
+      t = OP.t,
+      c = crs(o.id),
+      help = !!(OP.usedHelp || OP.help),
+      ok = OP.mist === 0 && !help;
+    const fail = help
+      ? "Mit Hilfspfeilen zählt es nicht als gelernt. Schalte sie aus und spiel die Züge aus dem Gedächtnis."
+      : `Mit ${OP.mist} Fehler${OP.mist > 1 ? "n" : ""} oder Tipp${OP.mist > 1 ? "s" : ""}. Spiel es gleich nochmal, bis es ohne klappt.`;
+    const back = '<button id="ocToCourse">Zur Kursübersicht</button>';
+    let head = "Geschafft",
+      txt = fail,
+      extra = "";
+    sound("good");
+    if (t.kind === "ch") {
+      if (ok) {
+        chOk(o, t.it.id);
+        head = "Fehlerfrei aus dem Gedächtnis";
+        txt = "Das Kapitel sitzt. Es kommt in wachsenden Abständen zur Wiederholung wieder.";
+      }
+      const ni = c.chapters.findIndex((k) => !(chSt(o.id, k.id) || {}).n);
+      extra =
+        (t.it.plan ? `<div class="oc-plan"><b>Dein Plan ab hier</b><p>${esc(t.it.plan)}</p></div>` : "") +
+        `<p class="oc-endrow">${ok ? (ni >= 0 ? `<button class="pri" id="ocNextCh" data-i="${ni}">Weiter mit Kapitel ${ni + 1}</button>` : '<button class="pri" id="ocMixNx">Gemischtes Training</button>') : '<button class="pri" id="ocAgain">Nochmal üben</button>'}<button id="opPlay">Ab hier gegen den Computer spielen</button>${back}</p>`;
+    } else if (t.kind === "mix") {
+      if (!help) {
+        const d = (P.drill = P.drill || {})[o.id] || { n: 0, ok: 0 };
+        d.n++;
+        if (ok) d.ok++;
+        P.drill[o.id] = d;
+        save();
+        dg("l");
+      }
+      if (ok) {
+        OP.mixOk = (OP.mixOk || 0) + 1;
+        if (!t.dev) chOk(o, t.it.id);
+        if (OP.mixOk >= 3) opStep(o.id, "var");
+        head = "Richtig gelöst";
+        txt = "";
+      }
+      txt = `Das war ${t.dev ? "eine Abweichung aus dem" : "das"} Kapitel „${t.it.title}“. ${txt}`;
+      extra =
+        (t.dev && t.dev.note ? `<p class="tip">${esc(t.dev.note)}</p>` : "") +
+        `<p class="note">Beherrschung ${esc(o.name)}: <b>${mastery(o.id)} %</b>${opc(o.id).var ? "" : ` · ${Math.min(3, OP.mixOk || 0)} von 3 fehlerfreien Aufgaben für den Lernschritt`}</p><p class="oc-endrow">${OP.drill ? '<button class="pri" id="drillNx">Nächste Drill-Aufgabe</button><button id="ocMixNx">Noch eine aus diesem Kurs</button>' : '<button class="pri" id="ocMixNx">Nächste Aufgabe</button>'}${back}</p>`;
+    } else {
+      if (ok) {
+        const s = chSet(o.id, t.it.id);
+        s.n = (s.n || 0) + 1;
+        s.last = Date.now();
+        s.seen = true;
+        save();
+        dg("l");
+        head = "Bestrafung gefunden";
+        txt = "Genau so schnappt die Falle zu.";
+        if ((c.traps || []).every((_, i) => (chSt(o.id, "t:" + i) || {}).seen)) opStep(o.id, "trap");
+      }
+      extra =
+        (t.it.plan ? `<div class="oc-plan"><b>Das lernst du daraus</b><p>${esc(t.it.plan)}</p></div>` : "") +
+        `<p class="oc-endrow">${ok ? "" : '<button class="pri" id="ocAgain">Nochmal versuchen</button>'}${back}</p>`;
+    }
+    coach(head, txt, null, extra);
+    const on = (id, f) => {
+      const e = $("#" + id);
+      if (e) e.onclick = f;
+    };
+    on("ocToCourse", () => go("openings", o.id));
+    on("ocAgain", ocStartPractice);
+    on("ocNextCh", () => ocChapter(ocItem("ch", +$("#ocNextCh").dataset.i)));
+    on("ocMixNx", () => ocMixed());
+    on("drillNx", drillNext);
+    on("opPlay", () => {
+      opc(o.id).play = true;
+      save();
+      const L = new Line();
+      for (const r of line.recs) L.push(r.move.san);
+      const bi = BOTS.findIndex((b) => b.e >= P.myElo);
+      G = { line: L, me: o.side, bot: BOTS[bi < 0 ? 3 : bi], coach: true, over: false, id: Date.now(), pre: null, hint: 0 };
+      go("play");
+      if (new Chess(L.fen).turn() !== o.side) botTurn();
+    });
+  }
+  // Gemischtes Training: Der Gegner wählt zufällig ein Kapitel (häufige und fällige öfter) oder eine Abweichung daraus
+  function ocMixed() {
+    const o = OP.sel,
+      c = crs(o.id);
+    if (!c) return;
+    const ws = c.chapters.map((k) => (FREQ[k.freq] || 2) * (chDue(o.id, k.id) ? 2 : 1));
+    let r = Math.random() * ws.reduce((a, b) => a + b, 0),
+      idx = 0;
+    while (r > ws[idx] && idx < ws.length - 1) {
+      r -= ws[idx];
+      idx++;
+    }
+    if (ws.length > 1 && OP.lastMix === o.id + idx) idx = (idx + 1 + Math.floor(Math.random() * (ws.length - 1))) % ws.length;
+    OP.lastMix = o.id + idx;
+    const it = ocItem("ch", idx),
+      alts = it.alts.filter((a) => a.reply);
+    let sans = it.sans,
+      dev = null;
+    if (alts.length && Math.random() < 0.4) {
+      const a = alts[Math.floor(Math.random() * alts.length)];
+      try {
+        const g = new Chess();
+        for (const s of it.sans.slice(0, a.at)) g.move(s);
+        const m1 = g.move(a.san),
+          m2 = g.move(a.reply);
+        sans = it.sans.slice(0, a.at).concat([m1.san, m2.san]);
+        dev = { i: a.at, main: it.sans[a.at], note: a.note || "" };
+      } catch {}
+    }
+    OP.ch = it;
+    OP.quiz = null;
+    ocStage("Gemischtes Training", `${o.name} · der Gegner wählt die Variante`, "Tipp");
+    OP.help = false;
+    $("#opHelp").checked = false;
+    ocPractice({
+      kind: "mix",
+      it,
+      sans,
+      notes: it.notes,
+      dev,
+      start: 0,
+      title: "Gemischtes Training",
+      intro: `Du spielst ${o.side === "w" ? "Weiß" : "Schwarz"}. Der Gegner wählt eine Variante aus dem Kurs oder weicht ab. Antworte jedes Mal mit dem Kurszug.`,
+    });
   }
 
   /* ---------- Lernen ---------- */
