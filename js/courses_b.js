@@ -27,7 +27,7 @@ caro:{
    'Weiß gewinnt Raum am Königsflügel und legt deinen Bauern g7 fest.',
    'Das einzige Feld. Der Läufer steht hier sicher und wirkt weiter auf d3 und c2.',
    'Weiß bietet den Tausch deines guten Läufers an, weil er sonst stört.',
-   'Tauschen ist richtig. Sonst schlägt Weiß auf h7 und dein Läufer ist ohne Gegenwert weg von der Diagonale.',
+   'Tauschen ist richtig: Dein Läufer hat seine Arbeit getan, und Weiß verliert seinen besten Angriffsläufer.',
    'Die Dame steht aktiv. Weiß plant Ld2 und die lange Rochade.',
    'Der Läufer war draußen, jetzt baust du die feste Kette c6-e6. Es folgen ...Sgf6, ...Le7 und ...0-0.']),
   key:[7,11,13],
@@ -592,7 +592,7 @@ zweispringer:{
  chapters:[
  {id:'sg5-hauptvariante',title:'Hauptvariante: 4.Sg5 d5 5.exd5 Sa5',eco:'C58',freq:'sehr häufig',
   why:'Der Angriff auf f7 kommt auf Lern-Niveau ständig. Du musst die genaue Zugfolge kennen, sonst verlierst du schnell.',
-  moves:'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6 Nf3 e4 Ne5 Qd4',
+  moves:'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6 Nf3 e4 Ne5 Bc5 c3 Bd6 d4 exd3 Nxd3 Qc7',
   notes:N(['Weiß besetzt das Zentrum.',
    'Du hältst im Zentrum dagegen.',
    'Weiß greift e5 an.',
@@ -612,9 +612,15 @@ zweispringer:{
    'Der Springer geht zurück. Weiß hat mehrere Tempi verloren.',
    'Du jagst den Springer weiter und gewinnst Raum.',
    'Der Springer steht im Zentrum, aber ohne feste Stütze.',
-   'Die Dame greift den Springer e5 an und droht zugleich Matt auf f2. Weiß muss sehr genau antworten.']),
+   'Der Läufer zielt auf f2 und droht ...Dd4 mit Doppelangriff auf e5 und f2. Weiß muss reagieren.',
+   'Weiß nimmt deiner Dame das Feld d4. Dafür fehlt dem Springer b1 jetzt das Feld c3.',
+   'Der Läufer hat c3 provoziert und greift nun den Springer e5 an.',
+   'Weiß stützt den Springer.',
+   'Du schlägst im Vorbeigehen und öffnest Linien für deine Figuren.',
+   'Weiß hat einen Bauern mehr, du hast Entwicklungsvorsprung.',
+   'Die Dame zielt mit dem Läufer d6 auf h2 und macht d8 für den Turm frei.']),
   key:[7,9,11],
-  plan:'Nach f4 entwickelst du mit ...Lc5 und Druck auf f2 weiter, nach Sg4 tauschst du auf g4 und spielst ...e3. Rochiere bald und bringe den Springer a5 über b7 oder c4 zurück ins Spiel. Bleib aktiv: Im Endspiel zählt der weiße Mehrbauer.',
+  plan:'Rochiere kurz, stelle die Türme auf d8 und e8 und bringe den Springer a5 über c4 oder b7 zurück ins Spiel. Deine Läufer zielen auf den weißen Königsflügel. Bleib aktiv: Im Endspiel zählt der weiße Mehrbauer.',
   alts:[{at:10,san:'d3',note:'Weiß deckt den Läufer. Vertreibe den Springer g5 und spiele dann ...e4.',reply:'h6'},
    {at:14,san:'Qf3',note:'Weiß fesselt den Bauern c6 gegen den Turm a8. Entwickle dich mit Deckung.',reply:'Be7'},
    {at:14,san:'Bd3',note:'Der Läufer deckt e4 und stützt später den Springer. Setze deinen Springer ins Zentrum.',reply:'Nd5'},
@@ -834,8 +840,8 @@ slawisch:{
    {at:14,san:'Be2',note:'Der Läufer steht bescheidener. Dein Plan bleibt gleich: ...Lb7, ...a6 und ...c5.',reply:'Bb7'}]}
  ],
  traps:[
- {title:'Zu frühes ...Lf5 und der Doppelangriff Db3',moves:'d4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3 b6 Bb5+ Bd7 Nxd5 Nxd5 Qxd5 Bxb5 Qxb5+',
-  notes:{7:'Der Fehler: Hier fehlt der Tausch ...dxc4, und der Läufer hat b7 verlassen.',10:'Die Dame greift b7 und d5 gleichzeitig an. Mindestens ein Bauer geht verloren.',11:'Deckt b7, schwächt aber die Diagonale a4-e8.',12:'Schach mit Tempo, der Läufer muss zurück.',14:'Der Bauer d5 fällt.',18:'Weiß hat einen gesunden Mehrbauern und die bessere Entwicklung.'},
+ {title:'Zu frühes ...Lf5: Db3 und die Fesselung auf b5',moves:'d4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3 Qd7 Nf3 Nc6 Ne5 Nxe5 dxe5 Ne4 Bb5',
+  notes:{7:'Zu früh: Hier fehlt der Tausch auf c4, und der Läufer deckt b7 nicht mehr.',10:'Die Dame greift b7 und d5 gleichzeitig an.',11:'Deckt beide Bauern, stellt die Dame aber auf die Diagonale a4-e8.',14:'Der Springer greift die Dame an.',15:'Der Fehler: Der natürliche Tausch öffnet die Diagonale nach e8. Die Dame musste nach c7 oder c8 ausweichen.',16:'Der Bauer greift den Springer f6 an.',18:'Der Läufer fesselt die Dame an den König. Sie geht verloren.'},
   winner:'w',lesson:'Nach Sc3 und e3 spielst du nicht ...Lf5, weil Db3 b7 und d5 zugleich angreift.'}
  ],
  quiz:[
