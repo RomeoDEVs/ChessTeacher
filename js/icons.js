@@ -77,15 +77,15 @@ export const ICONS = {
 // Steht ein Zierde-Emoji allein in seinem Element (z. B. groß im Dialog), bleibt die Stelle nicht leer.
 const ALONE = "spark";
 // Schachfiguren-Zeichen und Typografie bleiben, ohne Hinweis.
-const KEEP = /^[♔-♞©®™…•–—‰←-⇿−]$/u;
+const KEEP = /^[\u2654-\u265e\u00a9\u00ae\u2122\u2026\u2022\u2013\u2014\u2030\u2190-\u21ff\u2212]$/u;
 const RE =
-  /(?:\p{Extended_Pictographic}|[←-⇿⌀-⏿■-⟿⬀-⯿])[︎️]?(?:‍\p{Extended_Pictographic}️?)*/gu;
-const QUICK = /[←-⇿⌀-⏿■-⟿⬀-⯿\u{1f000}-\u{1faff}]/u;
+  /(?:\p{Extended_Pictographic}|[\u2190-\u21ff\u2300-\u23ff\u25a0-\u27ff\u2b00-\u2bff])[\ufe0e\ufe0f]?(?:\u200d\p{Extended_Pictographic}\ufe0f?)*/gu;
+const QUICK = /[\u2190-\u21ff\u2300-\u23ff\u25a0-\u27ff\u2b00-\u2bff\u{1f000}-\u{1faff}]/u;
 const SKIP = "script,style,textarea,input,select,code,pre,[contenteditable],[data-noic],.pc,.arw,.ghost";
 const told = new Set();
 
 function lookup(raw) {
-  const k = raw.replace(/[︎️]/g, "");
+  const k = raw.replace(/[\ufe0e\ufe0f]/g, "");
   if (k in ICONS) return ICONS[k];
   const first = String.fromCodePoint(k.codePointAt(0));
   if (first in ICONS) return ICONS[first];
@@ -156,12 +156,12 @@ function processText(node) {
     if (spec === null && t.trim() === m[0]) spec = ALONE;
     frag = frag || document.createDocumentFragment();
     let before = t.slice(last, m.index);
-    if (trim) before = before.replace(/^[  ]+/, "");
+    if (trim) before = before.replace(/^[ \u00a0]+/, "");
     trim = false;
     last = m.index + m[0].length;
     if (spec === null) {
       // Zierde entfällt samt dem Leerzeichen davor (oder danach, wenn sie am Anfang steht)
-      if (/[  ]$/.test(before)) before = before.replace(/[  ]+$/, "");
+      if (/[ \u00a0]$/.test(before)) before = before.replace(/[ \u00a0]+$/, "");
       else trim = true;
     }
     if (before) frag.appendChild(document.createTextNode(before));
@@ -169,7 +169,7 @@ function processText(node) {
   }
   if (!frag) return;
   let rest = t.slice(last);
-  if (trim) rest = rest.replace(/^[  ]+/, "");
+  if (trim) rest = rest.replace(/^[ \u00a0]+/, "");
   if (rest) frag.appendChild(document.createTextNode(rest));
   par.replaceChild(frag, node);
 }
