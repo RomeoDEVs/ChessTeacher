@@ -42,6 +42,13 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     },
     store.get("profile", {}),
   );
+  // Kaputte Felder im gespeicherten Profil reparieren, sonst bleibt die App beim Start stehen
+  for (const k of ["pzHist", "pzDone", "games"]) if (!Array.isArray(P[k])) P[k] = [];
+  for (const k of ["lessons", "openings"]) if (!P[k] || typeof P[k] !== "object") P[k] = {};
+  for (const k of ["myElo", "pzRating"]) if (!Number.isFinite(P[k])) P[k] = 1000;
+  for (const k of ["pzSolved", "pzTried", "streak", "best"]) if (!Number.isFinite(P[k])) P[k] = 0;
+  for (const k of ["days", "myPz"]) if (P[k] != null && !Array.isArray(P[k])) delete P[k];
+  if (P.place && !Array.isArray(P.place.games)) P.place = null;
   // Einstufung und geschätzte Elo verwerfen (Partien der Einstufung zählen dann auch nicht mehr für die Leistungs-Elo)
   function resetPlacement() {
     P.place = null;
