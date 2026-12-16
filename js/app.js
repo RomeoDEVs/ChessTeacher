@@ -1505,16 +1505,15 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     G.res = res;
     sound("end");
     const youRes = res === "1/2-1/2" ? "Remis" : (res === "1-0") === (G.me === "w") ? "Sieg" : "Niederlage";
-    P.games.unshift(
-      (G.rec = {
-        date: new Date().toLocaleDateString("de-DE"),
-        pgn: G.line.pgn(hdr()),
-        res: youRes,
-        bot: G.place ? "Einstufung (" + G.bot.e + ")" : G.bot.n,
-        elo: G.bot.e,
-        me: G.me,
-      }),
-    );
+    P.games.unshift({
+      date: new Date().toLocaleDateString("de-DE"),
+      pgn: G.line.pgn(hdr()),
+      res: youRes,
+      bot: G.place ? "Einstufung (" + G.bot.e + ")" : G.bot.n,
+      elo: G.bot.e,
+      me: G.me,
+    });
+    G.rec = P.games[0];
     P.games = P.games.slice(0, 40);
     save();
     if (G.place) {
@@ -3874,8 +3873,11 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     if (g.st) return true;
     if (onProg) plCb[i] = onProg;
     // nur dieselbe Partie wiederverwenden: nach einer neuen Einstufung steht unter dem Index eine andere Partie
-    if (plBusy[i] && plBusy[i].g === g) return plBusy[i];
-    return (plBusy[i] = Object.assign((async () => {
+    const pg = (plAnalyze.g = plAnalyze.g || {});
+    if (pg[i] !== g) plBusy[i] = null;
+    pg[i] = g;
+    if (plBusy[i]) return plBusy[i];
+    return (plBusy[i] = (async () => {
       const E = plEng();
       await E.ready;
       await bookP;
@@ -3977,7 +3979,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       g.st = S;
       save();
       return true;
-    })(), { g }));
+    })());
   }
   // Leistungs-Elo: die Wertung, bei der die erwarteten Punkte den erzielten entsprechen
   function plPerf(games) {
