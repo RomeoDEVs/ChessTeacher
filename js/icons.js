@@ -138,13 +138,13 @@ function processText(node) {
     if (par.localName === "text") svgText(par);
     return;
   }
-  if (par.closest(SKIP) || par.isContentEditable) return;
-  if (par.localName === "option" || par.localName === "title") {
+  if (par.localName === "option" || par.localName === "optgroup") {
     // Hier ist kein Markup möglich: bekannte Emojis entfallen.
     const c = clean(t);
     if (c !== t) node.nodeValue = c;
     return;
   }
+  if (par.closest(SKIP) || par.isContentEditable) return;
   RE.lastIndex = 0;
   let m,
     last = 0,

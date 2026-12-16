@@ -118,7 +118,7 @@ main{padding:20px 24px 40px;max-width:1240px;width:100%}
 .ctrl button .ic{width:18px;height:18px}
 
 /* Knöpfe und Formulare */
-button{font:inherit;font-weight:600;font-size:14px;line-height:1.25;min-height:36px;padding:0 12px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--panel2);color:var(--ink);cursor:pointer;transition:background-color .12s,border-color .12s,color .12s}
+button{font:inherit;font-weight:600;font-size:14px;line-height:1.25;min-height:36px;padding:5px 12px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--panel2);color:var(--ink);cursor:pointer;transition:background-color .12s,border-color .12s,color .12s}
 button:hover{background:var(--hover);border-color:var(--line3)}
 button:active{background:var(--panel);transform:translateY(1px)}
 button[style*="box-shadow"]{box-shadow:none!important}
@@ -176,6 +176,7 @@ button.card:active{background:var(--panel)}
 @media(max-width:480px){.bots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bot{padding:10px 6px;border-radius:var(--r2);background:var(--panel);border:1px solid var(--line);text-align:center;cursor:pointer;font-weight:500;min-height:auto;display:grid;gap:2px;justify-items:center}
 .bot svg{width:36px;height:36px}
+.bot>svg{width:38px;height:38px;padding:2px;background:var(--sqD);border-radius:var(--r1);margin-bottom:4px}
 .bot b{font:650 13.5px/1.3 var(--fb)}
 .bot small{color:var(--mute);font-size:12px;line-height:1.3}
 .bot[aria-pressed=true],.bot[aria-pressed=true]:hover{border-color:var(--acc);background:var(--acc-tint)}
@@ -195,7 +196,7 @@ tr:last-child>td{border-bottom:0}
 /* Dialoge, Hinweise */
 .modal{position:fixed;inset:0;background:rgba(8,9,10,.62);display:grid;place-items:center;z-index:80;padding:16px;animation:fade .2s}
 .mbox{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:22px 20px 20px;width:min(380px,100%);text-align:center;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.5);animation:pop .22s}
-.mbox h2{font-size:20px;margin:4px 0}.mem{font-size:34px;line-height:1.2;color:var(--acc)}.mem .ic{stroke-width:1.4}
+.mbox h2{font-size:20px;margin:4px 0}.mem{font-size:34px;line-height:1.2;color:var(--ink)}.mem .ic{stroke-width:1.4}
 .mx{position:absolute;right:8px;top:8px;min-height:32px!important;width:32px;padding:0;background:none;border-color:transparent;color:var(--mute)}
 .macc{display:flex;justify-content:center;gap:28px;margin:12px 0}.macc b{display:block;font:650 28px/1.15 var(--fb);font-variant-numeric:tabular-nums}.macc small{color:var(--mute);font-size:12.5px}
 .mcls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;font-weight:600;font-size:13.5px}.mcls i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-style:normal;font-size:11px;margin-right:4px}
@@ -247,7 +248,7 @@ button.big{font:600 14px/1.25 var(--fb);letter-spacing:0}button.pri.big{font:650
 .switch{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);cursor:pointer}
 .switch:hover{color:var(--ink)}
 .switch input{width:16px;height:16px;min-height:0;accent-color:var(--acc)}
-.prog{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .prog i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .3s}
 .lesson p{margin:0 0 10px}
 .explorer{display:grid;gap:2px;font-size:13.5px;max-height:200px;overflow:auto;font-variant-numeric:tabular-nums}
@@ -276,6 +277,7 @@ button.card.opc{text-align:left}.card.opc .mini8{width:100%;height:auto;aspect-r
 .goal{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);padding:8px 12px}
 .goal svg{width:40px;height:40px;flex:none;color:var(--mute)}
 .goal b{display:block;font:650 15px/1.2 var(--fb);font-variant-numeric:tabular-nums}.goal span{font-size:13px;color:var(--mute);display:block}
+body:not(:has(.hm-top)) .instfab{display:none}
 .instfab{position:fixed;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:4px;align-items:center}
 .instfab button{min-height:36px;border-radius:var(--r2);box-shadow:0 4px 14px rgba(0,0,0,.45);background:var(--panel2);border:1px solid var(--line3);color:var(--ink);font:600 13px/1 var(--fb);padding:0 12px;display:flex;align-items:center;gap:6px}.instfab #instx{padding:0 10px;color:var(--mute)}
 
