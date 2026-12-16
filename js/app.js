@@ -3555,11 +3555,16 @@ import { COURSES_B } from "./courses_b.js";
   <div class="panel"><div class="pb oc-tab" id="ocTab"></div></div></div>`;
     renderSteps();
     opStep(o.id, "read");
-    if (!(c.traps || []).length && !opc(o.id).trap) {
-      opc(o.id).trap = true;
-      save();
-      renderSteps();
-    }
+    // Schritte ohne Inhalt (Kurs ohne Fallen oder ohne Quiz) gelten als erledigt
+    for (const [k, list] of [
+      ["trap", c.traps],
+      ["quiz", c.quiz],
+    ])
+      if (!(list || []).length && !opc(o.id)[k]) {
+        opc(o.id)[k] = true;
+        save();
+        renderSteps();
+      }
     ocTab(OP.tab && OP.tabOf === o.id ? OP.tab : "ideen");
     $("#opBack").onclick = () => {
       OP.sel = null;
