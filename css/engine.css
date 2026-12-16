@@ -1,1 +1,5 @@
 /* Engine-Status und Einstellungen: Styles */
+#engstat{line-height:1.35;overflow-wrap:anywhere}
+.engseg button{min-height:38px;padding:6px 4px;font-size:15px}
+.englab{margin:10px 0 6px;font-size:14px;opacity:.85}
+.engnote{margin-top:8px}
