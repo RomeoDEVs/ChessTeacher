@@ -50,8 +50,7 @@
 .oc-cht{font-size:19px!important;line-height:1.2}
 .oc-sub{padding-top:10px;padding-bottom:0;display:grid;gap:6px}
 .oc-sub .prog{height:6px;margin:0}
-.stage>.panel>.oc-sub{order:-2}
-.stage>.panel>.oc-alt{order:-1}
+@media(max-width:1000px){.stage>.panel>.oc-sub{order:-2}.stage>.panel>.oc-alt{order:-1}}
 .oc-alt{padding-top:0;padding-bottom:0;display:grid;gap:6px}
 .oc-alt:empty{display:none}
 .oc-alt:not(:empty){padding-bottom:12px}
