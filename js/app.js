@@ -2349,6 +2349,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     cur = {
       onNav: anNav,
       leave() {
+        engTok++; // laufende und wartende Linien-Suchen sind ab jetzt veraltet
         if (AN.engine) {
           AN.engine = false;
           eng.stop();
@@ -2703,21 +2704,27 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       board.setArrows([{ from: r.bestUci.slice(0, 2), to: r.bestUci.slice(2, 4), c: "#62a744", o: 0.75 }]);
     anEngine();
   }
-  let engTok = 0;
+  let engTok = 0,
+    engLive = 0;
   async function anEngine() {
     const el = $("#lines");
     if (!el) return;
     el.innerHTML = "";
+    // jede frühere Linien-Suche ist ab hier veraltet, auch wenn die Linien nur ausgeschaltet wurden
+    const tok = ++engTok;
+    if (engLive) eng.stop();
     if (!AN.engine || AN.state !== "done") return;
-    const tok = ++engTok,
-      fen = line.fen;
+    const fen = line.fen;
     if (new Chess(fen).isGameOver()) return;
-    eng.stop();
+    // erst starten, wenn die Engine frei ist und nicht schon weitergeblättert wurde; sonst stauen sich Suchen bis Tiefe 30
+    await eng.run(() => {});
+    if (tok !== engTok) return;
+    engLive++;
     await eng.go(fen, {
       depth: 30,
       multipv: 3,
       onInfo: (ls) => {
-        if (tok !== engTok) return;
+        if (tok !== engTok) return eng.stop(); // veraltete Suche beendet sich selbst
         const t = new Chess(fen).turn(),
           s = t === "w" ? 1 : -1;
         if (ls[0] && line && line.fen === fen) setEval(line.view, ls[0], t);
@@ -2737,11 +2744,13 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
         };
       },
     });
+    engLive--;
   }
   function startRetry() {
-    const r = AN.line.recs[line.view - 1];
+    // läuft schon ein Versuch, dann denselben Zug neu starten (sonst wandert jeder Klick einen Zug weiter zurück)
+    const i = AN.retry ? AN.retry.i : line.view - 1,
+      r = AN.line.recs[i];
     if (!r) return;
-    const i = line.view - 1;
     line.view = i;
     showLine();
     drawMoves();
@@ -2760,8 +2769,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     if (C.uciOf(m) === r.bestUci) {
       sound("good");
       coach("Genau! ★", "Das ist der beste Zug. Idee: " + C.fmtLine(r.fenBefore, r.bl[0].pv, 6));
-      AN.retry = null;
-      return;
+      return; // R.busy bleibt gesetzt: Brett zeigt den gefundenen Zug und bleibt gesperrt, bis man weiterblättert
     }
     if (C.uciOf(m) === C.uciOf(r.move)) {
       sound("bad");
@@ -2780,7 +2788,6 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     if (drop <= 5) {
       sound("good");
       coach("Gut gefunden! ✓", `Fast so stark wie der beste Zug (${C.de(C.pvSan(r.fenBefore, [r.bestUci], 1)[0].san)}).`);
-      AN.retry = null;
     } else {
       sound("bad");
       coach(
