@@ -6,13 +6,14 @@ const CACHE = 'schachlehrer-v2';
 const FULL = 'sf19-full-v1';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'chess.js', 'pieces.svg',
   'js/app.js', 'js/board.js', 'js/coach.js', 'js/content.js', 'js/engine.js', 'js/persona.js',
-  'js/courses_w.js', 'js/courses_b.js', 'css/engine.css', 'css/openings.css',
   'data/book.json', 'data/lines.json', 'data/puzzles.json',
   'stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm', 'stockfish-19-lite.js', 'stockfish-19-lite.wasm',
   'icons/icon-192.png', 'icons/icon-512.png'];
+// Zusatzdateien: werden mit vorgeladen, dürfen aber fehlen, ohne dass die Installation scheitert
+const EXTRA = ['js/courses_w.js', 'js/courses_b.js', 'css/engine.css', 'css/openings.css'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FULL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
