@@ -1,2 +1,1438 @@
 // Eröffnungskurse für Weiß (Schema: tools/COURSE_SCHEMA.md)
-export const COURSES_W={};
+// Zugfolgen und Bewertungen mit Stockfish geprüft (siehe Abschlussbericht des Kurs-Agenten).
+export const COURSES_W = {
+  italienisch: {
+    intro: 'Die Italienische Partie ist die natürlichste Eröffnung nach 1.e4 e5: Springer und Läufer kommen schnell heraus, der Läufer c4 zielt auf f7, und du rochierst früh. Du lernst hier zwei Spielweisen: das direkte Zentrum mit c3 und d4 und den ruhigen Aufbau mit d3. Sie passt für jeden, der klare Pläne und viele taktische Motive mag.',
+    structure: 'Mit c3 und d4 entsteht oft ein weißer Einzelbauer auf d4: Er gibt dir Raum und die Felder e5 und c5, wird aber im Endspiel schwach. Im Aufbau mit d3 bleibt das Zentrum lange geschlossen (e4/d3 gegen e5/d6), und beide Seiten manövrieren, bis d4 oder ...d5 die Stellung öffnet.',
+    goals: [
+      'Der Läufer c4 und später Dame oder Springer nehmen f7 ins Visier, den schwächsten Punkt von Schwarz.',
+      'c3 bereitet d4 vor, damit du nach ...exd4 mit dem Bauern zurückschlägst.',
+      'Rochiere früh und stelle den Turm nach e1, bevor du das Zentrum öffnest.',
+      'Im ruhigen Aufbau wandert der Springer über d2 und f1 nach g3.',
+      'Bestrafe Zeitverlust des Gegners (3...h6, 3...Sd4) mit schneller Linienöffnung durch d4.'
+    ],
+    chapters: [
+      {
+        id: 'giuoco-piano-c3-d4',
+        title: 'Hauptvariante: Giuoco Piano mit c3 und d4',
+        eco: 'C54',
+        freq: 'sehr häufig',
+        why: 'Die klassische Antwort 3...Lc5 bekommst du am häufigsten aufs Brett. Mit c3 und d4 nimmst du dir sofort das Zentrum und zwingst Schwarz zu genauen Zügen.',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5 exd5 Nxd5 Qb3 Nce7 O-O O-O',
+        notes: {
+          0: 'Du besetzt das Zentrum und öffnest die Diagonalen für den Läufer f1 und die Dame.',
+          1: 'Schwarz hält dagegen und kontrolliert d4 und f4.',
+          2: 'Der Springer greift e5 an und macht die kurze Rochade frei.',
+          3: 'Deckt e5 und behält d4 im Auge.',
+          4: 'Der Läufer zielt auf f7, den Punkt, den nur der schwarze König deckt.',
+          5: 'Schwarz stellt seinen Läufer genauso aktiv auf: Er zielt auf f2 und kontrolliert d4.',
+          6: 'Bereitet d4 vor. Schlägt Schwarz dann auf d4, nimmst du mit dem c-Bauern zurück und hast zwei Bauern im Zentrum.',
+          7: 'Der beste Zug: Schwarz greift e4 an, bevor dein Zentrum steht.',
+          8: 'Der Vorstoß kommt mit Tempo: Der Läufer c5 ist angegriffen, Schwarz muss reagieren.',
+          9: 'Praktisch erzwungen. Auf ...Lb6 würde dxe5 den Springer f6 vertreiben.',
+          10: 'Jetzt stehen e4 und d4 nebeneinander, und der Läufer c5 muss wieder ziehen.',
+          11: 'Der Läufer weicht mit Schach aus. So gewinnt Schwarz die Zeit für den Gegenstoß ...d5.',
+          12: 'Die sichere Antwort: Du blockst das Schach und bietest den Tausch an. Der Bauer e4 hängt nur scheinbar, siehe die Abweichung ...Sxe4.',
+          13: 'Schwarz tauscht den Läufer, damit er gleich ...d5 spielen kann.',
+          14: 'Der Springer schlägt zurück, deckt e4 und ist damit entwickelt.',
+          15: 'Der wichtigste Befreiungszug: Schwarz greift e4 und den Läufer c4 an und sprengt dein Bauernpaar.',
+          16: 'Du tauschst. Nach e5 dxc4 exf6 Dxf6 hätte Schwarz einfach einen Bauern mehr.',
+          17: 'Der Springer steht stark auf d5, direkt vor deinem Einzelbauern d4.',
+          18: 'Doppelangriff auf d5 und b7. Schwarz muss den Springer ein zweites Mal decken.',
+          19: 'Deckt d5 und hält den Springer im Zentrum. Auf ...Sa5 folgt Da4+ und der Springer steht am Rand.',
+          20: 'Der König steht sicher, die Türme kommen nach e1 und c1.',
+          21: 'Auch Schwarz rochiert. Die Stellung ist im Gleichgewicht, aber deine Figuren stehen aktiver.'
+        },
+        key: [6, 8, 12, 18],
+        plan: 'Du hast einen Einzelbauern auf d4. Er gibt dir Raum und die Felder e5 und c5 für die Springer. Stelle die Türme nach e1 und c1, bringe einen Springer nach e5 oder e4 und spiele auf Angriff, solange viele Figuren auf dem Brett sind. Meide Massenabtausch, denn im Endspiel wird d4 zur Schwäche.',
+        alts: [
+          {
+            at: 9,
+            san: 'Bb6',
+            note: 'Schwarz weicht dem Tausch aus und lässt e5 hängen. Nach Sxe5 Sxe5 dxe5 Sxe4 greift Dg4 den Springer e4 und den Bauern g7 zugleich an.',
+            reply: 'Nxe5'
+          },
+          {
+            at: 11,
+            san: 'Bb6',
+            note: 'Ohne Schach verliert der Läufer Zeit. Mit e5 greifst du den Springer f6 an; auf den Gegenstoß ...d5 schlägst du auf f6 und stehst klar besser.',
+            reply: 'e5'
+          },
+          {
+            at: 13,
+            san: 'Nxe4',
+            note: 'Schwarz nimmt den Bauern. Nach Lxb4 Sxb4 Lxf7+ Kxf7 Db3+ holst du die Figur zurück, und der schwarze König kann nicht mehr rochieren.',
+            reply: 'Bxb4'
+          },
+          {
+            at: 19,
+            san: 'Na5',
+            note: 'Der Springer greift Dame und Läufer an, aber Da4+ zwingt ihn zurück nach c6 oder kostet Zeit durch ...c6. Danach steht dein Läufer weiter gut.',
+            reply: 'Qa4+'
+          }
+        ]
+      },
+      {
+        id: 'giuoco-pianissimo-d3',
+        title: 'Ruhiger Aufbau: Giuoco Pianissimo mit d3',
+        eco: 'C53',
+        freq: 'sehr häufig',
+        why: 'Wenn du den Gegenstoß ...d5 aus der Hauptvariante vermeiden willst, baust du dich mit d3 langsam auf. So spielen heute auch die Stärksten, und die Pläne sind leicht zu merken.',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O h3 a6 a4 Ba7 Re1 h6 Nbd2',
+        notes: {
+          0: 'Zentrum besetzen, Läufer und Dame bekommen freie Bahn.',
+          1: 'Schwarz antwortet symmetrisch und nimmt sich seinen Anteil am Zentrum.',
+          2: 'Angriff auf e5 und Vorbereitung der Rochade.',
+          3: 'Deckt den Bauern e5.',
+          4: 'Der Läufer schaut auf f7 und erschwert vorerst ...d5.',
+          5: 'Der schwarze Läufer zielt auf f2 und hält d4 unter Kontrolle.',
+          6: 'Nimmt dem Springer c6 die Felder b4 und d4 und hält d4 als späteren Hebel bereit.',
+          7: 'Greift e4 an. Jetzt musst du dich entscheiden: d4 sofort oder d3.',
+          8: 'Die ruhige Spielweise: Du deckst e4 fest und hebst dir d4 für später auf. So gibt es kein ...Lb4+ und kein schnelles ...d5.',
+          9: 'Schwarz stützt e5 und öffnet den Läufer c8.',
+          10: 'Erst den König sichern. Der Turm kommt gleich nach e1.',
+          11: 'Schwarz rochiert ebenfalls. Jetzt wird hinter den Bauern manövriert.',
+          12: 'Nimmt dem Läufer c8 und dem Springer f6 das Feld g4. Ohne die Fesselung ...Lg4 bleibt dein Springer f3 beweglich.',
+          13: 'Schafft dem Läufer c5 das Rückzugsfeld a7, falls du b4 oder d4 spielst.',
+          14: 'Gewinnt Raum am Damenflügel, verhindert ...b5 und gibt deinem Läufer das Feld a2.',
+          15: 'Der Läufer geht freiwillig aus der Reichweite von b4 und d4.',
+          16: 'Deckt e4 zusätzlich und macht f1 frei für den Springer.',
+          17: 'Verhindert Lg5 und Sg5. Beide Seiten haben jetzt ein Luftloch.',
+          18: 'Der Springer wandert über f1 nach g3 oder e3. Von dort schaut er auf f5 und d5.'
+        },
+        key: [8, 12, 14],
+        plan: 'Dein Manöver heißt Sbd2-f1-g3, dazu Le3, um den starken Läufer a7 abzutauschen. Der Läufer c4 zieht sich bei Bedarf nach a2 oder b3 zurück. Wenn alle Figuren stehen, öffnest du mit d4 das Zentrum. Spielt Schwarz selbst ...d5, tauschst du auf d5 und drückst mit Turm und Springer auf e5.',
+        alts: [
+          {
+            at: 9,
+            san: 'd5',
+            note: 'Zu früh. Nach exd5 Sxd5 rochierst du und greifst mit Te1 und b4 den Bauern e5 an, den Schwarz kaum halten kann.',
+            reply: 'exd5'
+          },
+          {
+            at: 13,
+            san: 'a5',
+            note: 'Schwarz stoppt b4 mit dem a-Bauern. Dein Plan bleibt gleich: Te1, Sbd2-f1-g3 und später d4.',
+            reply: 'Re1'
+          },
+          {
+            at: 17,
+            san: 'Be6',
+            note: 'Schwarz bietet den Läufertausch an. Nach Lxe6 fxe6 hat er einen Doppelbauern und du spielst b4 und Le3.',
+            reply: 'Bxe6'
+          }
+        ]
+      },
+      {
+        id: 'zweispringer-sg5',
+        title: 'Zweispringerspiel: 3...Sf6 4.Sg5',
+        eco: 'C58',
+        freq: 'sehr häufig',
+        why: 'Auf Vereins- und Online-Niveau spielt fast jeder Zweite 3...Sf6. Mit 4.Sg5 stellst du sofort die Frage nach f7 und gewinnst bei richtigem Spiel einen Bauern.',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Bd3 Nd5 Nf3 Bd6 O-O',
+        notes: {
+          0: 'Der Königsbauer besetzt das Zentrum.',
+          1: 'Schwarz hält im Zentrum dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Schwarz deckt e5 mit dem Springer.',
+          4: 'Der Läufer nimmt f7 ins Visier.',
+          5: 'Das Zweispringerspiel: Schwarz greift sofort e4 an, lässt f7 aber nur vom König gedeckt.',
+          6: 'Der direkte Test: Springer und Läufer greifen f7 zweimal an. Du ziehst eine Figur doppelt, aber Schwarz kann f7 nicht bequem decken.',
+          7: 'Die einzige gute Verteidigung: Der Bauer sperrt die Diagonale des Läufers c4.',
+          8: 'Du nimmst den Bauern und greifst den Springer c6 an.',
+          9: 'Der Hauptzug. Schwarz gibt einen Bauern und jagt dafür deinen Läufer. Das Zurückschlagen ...Sxd5 ist der bekannte Fehler.',
+          10: 'Das Schach rettet den Läufer mit Tempo und hält den Mehrbauern fest.',
+          11: 'Schwarz blockt und greift den Läufer noch einmal an.',
+          12: 'Du tauschst, damit der Läufer nicht ohne Gegenwert vertrieben wird.',
+          13: 'Schwarz hat einen Bauern weniger, dafür offene Linien und ein Tempo gegen deinen Läufer.',
+          14: 'Der moderne Rückzug: Auf d3 deckt der Läufer das Feld e4, über das dein Springer g5 zurück ins Spiel kommt.',
+          15: 'Schwarz öffnet der Dame den Blick auf g5 und will mit ...Sf4 deinen Läufer d3 angreifen.',
+          16: 'Der Springer zieht sich zurück und greift e5 an.',
+          17: 'Deckt e5 und entwickelt den Läufer.',
+          18: 'Dein König steht sicher. Du hast einen gesunden Mehrbauern und musst nur noch den Damenflügel entwickeln.'
+        },
+        key: [6, 10, 14],
+        plan: 'Du hast einen Bauern mehr, Schwarz hat Entwicklungsvorsprung. Spiele Te1 und Sc3; kommt ...Sf4, weicht der Läufer nach f1 aus oder du lässt auf d3 tauschen und schlägst mit dem c-Bauern. Tausche Figuren, wo es geht, denn jeder Abtausch macht den Mehrbauern wertvoller. Öffne die Stellung erst, wenn Lc1 und Ta1 mitspielen.',
+        alts: [
+          {
+            at: 7,
+            san: 'Bc5',
+            note: 'Der wilde Traxler-Gegenangriff: Schwarz ignoriert f7 und droht ...Lxf2+. Am sichersten ist Lxf7+ Ke7 Ld5: Du hast einen Bauern mehr, und der schwarze König steht in der Mitte.',
+            reply: 'Bxf7+'
+          },
+          {
+            at: 9,
+            san: 'Nxd5',
+            note: 'Der häufigste Fehler. Mit dem Opfer Sxf7 (Fried-Liver-Angriff) oder mit d4 bekommst du starken Angriff auf den König in der Mitte.',
+            reply: 'Nxf7'
+          },
+          {
+            at: 9,
+            san: 'Nd4',
+            note: 'Die Fritz-Variante. Mit c3 vertreibst du den Springer sofort; nach ...b5 zieht sich der Läufer nach f1 zurück und du behältst den Bauern.',
+            reply: 'c3'
+          },
+          {
+            at: 15,
+            san: 'h6',
+            note: 'Schwarz vertreibt den Springer. Dank Ld3 hast du das Feld e4: Se4, und nach ...Sd5 rochierst du.',
+            reply: 'Ne4'
+          }
+        ]
+      },
+      {
+        id: 'ungarisch-le7',
+        title: 'Ungarische Verteidigung: 3...Le7',
+        eco: 'C50',
+        freq: 'gelegentlich',
+        why: 'Vorsichtige Gegner stellen den Läufer nach e7, um Sg5 zu verhindern. Das ist solide, aber passiv, und du bekommst das Zentrum geschenkt.',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Be7 d4 d6 d5 Nb8 Bd3 Nf6 c4 O-O Nc3',
+        notes: {
+          0: 'Zentrum besetzen und Linien öffnen.',
+          1: 'Schwarz stellt seinen Bauern dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Der Springer deckt e5.',
+          4: 'Der Läufer zielt auf f7.',
+          5: 'Die Ungarische Verteidigung: Schwarz verhindert Sg5 und spielt bewusst zurückhaltend. Auf e7 steht der Läufer sicher, aber ohne Wirkung.',
+          6: 'Weil kein Läufer auf c5 steht, kannst du d4 sofort spielen und dir das Zentrum nehmen.',
+          7: 'Schwarz hält e5 fest. Nach ...exd4 Sxd4 hättest du freies Figurenspiel.',
+          8: 'Du gewinnst Raum und vertreibst den Springer c6.',
+          9: 'Der Springer muss zurück auf die Grundreihe. Auf a5 stünde er nach Ld3 am Rand im Abseits.',
+          10: 'Auf c4 hat der Läufer nichts mehr zu tun, weil d5 seine Diagonale sperrt. Von d3 deckt er e4 und macht c4 für den Bauern frei.',
+          11: 'Entwickelt und greift den gedeckten Bauern e4 an.',
+          12: 'Stützt d5 und bereitet den Angriff am Damenflügel mit b4 und c5 vor.',
+          13: 'Schwarz rochiert und plant ...Se8 mit ...f5 oder den Hebel ...c6.',
+          14: 'Der letzte Springer kommt heraus und deckt e4 und d5.'
+        },
+        key: [6, 8, 12],
+        plan: 'Du hast Raumvorteil. Spiele h3 gegen ...Lg4, rochiere kurz und greife am Damenflügel an: Tb1, b4 und c5 hebeln die Bauernkette bei d6 aus. Kontert Schwarz mit ...f5, tauschst du auf f5 und nutzt das Feld e4 für deine Figuren.',
+        alts: [
+          {
+            at: 7,
+            san: 'exd4',
+            note: 'Schwarz gibt das Zentrum auf. Nach Sxd4 stehen deine Figuren frei, du rochierst und spielst Sc3 und später f4.',
+            reply: 'Nxd4'
+          },
+          {
+            at: 7,
+            san: 'Nf6',
+            note: 'Schwarz entwickelt, aber dxe5 stört: Auf ...Sxe4 gewinnt Dd5 mit Doppeldrohung auf f7 und e4 eine Figur.',
+            reply: 'dxe5'
+          }
+        ]
+      },
+      {
+        id: 'nebenzug-h6',
+        title: 'Frühe Nebenzüge: 3...h6 und 3...Sd4',
+        eco: 'C50',
+        freq: 'häufig',
+        why: 'Unter 1200 Elo siehst du 3...h6 ständig: Schwarz hat Angst vor Sg5. Du lernst, wie du den Tempoverlust mit d4 ausnutzt und warum du auf 3...Sd4 nicht e5 nehmen darfst.',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nf6 Nc3 Bc5 Nxc6 bxc6 e5',
+        notes: {
+          0: 'Du nimmst dir das Zentrum.',
+          1: 'Schwarz antwortet im Zentrum.',
+          2: 'Angriff auf e5.',
+          3: 'Deckung von e5.',
+          4: 'Der Läufer schaut auf f7.',
+          5: 'Ein Angstzug gegen Sg5. Er entwickelt nichts und kostet ein ganzes Tempo.',
+          6: 'Bestrafe Zeitverlust mit Linienöffnung: Je offener die Stellung, desto mehr zählt dein Entwicklungsvorsprung.',
+          7: 'Schwarz nimmt. Auf ...d6 tauschst du auf e5 und die Damen und gewinnst danach f7 oder e5.',
+          8: 'Der Springer steht zentral. Ein c3 brauchst du hier nicht, weil kein Läufer von c5 auf d4 drückt.',
+          9: 'Schwarz entwickelt sich und greift e4 an.',
+          10: 'Deckt e4 und bringt die nächste Figur ins Spiel.',
+          11: 'Greift den Springer d4 an.',
+          12: 'Du tauschst den angegriffenen Springer mit Tempo und verdoppelst die schwarzen c-Bauern.',
+          13: 'Nach ...dxc6 Dxd8+ Kxd8 Lxf7 hättest du einen Bauern gewonnen.',
+          14: 'Vertreibt den Springer f6, den wichtigsten Verteidiger des Königsflügels.'
+        },
+        key: [6, 12, 14],
+        plan: 'Der Springer f6 muss ziehen oder Schwarz spielt ...De7, worauf du mit De2 deckst. Entwickle den Läufer nach f4, rochiere und stelle einen Turm auf die e-Linie. Schwarz hat Doppelbauern und Entwicklungsrückstand: Spiele auf den König, solange er in der Mitte steht.',
+        alts: [
+          {
+            at: 5,
+            san: 'Nd4',
+            note: 'Die Shilling-Falle. Nimm nicht auf e5, sonst kommt ...Dg5. Tausche auf d4 und rochiere: Dann hat Schwarz nur Zeit verschenkt.',
+            reply: 'Nxd4'
+          },
+          {
+            at: 5,
+            san: 'd6',
+            note: 'Solide, aber passiv. Auch hier nimmst du mit d4 das Zentrum. Nach ...Lg4 denke an das Motiv des Seekadettenmatts.',
+            reply: 'd4'
+          },
+          {
+            at: 11,
+            san: 'Bb4',
+            note: 'Die Fesselung des Springers c3. Du tauschst trotzdem auf c6 und spielst nach ...bxc6 wieder e5.',
+            reply: 'Nxc6'
+          }
+        ]
+      }
+    ],
+    traps: [
+      {
+        title: 'Shilling-Falle: 3...Sd4 und der gierige Griff nach e5',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#',
+        notes: {
+          5: 'Der Köder: Schwarz zieht den Springer zum zweiten Mal und lässt e5 scheinbar ungedeckt.',
+          6: 'Der Fehler. Richtig ist Sxd4 exd4 und dann 0-0 oder c3.',
+          7: 'Doppelangriff auf den Springer e5 und den Bauern g2.',
+          8: 'Die Gabel auf Dame und Turm sieht stark aus, aber jetzt fällt g2 mit Wucht.',
+          11: 'Schach, und der Läufer muss nach e2, wo er gefesselt ist.',
+          13: 'Ersticktes Matt: Der König hat kein Feld, und der gefesselte Läufer darf den Springer nicht schlagen.'
+        },
+        winner: 'b',
+        lesson: 'Bietet dir der Gegner in der Eröffnung grundlos einen Bauern an, prüfe zuerst seine Drohungen gegen g2 und f2.'
+      },
+      {
+        title: 'Doppelangriff Dd5 gegen die Ungarische Verteidigung',
+        moves: 'e4 e5 Nf3 Nc6 Bc4 Be7 d4 Nf6 dxe5 Nxe4 Qd5 O-O Qxe4',
+        notes: {
+          7: 'Schwarz entwickelt, übersieht aber, dass e5 jetzt mit Tempo geschlagen wird.',
+          8: 'Der Bauer greift den Springer f6 an.',
+          9: 'Der Fehler: Der Springer steht auf e4 ungedeckt. Besser war ...Sg4.',
+          10: 'Die Dame droht Matt auf f7 und greift zugleich den Springer e4 an.',
+          12: 'Schwarz konnte nur das Matt decken. Du hast eine Figur gewonnen.'
+        },
+        winner: 'w',
+        lesson: 'Dame und Läufer auf der Diagonale nach f7 erzeugen oft einen Doppelangriff, wenn eine schwarze Figur ungedeckt im Zentrum steht.'
+      }
+    ],
+    quiz: [
+      {
+        q: 'Warum spielst du im Giuoco Piano 4.c3?',
+        a: [
+          'Um d4 vorzubereiten und nach ...exd4 mit dem c-Bauern zurückzuschlagen',
+          'Um die Dame nach a4 zu bringen und den Springer c6 zu fesseln',
+          'Um den Läufer c4 nach c2 zurückziehen zu können'
+        ],
+        ok: 0,
+        why: 'c3 stützt den Vorstoß d4. Nach ...exd4 cxd4 stehen zwei Bauern nebeneinander im Zentrum und der Läufer c5 wird vertrieben.'
+      },
+      {
+        q: 'In der Hauptvariante spielt Schwarz nach 8.Sbxd2 den Zug ...d5. Was erreicht er damit?',
+        a: [
+          'Er gewinnt den Läufer c4',
+          'Er löst dein Bauernpaar e4/d4 auf und bekommt das Feld d5 für seinen Springer',
+          'Er öffnet die e-Linie für einen Angriff auf deinen König'
+        ],
+        ok: 1,
+        why: 'Nach exd5 Sxd5 bleibt dir ein Einzelbauer auf d4, und der schwarze Springer steht davor sehr sicher.'
+      },
+      {
+        q: 'Im ruhigen Aufbau mit d3: Wohin wandert dein Springer b1 typischerweise?',
+        a: [
+          'Nach c3, um d5 zu kontrollieren',
+          'Über a3 und c2 nach b4',
+          'Über d2 und f1 nach g3 oder e3'
+        ],
+        ok: 2,
+        why: 'Auf c3 steht dein Bauer. Der Springer geht über d2 und f1 an den Königsflügel und zielt von g3 auf f5.'
+      },
+      {
+        q: 'Nach 3...Sf6 4.Sg5 d5 5.exd5 schlägt Schwarz mit dem Springer auf d5 zurück. Wie ist das zu bewerten?',
+        a: [
+          'Guter Zug, Schwarz hat das Zentrum zurückerobert',
+          'Ein Fehler: Sxf7 oder d4 gibt Weiß starken Angriff, richtig war ...Sa5',
+          'Gleichwertig mit ...Sa5, reine Geschmackssache'
+        ],
+        ok: 1,
+        why: 'Der Springer d5 und der König geraten unter Beschuss. Mit ...Sa5 opfert Schwarz lieber einen Bauern für Entwicklung.'
+      },
+      {
+        q: 'Was spielst du auf 3...Sd4?',
+        a: [
+          'Sxe5, der Bauer ist ja ungedeckt',
+          'Lxf7+ mit Opferangriff',
+          'Sxd4 exd4 und danach 0-0'
+        ],
+        ok: 2,
+        why: 'Auf Sxe5 folgt ...Dg5 mit Doppelangriff auf e5 und g2. Der einfache Tausch lässt Schwarz mit verschenkter Zeit zurück.'
+      },
+      {
+        q: 'Du hast nach der Hauptvariante einen Einzelbauern auf d4. Was folgt daraus für deinen Plan?',
+        a: [
+          'Aktiv spielen: Springer nach e5, Türme nach e1 und c1, Figuren auf dem Brett lassen',
+          'Schnell alle Figuren tauschen, dann wird der Bauer stark',
+          'Den Bauern sofort nach d5 vorstoßen, um ihn loszuwerden'
+        ],
+        ok: 0,
+        why: 'Der Einzelbauer gibt Raum und Stützpunkte im Mittelspiel. Im Endspiel fehlt ihm der Schutz durch Nachbarbauern.'
+      },
+      {
+        q: 'Warum ist 3...h6 ungenau?',
+        a: [
+          'Der Zug schwächt g6 und verliert sofort Material',
+          'Er entwickelt nichts; Weiß öffnet mit d4 das Zentrum und nutzt den Zeitvorsprung',
+          'Er verhindert die schwarze Rochade'
+        ],
+        ok: 1,
+        why: 'Der Zug verliert nicht direkt, aber ein Tempo. In offenen Stellungen entscheidet, wer zuerst alle Figuren im Spiel hat.'
+      }
+    ],
+    mistakes: [
+      'd4 ohne c3 spielen: Dann tauscht Schwarz auf d4 und dein Zentrum ist weg, bevor es steht.',
+      'Auf 3...Sd4 den Bauern e5 nehmen. Nach ...Dg5 verlierst du Material oder wirst matt.',
+      'Sg5 spielen, obwohl Schwarz schon rochiert hat oder ...h6 folgen kann: Der Springer wird vertrieben und du hast zwei Tempi verloren.',
+      'Im Aufbau mit d3 das Feld g4 vergessen: Ohne h3 fesselt ...Lg4 deinen Springer und ...Sd4 wird lästig.',
+      'Mit dem Einzelbauern d4 Figuren tauschen, statt aktiv zu spielen.'
+    ],
+    middlegame: [
+      'Mit Einzelbauer d4: Springer nach e5, Türme nach e1 und c1, Druck auf f7 und die e-Linie.',
+      'Im d3-Aufbau: Springermanöver Sbd2-f1-g3, dann Sf5 oder Sh4 mit Angriff am Königsflügel.',
+      'Der Hebel d3-d4 zur rechten Zeit öffnet das Zentrum, wenn deine Figuren besser stehen.',
+      'Le3 tauscht den starken schwarzen Läufer auf a7 oder b6 ab; nach ...Lxe3 fxe3 hast du die halboffene f-Linie.',
+      'Am Damenflügel gewinnen a4 und b4 Raum und drängen Läufer und Springer zurück.'
+    ],
+    endgame: 'Mit dem Einzelbauern d4 willst du kein reines Leichtfiguren-Endspiel: Dort belagert Schwarz den Bauern. In den d3-Strukturen sind Endspiele ausgeglichen; das Läuferpaar oder der bessere Springer geben den Ausschlag.'
+  },
+  spanisch: {
+    intro: 'Die Spanische Partie ist die gründlichste Eröffnung nach 1.e4 e5. Der Läufer b5 setzt den Verteidiger von e5 unter Druck, und du baust geduldig mit c3 und d4 ein Zentrum auf. Sie passt zu dir, wenn du lieber langfristig drückst, als auf schnelle Tricks zu spielen.',
+    structure: 'Typisch ist das Zentrum e4/d4 gegen e5/d6 mit weißem Bauern auf c3. Die Spannung zwischen d4 und e5 bleibt oft lange bestehen. Schließt du mit d5, verlagert sich der Kampf an die Flügel: Du greifst am Königsflügel an, Schwarz am Damenflügel.',
+    goals: [
+      'Der Läufer b5 drückt auf c6 und damit indirekt auf e5.',
+      'Nach der Rochade deckt Te1 den Bauern e4, erst dann wird Lxc6 nebst Sxe5 zur echten Drohung.',
+      'c3 und d4 bauen das Zentrum, h3 verhindert vorher die Fesselung ...Lg4.',
+      'Der Damenspringer wandert über d2 und f1 nach g3 an den Königsflügel.',
+      'Der Läufer zieht sich über a4 und b3 nach c2 zurück und bleibt für den Angriff erhalten.'
+    ],
+    chapters: [
+      {
+        id: 'geschlossen-tschigorin',
+        title: 'Hauptvariante: Geschlossenes System mit ...Sa5',
+        eco: 'C97',
+        freq: 'sehr häufig',
+        why: 'Das ist die klassische Zugfolge, die Schwarz am häufigsten wählt. Hier lernst du den ganzen spanischen Aufbau: Te1, c3, h3 und d4.',
+        moves: 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7 Nbd2',
+        notes: {
+          0: 'Der Bauer besetzt das Zentrum und öffnet Läufer und Dame.',
+          1: 'Schwarz hält im Zentrum dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Der Springer deckt e5.',
+          4: 'Der Läufer greift den Verteidiger von e5 an. Noch ist e5 nicht zu gewinnen, aber der Druck bleibt die ganze Partie.',
+          5: 'Schwarz fragt den Läufer. Der Tausch Lxc6 dxc6 nebst Sxe5 gewinnt nichts, weil ...Dd4 den Bauern zurückholt.',
+          6: 'Der Läufer hält die Spannung und bleibt auf der Diagonale zum König.',
+          7: 'Gegenangriff auf e4.',
+          8: 'Du lässt e4 scheinbar hängen. Nach ...Sxe4 holst du den Bauern mit d4 und Te1 über die e-Linie zurück.',
+          9: 'Die geschlossene Verteidigung: Schwarz sperrt die e-Linie und will rochieren.',
+          10: 'Jetzt ist e4 gedeckt. Damit droht wirklich Lxc6 nebst Sxe5.',
+          11: 'Schwarz vertreibt den Läufer und beseitigt so die Drohung gegen e5.',
+          12: 'Der Läufer wechselt auf die Diagonale nach f7.',
+          13: 'Stützt e5 fest und öffnet den Läufer c8.',
+          14: 'Bereitet d4 vor und gibt dem Läufer das Rückzugsfeld c2, falls ...Sa5 kommt.',
+          15: 'Schwarz bringt den König in Sicherheit.',
+          16: 'Verhindert ...Lg4. Die Fesselung des Springers f3 würde deinen Vorstoß d4 untergraben.',
+          17: 'Die Tschigorin-Idee: Der Springer jagt den Läufer und macht dem c-Bauern den Weg frei.',
+          18: 'Der Läufer bleibt erhalten, deckt e4 und schaut später Richtung h7.',
+          19: 'Schwarz gewinnt Raum am Damenflügel und nimmt d4 unter Kontrolle.',
+          20: 'Das Ziel der letzten Züge: Das Bauernpaar e4/d4 steht.',
+          21: 'Die Dame deckt e5 und besetzt die c-Linie.',
+          22: 'Der Springer startet seine Reise über f1 nach g3 oder e3.'
+        },
+        key: [4, 8, 14, 16],
+        plan: 'Jetzt ist Geduld gefragt: Sbd2-f1-g3, danach Sf5 oder Sh2-g4 mit Druck am Königsflügel. Im Zentrum entscheidest du, ob du mit d5 schließt und am Königsflügel angreifst oder die Spannung hältst. Am Damenflügel öffnet a4 die a-Linie gegen den Bauern b5.',
+        alts: [
+          {
+            at: 9,
+            san: 'b5',
+            note: 'Schwarz vertreibt den Läufer sofort und will oft ...Lc5 oder ...Lb7 spielen. Nach Lb3 baust du dich mit c3 und d4 wie gewohnt auf.',
+            reply: 'Bb3'
+          },
+          {
+            at: 11,
+            san: 'd6',
+            note: 'Schwarz deckt e5 mit dem Bauern, jetzt ist der Springer c6 gefesselt. Du spielst c3 und danach d4.',
+            reply: 'c3'
+          },
+          {
+            at: 17,
+            san: 'Bb7',
+            note: 'Der Läufer drückt auf e4. Du spielst trotzdem d4 und deckst e4 mit Sbd2 und dem Läufer von c2.',
+            reply: 'd4'
+          },
+          {
+            at: 17,
+            san: 'Nb8',
+            note: 'Die Breyer-Idee: Der Springer geht über b8 nach d7 und stützt e5. Du spielst d4 und danach Sbd2-f1-g3.',
+            reply: 'd4'
+          }
+        ]
+      },
+      {
+        id: 'berliner-d3',
+        title: 'Berliner Verteidigung: 3...Sf6 4.d3',
+        eco: 'C65',
+        freq: 'häufig',
+        why: 'Viele Gegner spielen 3...Sf6 ohne ...a6. Mit 4.d3 vermeidest du das frühe Endspiel der Berliner Mauer und bekommst ein volles Mittelspiel.',
+        moves: 'e4 e5 Nf3 Nc6 Bb5 Nf6 d3 Bc5 c3 O-O O-O d6 Nbd2 a6 Ba4 Ba7 h3',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz antwortet symmetrisch.',
+          2: 'Angriff auf e5.',
+          3: 'Deckung von e5.',
+          4: 'Druck auf den Springer c6, den Verteidiger von e5.',
+          5: 'Die Berliner Verteidigung: Schwarz greift e4 an, ohne vorher ...a6 einzuschieben.',
+          6: 'Du deckst e4 einfach. So vermeidest du den frühen Damentausch nach 0-0 Sxe4 und behältst alle Figuren auf dem Brett.',
+          7: 'Der aktivste Platz für den Läufer, weil d4 vorerst nicht droht.',
+          8: 'Nimmt dem Springer c6 das Feld d4, bereitet d4 vor und öffnet dem Läufer den Rückweg nach c2.',
+          9: 'Schwarz rochiert.',
+          10: 'Auch dein König geht in Sicherheit, der Turm kommt nach e1.',
+          11: 'Stützt e5 und öffnet den Läufer c8.',
+          12: 'Der Springer deckt e4 und geht später über f1 nach g3 oder über c4 nach e3.',
+          13: 'Schwarz fragt den Läufer.',
+          14: 'Der Läufer bleibt auf der Diagonale. Nach ...b5 geht er über b3 oder c2 weiter.',
+          15: 'Der Läufer verlässt c5, bevor d4 oder b4 mit Tempo kommt.',
+          16: 'Verhindert ...Lg4 und ...Sg4. Jetzt können Turm und Springer nach e1 und f1.'
+        },
+        key: [6, 8],
+        plan: 'Spiele Te1 und Sf1-g3, danach d4, sobald alles gedeckt ist. Der Läufer a4 wechselt über c2 auf die Diagonale nach h7. Tausche nichts ohne Grund: Die Stellung ähnelt dem ruhigen Italiener, nur steht dein Läufer sicherer vor ...Sa5.',
+        alts: [
+          {
+            at: 7,
+            san: 'd6',
+            note: 'Solide. Der Läufer f8 geht später nach e7 oder g7. Du rochierst und baust dich mit c3, Te1 und Sbd2 genauso auf.',
+            reply: 'O-O'
+          },
+          {
+            at: 7,
+            san: 'Ne7',
+            note: 'Die Mortimer-Falle: e5 hängt scheinbar. Nimm nicht, denn nach Sxe5 c6 verlierst du eine Figur für zwei Bauern. Entwickle dich einfach mit Sc3.',
+            reply: 'Nc3'
+          },
+          {
+            at: 11,
+            san: 'd5',
+            note: 'Schwarz greift e4 an. Du deckst mit Sbd2 und hältst die Spannung; nach ...dxe4 dxe4 hast du Druck auf e5.',
+            reply: 'Nbd2'
+          }
+        ]
+      },
+      {
+        id: 'steinitz-d6',
+        title: 'Steinitz-Verteidigung: 3...d6',
+        eco: 'C62',
+        freq: 'häufig',
+        why: 'Auf Vereinsniveau deckt Schwarz e5 gern sofort mit dem Bauern. Das ist fest, aber passiv, und du musst wissen, wie du den Raumvorteil festhältst.',
+        moves: 'e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3 Nf6 O-O Be7 Re1 exd4 Nxd4 O-O Bf1',
+        notes: {
+          0: 'Zentrum und offene Linien.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer greift e5 an.',
+          3: 'Der Springer deckt.',
+          4: 'Der Läufer fesselt gleich den Springer c6.',
+          5: 'Die Steinitz-Verteidigung: Schwarz deckt e5 mit dem Bauern, sperrt aber den Läufer f8 ein und fesselt den eigenen Springer.',
+          6: 'Sofort ins Zentrum: Du drohst d5 mit Gewinn des gefesselten Springers und erhöhst den Druck auf e5.',
+          7: 'Schwarz hebt die Fesselung auf.',
+          8: 'Entwickelt und deckt e4.',
+          9: 'Entwickelt und greift e4 an.',
+          10: 'Der König geht in Sicherheit, der Turm kommt nach e1.',
+          11: 'Schwarz will rochieren. Das sofortige ...0-0 im nächsten Zug wäre aber ein bekannter Fehler.',
+          12: 'Deckt e4. Jetzt droht Lxc6 nebst dxe5 mit Bauerngewinn, deshalb muss Schwarz das Zentrum aufgeben.',
+          13: 'Erzwungen: Schwarz tauscht auf d4 und bekommt eine gedrückte, aber feste Stellung.',
+          14: 'Der Springer steht stark im Zentrum. Bauer e4 gegen Bauer d6 bedeutet Raumvorteil für dich.',
+          15: 'Schwarz hat die Entwicklung beendet.',
+          16: 'Der Läufer weicht dem Abtausch ...Sxd4 nebst ...Lxb5 aus. Mit Raumvorteil behältst du die Figuren auf dem Brett.'
+        },
+        key: [6, 12],
+        plan: 'Du hast mehr Raum. Entwickle den Läufer c1 nach b2 oder g5, stelle die Dame nach d2 und einen Turm nach d1. Danach bringen f4 und der Vorstoß e5 oder der Sprung Sd5 Druck. Tausche nicht ohne Not, denn jeder Abtausch erleichtert die enge schwarze Stellung.',
+        alts: [
+          {
+            at: 7,
+            san: 'exd4',
+            note: 'Schwarz gibt das Zentrum sofort auf. Nach Sxd4 Ld7 Sc3 erreichst du dieselbe Struktur mit Raumvorteil.',
+            reply: 'Nxd4'
+          },
+          {
+            at: 13,
+            san: 'O-O',
+            note: 'Die Tarrasch-Falle: Mit Lxc6 Lxc6 dxe5 dxe5 Dxd8 gewinnst du einen Bauern oder mehr, siehe Fallen.',
+            reply: 'Bxc6'
+          }
+        ]
+      },
+      {
+        id: 'klassisch-lc5',
+        title: 'Klassische Verteidigung: 3...Lc5',
+        eco: 'C64',
+        freq: 'gelegentlich',
+        why: 'Wer Italienisch gewohnt ist, stellt den Läufer auch hier nach c5. Mit c3 und d4 gewinnst du Tempo gegen den Läufer und bekommst das ganze Zentrum.',
+        moves: 'e4 e5 Nf3 Nc6 Bb5 Bc5 c3 Nf6 O-O O-O d4 Bb6 Re1 d6 h3',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz antwortet im Zentrum.',
+          2: 'Angriff auf e5.',
+          3: 'Der Springer deckt e5.',
+          4: 'Der Läufer drückt auf c6.',
+          5: 'Die Klassische Verteidigung: Der Läufer steht aktiv, wird aber zur Zielscheibe für c3 und d4.',
+          6: 'Bereitet d4 mit Tempo gegen den Läufer c5 vor.',
+          7: 'Gegenangriff auf e4.',
+          8: 'Der König verlässt die Mitte. Nimmt Schwarz auf e4, holst du den Bauern mit d4 oder De2 zurück.',
+          9: 'Schwarz rochiert ebenfalls.',
+          10: 'Das Zentrum steht, und der Läufer c5 muss weichen.',
+          11: 'Der Läufer hält den Druck auf d4. Nach ...exd4 cxd4 Lb6 würde e5 den Springer f6 vertreiben.',
+          12: 'Deckt e4 und stellt den Turm dem Bauern e5 gegenüber.',
+          13: 'Stützt e5 und öffnet den Läufer c8.',
+          14: 'Verhindert ...Lg4, das den Springer f3 fesseln und d4 schwächen würde.'
+        },
+        key: [6, 10],
+        plan: 'Du hast das volle Zentrum. Entwickle mit Lg5 (Fesselung des Springers f6) oder Le3 und Sbd2-f1-g3. Halte die Spannung d4 gegen e5 und prüfe immer, ob Lxc6 nebst dxe5 einen Bauern gewinnt. Schwarz hat wenig Gegenspiel, solange d4 fest gedeckt ist.',
+        alts: [
+          {
+            at: 7,
+            san: 'Nge7',
+            note: 'Schwarz will ...d5 durchsetzen, ohne dass der Springer gefesselt wird. Du rochierst und spielst d4 mit Tempo.',
+            reply: 'O-O'
+          },
+          {
+            at: 11,
+            san: 'exd4',
+            note: 'Schwarz tauscht im Zentrum. Nach cxd4 Lb6 stößt e5 vor und vertreibt den Springer f6.',
+            reply: 'cxd4'
+          }
+        ]
+      },
+      {
+        id: 'offen-sxe4',
+        title: 'Offene Verteidigung: 5...Sxe4',
+        eco: 'C80',
+        freq: 'gelegentlich',
+        why: 'Manche Gegner nehmen den Bauern e4 einfach weg. Du musst wissen, wie du ihn zurückholst und welchen Plan der Bauer e5 dir danach gibt.',
+        moves: 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6 Nbd2 Nc5 c3',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Angriff auf e5.',
+          3: 'Deckung von e5.',
+          4: 'Druck auf den Springer c6.',
+          5: 'Schwarz fragt den Läufer.',
+          6: 'Der Läufer bleibt auf der Diagonale.',
+          7: 'Gegenangriff auf e4.',
+          8: 'Du rochierst und lässt e4 bewusst hängen.',
+          9: 'Die Offene Verteidigung: Schwarz nimmt den Bauern und bekommt aktives Figurenspiel, muss ihn aber zurückgeben.',
+          10: 'Du öffnest das Zentrum, solange der schwarze König auf e8 steht.',
+          11: 'Schwarz vertreibt erst den Läufer. Auf ...exd4 folgt Te1 mit starker Fesselung des Springers e4.',
+          12: 'Der Läufer zielt jetzt auf d5 und f7.',
+          13: 'Der Bauer stützt den Springer e4 und sperrt den Läufer b3.',
+          14: 'Du holst den Bauern zurück. Dein Bauer e5 nimmt Schwarz das Feld f6 und gibt dir Raum am Königsflügel.',
+          15: 'Deckt d5, das von Dame und Läufer angegriffen war.',
+          16: 'Fordert den starken Springer e4 heraus. Tauscht Schwarz auf d2, entwickelst du dich mit Tempo.',
+          17: 'Der Springer weicht aus und greift den Läufer b3 an.',
+          18: 'Der Läufer bekommt c2 als Rückzug, und das Feld d4 ist für deinen Springer gesichert.'
+        },
+        key: [10, 16],
+        plan: 'Dein Läufer geht nach c2 und zielt auf h7, der Springer von d2 über b3 nach d4. Mit dem Bauern e5 hast du Raum am Königsflügel: Sd4, f4 und f5 sind der typische Angriff. Schwarz sucht Gegenspiel mit ...c5 und ...d4, halte deshalb das Feld d4 fest unter Kontrolle.',
+        alts: [
+          {
+            at: 11,
+            san: 'exd4',
+            note: 'Schwarz nimmt den zweiten Bauern. Te1 fesselt den Springer e4 gegen den König, und du gewinnst das Material mit Zinsen zurück.',
+            reply: 'Re1'
+          },
+          {
+            at: 17,
+            san: 'Be7',
+            note: 'Schwarz lässt den Springer auf e4 stehen. Mit c3 und Lc2 zwingst du ihn zur Entscheidung.',
+            reply: 'c3'
+          }
+        ]
+      }
+    ],
+    traps: [
+      {
+        title: 'Arche-Noah-Falle: Der Läufer b3 wird eingesperrt',
+        moves: 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4 c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4',
+        notes: {
+          7: 'Schwarz spielt ...d6 statt ...Sf6.',
+          8: 'Natürlich, aber hier ungenau. Sicherer sind c3 oder 0-0.',
+          14: 'Der Fehler: Die Dame steht im Zentrum, aber der Läufer b3 hat kein Fluchtfeld mehr. Richtig war Ld5 oder c3.',
+          15: 'Der Bauer greift die Dame an und nimmt dem Läufer das Feld c4.',
+          21: 'Die Bauern a6, b5 und c4 haben den Läufer gefangen. Schwarz gewinnt eine Figur für zwei Bauern.'
+        },
+        winner: 'b',
+        lesson: 'Achte nach ...a6 und ...b5 immer darauf, dass dein Läufer b3 ein Rückzugsfeld hat: c3 gibt ihm c2.'
+      },
+      {
+        title: 'Tarrasch-Falle in der Steinitz-Verteidigung',
+        moves: 'e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3 Nf6 O-O Be7 Re1 O-O Bxc6 Bxc6 dxe5 dxe5 Qxd8 Raxd8 Nxe5 Bxe4 Nxe4 Nxe4 Nd3 f5 f3 Bc5+ Nxc5 Nxc5 Bg5 Rd5 Be7 Re8 c4',
+        notes: {
+          13: 'Der Fehler: Schwarz rochiert, statt auf d4 zu tauschen.',
+          14: 'Du beseitigst den Verteidiger von e5.',
+          20: 'Bauerngewinn. Schwarz versucht, den Bauern auf e4 zurückzuholen.',
+          24: 'Der Springer weicht aus, und der schwarze Springer e4 ist auf der e-Linie vor dem Läufer e7 gefesselt.',
+          30: 'Der Läufer greift den Turm d8 an und will nach e7.',
+          34: 'Der Turm d5 muss die Deckung des Springers c5 aufgeben. Du gewinnst eine Figur.'
+        },
+        winner: 'w',
+        lesson: 'Steht dein Turm auf e1 hinter dem gedeckten Bauern e4, prüfe in jedem Zug, ob Lxc6 nebst dxe5 Material gewinnt.'
+      }
+    ],
+    quiz: [
+      {
+        q: 'Warum gewinnt nach 3...a6 der Tausch 4.Lxc6 dxc6 5.Sxe5 keinen Bauern?',
+        a: [
+          'Weil ...Dd4 Springer und Bauer e4 zugleich angreift und den Bauern zurückholt',
+          'Weil der Springer e5 danach gefangen ist',
+          'Weil ...Lg4 die weiße Dame gewinnt'
+        ],
+        ok: 0,
+        why: 'Die Dame auf d4 greift e5 und e4 doppelt an. Erst wenn e4 gedeckt ist, wird die Drohung gegen e5 echt.'
+      },
+      {
+        q: 'Wozu dient h3 vor dem Vorstoß d4 im geschlossenen System?',
+        a: [
+          'Es schafft nur ein Luftloch gegen Grundreihenmatt',
+          'Es verhindert ...Lg4: Die Fesselung des Springers f3 würde d4 schwächen',
+          'Es bereitet g4 und einen Bauernsturm vor'
+        ],
+        ok: 1,
+        why: 'Der Springer f3 ist der wichtigste Verteidiger von d4. Wird er gefesselt, kann Schwarz das Zentrum unter Druck setzen.'
+      },
+      {
+        q: 'Welchen Weg nimmt dein Damenspringer im Spanier typischerweise?',
+        a: [
+          'b1-c3-d5',
+          'b1-a3-c2-e3',
+          'b1-d2-f1-g3'
+        ],
+        ok: 2,
+        why: 'Auf c3 steht dein Bauer. Über d2 und f1 erreicht der Springer g3 oder e3 und unterstützt den Angriff am Königsflügel.'
+      },
+      {
+        q: 'Warum empfehlen wir gegen 3...Sf6 den ruhigen Zug 4.d3?',
+        a: [
+          'Er deckt e4 und führt zu einem vollen Mittelspiel statt zu frühem Damentausch',
+          'Weil 4.0-0 einen Bauern einstellt',
+          'Weil der Läufer c1 nach d2 entwickelt werden soll'
+        ],
+        ok: 0,
+        why: 'Nach 4.0-0 Sxe4 tauscht Schwarz in der Hauptvariante früh die Damen. Mit d3 bleibt die Partie voller Figuren und Pläne.'
+      },
+      {
+        q: 'In der Steinitz-Verteidigung rochiert Schwarz nach 7.Te1 sofort. Was übersieht er?',
+        a: [
+          'Sd5 gewinnt den Läufer e7',
+          'Lxc6 und dxe5 gewinnen nach dem Damentausch Material',
+          'Lg5 fesselt den Springer und gewinnt die Dame'
+        ],
+        ok: 1,
+        why: 'Nach Lxc6 Lxc6 dxe5 dxe5 Dxd8 und Sxe5 hängt bei Schwarz zu viel. Er muss vorher auf d4 tauschen.'
+      },
+      {
+        q: 'Was will Schwarz mit ...Sa5 und ...c5 erreichen?',
+        a: [
+          'Den Bauern a2 erobern',
+          'Lang rochieren',
+          'Den Läufer b3 vertreiben und am Damenflügel Raum gewinnen'
+        ],
+        ok: 2,
+        why: 'Der Springer macht den c-Bauern frei. Du behältst den Läufer mit Lc2 und spielst im Zentrum d4.'
+      },
+      {
+        q: 'Was passiert nach 3...Sf6 4.d3 Se7 5.Sxe5?',
+        a: [
+          'Weiß hat einen gesunden Bauern mehr',
+          '...c6 greift den Läufer an und droht ...Da5+ mit Figurengewinn',
+          '...d6 fängt den Springer sofort'
+        ],
+        ok: 1,
+        why: 'Der Läufer b5 muss ziehen, und das Damenschach auf a5 gabelt König und Springer e5. Das ist die Mortimer-Falle.'
+      }
+    ],
+    mistakes: [
+      'Zu früh auf c6 tauschen und e5 nehmen: Solange e4 hängt, holt ...Dd4 den Bauern zurück.',
+      'h3 auslassen und d4 spielen: Dann fesselt ...Lg4 den Springer f3 und dein Zentrum wackelt.',
+      'Den Läufer b3 ohne Rückzugsfeld lassen. Ohne c3 sperren ihn die Bauern a6, b5 und c4 ein.',
+      'Ungeduldig angreifen, bevor der Springer von b1 über d2 und f1 am Königsflügel angekommen ist.',
+      'Geschenkte Bauern auf e5 nehmen, ohne ...c6 und ...Da5+ zu prüfen.'
+    ],
+    middlegame: [
+      'Springermanöver Sbd2-f1-g3 und danach Sf5: Der Springer auf f5 stört den schwarzen Königsflügel empfindlich.',
+      'Schließt du das Zentrum mit d5, greifst du mit Sh2, f4 oder g4 am Königsflügel an.',
+      'Der Hebel a4 öffnet die a-Linie gegen den Bauern b5.',
+      'Der Läufer c2 zielt hinter dem Bauern e4 auf h7 und wird nach e5 oder exd5 plötzlich stark.',
+      'Bei offener d-Linie tauschst du auf e5 und besetzt d5 mit einem Springer.'
+    ],
+    endgame: 'Die bessere Bauernstruktur und der Raumvorteil bleiben dir oft bis ins Endspiel. Nach dem Tausch auf c6 hat Schwarz einen Doppelbauern: Am Königsflügel hast du dann vier gesunde Bauern gegen drei und kannst einen Freibauern bilden.'
+  },
+  london: {
+    intro: 'Das Londoner System ist ein Aufbau, kein Variantendschungel: Läufer nach f4, Bauern auf d4, e3 und c3, Springer nach f3 und d2. Du kannst es gegen fast alles spielen und kommst mit wenig Theorie zu einer gesunden Stellung. Es passt zu dir, wenn du Pläne lieber verstehst als auswendig lernst.',
+    structure: 'Die Bauernpyramide c3-d4-e3 hält das Zentrum fest, der Läufer f4 steht außerhalb der Kette. Das Feld e5 ist dein Vorposten. Tauscht Schwarz auf d4, schlägst du mit dem e-Bauern und bekommst die halboffene e-Linie.',
+    goals: [
+      'Der Läufer kommt nach f4, bevor e3 ihn einsperrt.',
+      'Die Pyramide c3, d4, e3 macht das Zentrum fest und nimmt ...c5 die Wirkung.',
+      'Der Springer f3 springt nach e5, gestützt von f4, und der Läufer d3 zielt auf h7.',
+      'Auf ...Db6 antwortest du mit Db3: Der Damentausch auf b3 öffnet dir die a-Linie.',
+      'Zieht der Läufer c8 früh heraus, greifst du mit c4 und Db3 den Bauern b7 an.'
+    ],
+    chapters: [
+      {
+        id: 'hauptaufbau-e6-c5',
+        title: 'Hauptaufbau gegen ...d5, ...e6 und ...c5',
+        eco: 'D02',
+        freq: 'sehr häufig',
+        why: 'Das ist der Aufbau, den du am häufigsten bekommst. Hier lernst du die Standardfelder aller Figuren und den Angriff mit Se5 und f4.',
+        moves: 'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6 Ne5 Bb7 f4',
+        notes: {
+          0: 'Du besetzt das Zentrum; der Bauer ist von der Dame gedeckt.',
+          1: 'Schwarz hält dagegen und nimmt e4 unter Kontrolle.',
+          2: 'Der Läufer kommt heraus, bevor e3 ihn einsperrt. Von f4 kontrolliert er e5 und schaut auf c7.',
+          3: 'Entwickelt und kontrolliert e4.',
+          4: 'Stützt d4 und öffnet den Läufer f1.',
+          5: 'Schwarz öffnet den Läufer f8, sperrt aber seinen Läufer c8 ein.',
+          6: 'Der Springer kontrolliert e5, sein späteres Sprungfeld.',
+          7: 'Angriff auf d4 von der Seite. Oft folgt ...Db6 mit Druck auf b2.',
+          8: 'Die Pyramide c3-d4-e3 steht. Nach ...cxd4 schlägst du mit dem e-Bauern zurück und öffnest die e-Linie.',
+          9: 'Erhöht den Druck auf d4.',
+          10: 'Auf c3 steht ein Bauer, also geht der Springer nach d2. Er stützt e4 und deckt b3 und f3.',
+          11: 'Schwarz bietet den Tausch deines guten Läufers an.',
+          12: 'Du tauschst nicht selbst. Schlägt Schwarz auf g3, nimmst du mit dem h-Bauern und bekommst die halboffene h-Linie.',
+          13: 'Schwarz bringt den König in Sicherheit.',
+          14: 'Der Läufer zielt auf h7. Zusammen mit Se5 und Df3 entsteht dein Königsangriff.',
+          15: 'Schwarz will den eingesperrten Läufer über b7 entwickeln.',
+          16: 'Der Springer besetzt den Vorposten. Schlägt Schwarz ihn, nimmst du mit dem Bauern und vertreibst den Springer f6.',
+          17: 'Der Läufer steht jetzt auf der langen Diagonale, wird aber vom eigenen Bauern d5 gebremst.',
+          18: 'Stützt den Springer e5. Jetzt kann die Dame nach f3 und der Turm über f3 nach h3.'
+        },
+        key: [2, 8, 12, 16],
+        plan: 'Dein Angriff läuft über Df3, die Rochade und Tf3-h3 oder g4-g5. Läufer d3 und Springer e5 zielen auf h7 und f7. Nimmt Schwarz auf e5, schlägst du mit dem f- oder d-Bauern und gewinnst Raum. Achte auf den Sprung ...Se4: Meist tauschst du diesen Springer sofort ab.',
+        alts: [
+          {
+            at: 11,
+            san: 'Qb6',
+            note: 'Die Dame greift b2 an. Mit Db3 stellst du dich dagegen; den Damentausch auf b3 beantwortest du mit axb3.',
+            reply: 'Qb3'
+          },
+          {
+            at: 13,
+            san: 'Bxg3',
+            note: 'Schwarz tauscht deinen Läufer. Du schlägst mit dem h-Bauern zum Zentrum hin und nutzt die h-Linie für deinen Turm.',
+            reply: 'hxg3'
+          }
+        ]
+      },
+      {
+        id: 'c5-db6',
+        title: 'Druck auf b2: ...c5 und ...Db6',
+        eco: 'D02',
+        freq: 'sehr häufig',
+        why: 'Die Dame auf b6 ist die bekannteste Waffe gegen London, weil der Läufer c1 den Bauern b2 nicht mehr deckt. Mit Db3 und Dc2 hast du eine einfache Lösung.',
+        moves: 'd4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 Qb6 Qb3 c4 Qc2 e6 Ngf3 Be7 h3 O-O Be2 Bd7 O-O',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Läufer kommt vor e3 heraus.',
+          3: 'Schwarz entwickelt den Springer.',
+          4: 'Stützt d4 und öffnet den Läufer f1.',
+          5: 'Schwarz greift d4 sofort an und will die Dame nach b6 bringen.',
+          6: 'Stützt d4. Nach ...cxd4 kannst du mit dem e-Bauern zurückschlagen.',
+          7: 'Mehr Druck auf d4.',
+          8: 'Der Springer deckt b3 und hält den Hebel e4 bereit.',
+          9: 'Die Dame greift b2 an. Dein Läufer hat c1 verlassen, also brauchst du eine andere Deckung.',
+          10: 'Dame gegen Dame. Tauscht Schwarz auf b3, schlägst du mit dem a-Bauern und bekommst die offene a-Linie.',
+          11: 'Schwarz gewinnt Raum und vertreibt die Dame.',
+          12: 'Die Dame bleibt auf dem Brett und stützt den Hebel e4. Der Bauer c4 hat den Druck von d4 genommen.',
+          13: 'Schwarz entwickelt den Königsflügel. Das verlockende ...Lf5 wäre ein Fehler, siehe Abweichung.',
+          14: 'Der zweite Springer kommt heraus und kontrolliert e5.',
+          15: 'Schwarz bereitet die Rochade vor.',
+          16: 'Sichert dem Läufer f4 das Rückzugsfeld h2 gegen ...Sh5.',
+          17: 'Der schwarze König steht sicher.',
+          18: 'Auf d3 würde der Läufer vom Bauern c4 angegriffen, deshalb geht er nach e2.',
+          19: 'Schwarz verbindet die Türme und bereitet ...b5 vor.',
+          20: 'Die Entwicklung ist beendet, jetzt folgt der Hebel im Zentrum.'
+        },
+        key: [10, 12],
+        plan: 'Der Bauer c4 entlastet d4, also öffnest du das Zentrum mit e4 oder sprengst die Kette mit b3. Ein Springer auf e5 steht stark. Schwarz spielt am Damenflügel ...b5-b4; dein Spiel im Zentrum ist schneller, wenn du nicht zögerst.',
+        alts: [
+          {
+            at: 11,
+            san: 'Qxb3',
+            note: 'Der Damentausch hilft dir: Nach axb3 drückt der Turm auf der a-Linie, und der Doppelbauer deckt c4 und a4.',
+            reply: 'axb3'
+          },
+          {
+            at: 13,
+            san: 'Bf5',
+            note: 'Sieht nach Tempogewinn aus, ist aber ein Fehler: Du nimmst mit Dxf5. Nach ...Dxb2 rettet Db1 den Turm, und du behältst eine Figur für zwei Bauern.',
+            reply: 'Qxf5'
+          }
+        ]
+      },
+      {
+        id: 'koenigsindisch-g6',
+        title: 'Gegen den königsindischen Aufbau mit ...g6',
+        eco: 'A48',
+        freq: 'häufig',
+        why: 'Viele Gegner stellen sich mit ...Sf6, ...g6 und ...Lg7 auf. Dann zielt dein Läufer d3 ins Leere, und du musst den Aufbau leicht anpassen.',
+        moves: 'd4 Nf6 Bf4 g6 Nf3 Bg7 e3 O-O Be2 d6 h3 Nbd7 O-O Qe8 c4 e5 Bh2',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz legt sich noch nicht fest.',
+          2: 'Dein Aufbau bleibt derselbe, egal was Schwarz spielt.',
+          3: 'Der königsindische Aufbau: Der Läufer geht nach g7 und drückt auf d4.',
+          4: 'Der Springer kontrolliert e5.',
+          5: 'Der Läufer steht auf der langen Diagonale.',
+          6: 'Stützt d4 gegen den Läufer g7.',
+          7: 'Schwarz rochiert.',
+          8: 'Gegen den Bauern g6 hätte ein Läufer auf d3 kein Ziel. Auf e2 deckt er g4 und steht einem späteren ...e4 nicht im Weg.',
+          9: 'Schwarz bereitet ...e5 vor, mit Tempo gegen deinen Läufer f4.',
+          10: 'Gibt dem Läufer das Feld h2. Nach ...Sh5 oder ...e5 bleibt er auf der Diagonale nach d6.',
+          11: 'Stützt den Vorstoß ...e5.',
+          12: 'Dein König steht sicher.',
+          13: 'Die Dame deckt e5 ein weiteres Mal, jetzt kommt der Vorstoß.',
+          14: 'Gegen diesen Aufbau nimmst du mehr Raum: Der c-Bauer geht zwei Schritte, der Springer danach nach c3.',
+          15: 'Der Hebel mit Tempo gegen den Läufer.',
+          16: 'Der Läufer weicht aus und drückt weiter auf e5 und d6.'
+        },
+        key: [8, 10, 14],
+        plan: 'Entwickle den Springer nach c3 und spiele am Damenflügel: b4, c5 und Tc1 greifen die Bauernkette an ihrer Basis d6 an. Der Läufer h2 wird stark, sobald sich seine Diagonale öffnet. Schiebt Schwarz ...e4, zieht der Springer nach d2 und du greifst den Bauern an.',
+        alts: [
+          {
+            at: 9,
+            san: 'd5',
+            note: 'Schwarz stellt doch einen Bauern ins Zentrum. Du rochierst und spielst c4 und Sc3 mit Druck auf d5.',
+            reply: 'O-O'
+          },
+          {
+            at: 9,
+            san: 'c5',
+            note: 'Schwarz greift d4 an. Du stützt mit c3 und hast wieder deine Pyramide.',
+            reply: 'c3'
+          }
+        ]
+      },
+      {
+        id: 'frueher-lf5',
+        title: 'Schwarz kopiert: frühes ...Lf5',
+        eco: 'D02',
+        freq: 'häufig',
+        why: 'Stellt Schwarz seinen Läufer ebenfalls nach f5, fehlt er am Damenflügel. Dann wechselst du den Plan und greifst mit c4 und Db3 den Bauern b7 an.',
+        moves: 'd4 d5 Bf4 Nf6 e3 Bf5 c4 e6 Nc3 c6 Qb3 Qb6 c5 Qxb3 axb3 Nbd7 b4',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Läufer kommt vor e3 heraus.',
+          3: 'Schwarz entwickelt den Springer.',
+          4: 'Stützt d4 und öffnet den Läufer f1.',
+          5: 'Schwarz entwickelt seinen Läufer ebenfalls vor ...e6. Dafür ist b7 jetzt ungedeckt.',
+          6: 'Ist der Läufer c8 weg, greifst du mit c4 und Db3 den Damenflügel an. Hier ist c4 stärker als das übliche c3.',
+          7: 'Stützt d5 und öffnet den Läufer f8.',
+          8: 'Der Springer erhöht den Druck auf d5.',
+          9: 'Stützt d5 ein zweites Mal.',
+          10: 'Angriff auf b7. Schwarz muss die Dame zur Deckung abstellen.',
+          11: 'Deckt b7 und bietet den Damentausch an.',
+          12: 'Mit Tempo gegen die Dame gewinnst du Raum am Damenflügel.',
+          13: 'Praktisch erzwungen: Nach c7 kann die Dame wegen deines Läufers f4 nicht ausweichen.',
+          14: 'Der Doppelbauer stört nicht. Die a-Linie ist offen, und der Bauer b4-b5 wird zum Rammbock.',
+          15: 'Schwarz entwickelt sich und plant ...e5.',
+          16: 'Der Plan ist b5. Damit öffnest du Linien gegen c6 und a7.'
+        },
+        key: [6, 10, 12],
+        plan: 'Ohne Damen hast du den aktiveren Plan: b5 sprengt c6 auf, und der Turm a1 drückt auf a7. Entwickle Sf3 und Le2; der König steht auch in der Mitte gut. Schwarz sucht den Gegenstoß ...e5, deshalb halten Springer f3 und Läufer f4 das Feld e5 unter Kontrolle.',
+        alts: [
+          {
+            at: 7,
+            san: 'c6',
+            note: 'Der slawische Aufbau mit Läufer f5. Wieder folgen Sc3 und Db3 mit Druck auf b7.',
+            reply: 'Nc3'
+          },
+          {
+            at: 9,
+            san: 'Bb4',
+            note: 'Schwarz fesselt den Springer. Du spielst trotzdem Db3 und greifst b4 und b7 zugleich an.',
+            reply: 'Qb3'
+          }
+        ]
+      },
+      {
+        id: 'frueher-tausch-c5',
+        title: 'Frühes ...c5 mit Tausch auf d4',
+        eco: 'D00',
+        freq: 'gelegentlich',
+        why: 'Greift Schwarz schon im zweiten Zug mit ...c5 an und tauscht auf d4, entsteht eine andere Struktur mit offener e-Linie. Sie ist angenehm für dich, wenn du die Figuren richtig stellst.',
+        moves: 'd4 d5 Bf4 c5 e3 cxd4 exd4 Nc6 c3 Nf6 Bd3 Bg4 Qb3 Qd7 Nd2 e6 Ngf3',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Läufer kommt vor e3 heraus.',
+          3: 'Schwarz greift d4 an, bevor du aufgebaut bist.',
+          4: 'Du stützt d4 ruhig. Der Tausch dxc5 würde dein Zentrum aufgeben.',
+          5: 'Schwarz tauscht im Zentrum.',
+          6: 'Mit dem e-Bauern: Die e-Linie ist halboffen, und e5 wird dein Vorposten.',
+          7: 'Druck auf d4.',
+          8: 'Macht d4 fest und öffnet der Dame den Weg nach b3.',
+          9: 'Schwarz entwickelt den Springer.',
+          10: 'Der beste Platz: Der Läufer zielt auf h7 und nimmt dem Läufer c8 das Feld f5.',
+          11: 'Schwarz bringt den Läufer vor ...e6 heraus und will deinen Springer f3 fesseln.',
+          12: 'Der Läufer hat b7 verlassen: Die Dame greift b7 und d5 an und weicht der Fesselung aus.',
+          13: 'Deckt b7 und d5 zugleich.',
+          14: 'Der Springer geht nach d2, weil c3 besetzt ist.',
+          15: 'Schwarz öffnet den Läufer f8.',
+          16: 'Die Springer stehen bereit für Se5.'
+        },
+        key: [12],
+        plan: 'Du hast die Struktur der Caro-Kann-Abtauschvariante mit aktivem Läufer f4. Rochiere kurz, stelle einen Turm nach e1 und springe mit Se5 hinein. Schwarz will mit ...b5-b4 deinen Bauern c3 angreifen: Halte c3 gut gedeckt und suche dein Spiel am Königsflügel.',
+        alts: [
+          {
+            at: 5,
+            san: 'Nc6',
+            note: 'Schwarz hält die Spannung. Du spielst c3; nach ...Db6 folgt Db3 wie im Kapitel über den Druck auf b2.',
+            reply: 'c3'
+          },
+          {
+            at: 5,
+            san: 'Qb6',
+            note: 'Die Dame greift b2 sofort an. Hier ist Sc3 stark: Nimmt sie auf b2, gewinnt Sxd5 wegen der Drohung Sc7+.',
+            reply: 'Nc3'
+          }
+        ]
+      }
+    ],
+    traps: [
+      {
+        title: 'Der vergiftete Bauer b2',
+        moves: 'd4 d5 Bf4 c5 e3 Qb6 Nc3 Qxb2 Nxd5',
+        notes: {
+          5: 'Die Dame greift b2 an, bevor Schwarz entwickelt ist.',
+          6: 'Du lässt b2 bewusst hängen und entwickelst den Springer mit Blick auf d5 und b5.',
+          7: 'Der Fehler: Die Dame frisst den Bauern und steht jetzt abseits.',
+          8: 'Der Springer droht die Gabel auf c7 mit Turmgewinn, und Tb1 jagt zusätzlich die Dame. Schwarz verliert entscheidend Material.'
+        },
+        winner: 'w',
+        lesson: 'Nimmt die Dame in der Eröffnung den Bauern b2, suche sofort nach Springerzügen mit Drohung auf c7.'
+      }
+    ],
+    quiz: [
+      {
+        q: 'Warum spielst du Lf4 schon im zweiten Zug, vor e3?',
+        a: [
+          'Weil der Läufer sonst hinter dem Bauern e3 eingesperrt wäre',
+          'Weil der Läufer sofort c7 schlagen soll',
+          'Weil e3 danach nicht mehr legal ist'
+        ],
+        ok: 0,
+        why: 'Der Läufer c1 ist im Damenbauernspiel oft das Sorgenkind. Im London steht er vor der Bauernkette und arbeitet mit.'
+      },
+      {
+        q: 'Schwarz spielt ...c5 und ...Db6 mit Angriff auf b2. Was ist deine Standardantwort?',
+        a: [
+          'b3, um den Bauern zu decken',
+          'Db3, denn nach Damentausch auf b3 öffnet axb3 die a-Linie',
+          'Lc1, der Läufer muss zurück'
+        ],
+        ok: 1,
+        why: 'Db3 deckt b2 und neutralisiert die schwarze Dame. b3 würde c3 und die Diagonale a5-e1 schwächen.'
+      },
+      {
+        q: 'Wohin gehört dein Königsläufer gegen den Aufbau mit ...g6 und ...Lg7?',
+        a: [
+          'Nach d3, wie immer',
+          'Nach b5',
+          'Nach e2'
+        ],
+        ok: 2,
+        why: 'Auf d3 zielt der Läufer gegen den Bauern g6 ins Leere. Auf e2 steht er sicher und deckt g4.'
+      },
+      {
+        q: 'Schwarz spielt früh ...Lf5. Wie änderst du deinen Plan?',
+        a: [
+          'Ich spiele c4 und Db3, weil b7 jetzt ungedeckt ist',
+          'Ich spiele sofort g4, um den Läufer zu jagen',
+          'Gar nicht, c3 und Sbd2 wie immer'
+        ],
+        ok: 0,
+        why: 'Der Läufer c8 hat den Damenflügel verlassen. Der Angriff auf b7 und d5 zwingt Schwarz zu passiven Zügen.'
+      },
+      {
+        q: 'Schwarz stellt den Läufer nach d6 und bietet den Tausch an. Warum ziehst du Lg3?',
+        a: [
+          'Damit der Läufer nach h4 weiterziehen kann',
+          'Weil Lxd6 eine Figur verliert',
+          'Nach ...Lxg3 hxg3 bekommst du die halboffene h-Linie, und du entwickelst nicht die schwarze Dame'
+        ],
+        ok: 2,
+        why: 'Tauschst du selbst auf d6, steht die schwarze Dame aktiv. Lässt du tauschen, verbessert sich deine Struktur.'
+      },
+      {
+        q: 'Was ist der typische Angriffsplan im Hauptaufbau?',
+        a: [
+          'a4-a5 am Damenflügel',
+          'Se5, f4, Ld3 und Df3 mit Angriff auf h7',
+          'Lange Rochade und sofort g4-g5'
+        ],
+        ok: 1,
+        why: 'Der Springer auf e5 ist die Angriffsbasis. Dame, Läufer und Turm zielen dahinter auf den schwarzen König.'
+      }
+    ],
+    mistakes: [
+      'e3 vor Lf4 spielen: Dann bleibt der Läufer c1 eingesperrt und du hast kein London mehr.',
+      'Nach ...Db6 den Bauern b2 vergessen oder mit b3 decken. Db3 ist fast immer richtig.',
+      'Gegen ...g6 den Läufer stur nach d3 stellen, wo er nichts angreift.',
+      'Nur aufbauen und nie angreifen: Ohne Se5, e4 oder c4 hat Schwarz ein bequemes Spiel.'
+    ],
+    middlegame: [
+      'Königsangriff mit Se5, f4, Df3 und Turmschwenk Tf3-h3.',
+      'Der Hebel e4 im Zentrum, wenn Schwarz mit ...c4 den Druck von d4 genommen hat.',
+      'Nach Damentausch auf b3: a-Linie und Bauernvorstoß b4-b5 gegen c6.',
+      'Gegen ...g6: Raumgewinn am Damenflügel mit c4, b4 und c5.'
+    ],
+    endgame: 'Die feste Pyramide macht deine Endspiele sicher. Mit Bauern auf dunklen Feldern ist dein Läufer f4 die gute Figur; tausche ihn nicht leichtfertig gegen einen Springer.'
+  },
+  damengambit: {
+    intro: 'Das Damengambit ist die klassische Eröffnung mit 1.d4. Du greifst mit c4 den Bauern d5 an und kämpfst um das Zentrum, ohne wirklich etwas zu opfern. Es passt zu dir, wenn du Raum, gesunde Struktur und langfristigen Druck magst.',
+    structure: 'Im Zentrum steht d4 gegen d5, dazu dein Bauer auf c4 als Hebel. Lehnt Schwarz mit ...e6 ab, ist sein Läufer c8 eingesperrt. Nimmt er auf c4, bekommst du freie Hand im Zentrum, oft mit einem Einzelbauern auf d4 und aktivem Figurenspiel.',
+    goals: [
+      'c4 greift d5 an: Entweder gibt Schwarz das Zentrum auf oder er bindet Figuren an die Deckung.',
+      'Der Läufer c1 kommt nach g5 oder f4, bevor du e3 spielst.',
+      'Der Turm gehört früh nach c1, weil sich die c-Linie fast immer öffnet.',
+      'Nach ...dxc4 holst du den Bauern mit e3 und Lxc4 zurück und verhinderst ...b5 mit a4.',
+      'Mit Raumvorteil vermeidest du Abtausch, mit Einzelbauer d4 spielst du auf Angriff.'
+    ],
+    chapters: [
+      {
+        id: 'abgelehnt-orthodox',
+        title: 'Hauptvariante: Abgelehntes Damengambit',
+        eco: 'D63',
+        freq: 'sehr häufig',
+        why: 'Die solideste und häufigste Antwort ist 2...e6. Du lernst den Standardaufbau mit Lg5, e3 und Tc1 und das schwarze Entlastungsmanöver.',
+        moves: 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7 Rc1 c6 Bd3 dxc4 Bxc4 Nd5 Bxe7 Qxe7 O-O',
+        notes: {
+          0: 'Du besetzt das Zentrum mit dem Damenbauern.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Angriff auf d5 von der Seite. Nimmt Schwarz, hat er das Zentrum aufgegeben und du holst den Bauern leicht zurück.',
+          3: 'Abgelehnt: Schwarz stützt d5, sperrt aber seinen Läufer c8 ein.',
+          4: 'Der zweite Angreifer auf d5.',
+          5: 'Der zweite Verteidiger von d5.',
+          6: 'Die Fesselung schwächt die Deckung von d5. Der Läufer kommt heraus, bevor e3 ihn einsperrt.',
+          7: 'Schwarz löst die Fesselung.',
+          8: 'Stützt d4 und öffnet den Läufer f1.',
+          9: 'Der schwarze König steht sicher.',
+          10: 'Der letzte Springer kommt heraus und kontrolliert e5.',
+          11: 'Stützt den Springer f6 und bereitet ...c5 oder ...c6 vor.',
+          12: 'Der Turm besetzt die Linie, die sich nach ...dxc4 oder cxd5 öffnet, und erschwert ...c5.',
+          13: 'Schwarz festigt d5 und plant ...dxc4 mit ...Sd5.',
+          14: 'Der Läufer zielt auf h7.',
+          15: 'Erst jetzt nimmt Schwarz, damit dein Läufer ein Tempo verliert.',
+          16: 'Du holst den Bauern zurück, der Läufer steht aktiv.',
+          17: 'Das Entlastungsmanöver: Schwarz bietet Figurentausch an, um Platz zu bekommen.',
+          18: 'Du tauschst die dunkelfeldrigen Läufer; der schlechte Läufer c8 bleibt Schwarz erhalten.',
+          19: 'Die Dame schlägt zurück und stützt ...e5.',
+          20: 'Dein König steht sicher, die Entwicklung ist beendet.'
+        },
+        key: [2, 6, 12],
+        plan: 'Du hast mehr Raum und den freieren Läufer. Mit Se4 oder dem Vorstoß e4 besetzt du das Zentrum; die Türme gehören nach c1 und d1. Halte die Befreiungszüge ...e5 und ...c5 unter Kontrolle. Solange der Läufer c8 eingesperrt ist, stehst du bequemer.',
+        alts: [
+          {
+            at: 7,
+            san: 'Nbd7',
+            note: 'Schwarz stellt die Elefantenfalle: Nach cxd5 exd5 darfst du d5 nicht mit dem Springer nehmen. Spiele ruhig e3.',
+            reply: 'e3'
+          },
+          {
+            at: 9,
+            san: 'h6',
+            note: 'Schwarz fragt den Läufer. Mit Lh4 hältst du die Fesselung aufrecht.',
+            reply: 'Bh4'
+          }
+        ]
+      },
+      {
+        id: 'angenommen',
+        title: 'Angenommenes Damengambit: 2...dxc4',
+        eco: 'D27',
+        freq: 'häufig',
+        why: 'Viele nehmen den Bauern einfach. Du musst wissen, dass er nicht zu halten ist und wie du mit dem Einzelbauern d4 auf Angriff spielst.',
+        moves: 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nf3 c5 O-O a6 a4 Nc6 Qe2 cxd4 Rd1 Be7 exd4 O-O Nc3',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Hebel gegen d5.',
+          3: 'Angenommen: Schwarz gewinnt einen Bauern, gibt aber d5 und damit das Zentrum auf.',
+          4: 'Der einfachste Weg: Der Läufer f1 greift c4 sofort an. Schwarz kann den Bauern nicht gesund halten.',
+          5: 'Schwarz entwickelt sich, statt den Bauern zu verteidigen.',
+          6: 'Der Bauer ist zurück, und der Läufer steht aktiv.',
+          7: 'Schwarz sperrt die Diagonale nach f7 und öffnet den Läufer f8.',
+          8: 'Der Springer deckt d4 und bereitet die Rochade vor.',
+          9: 'Der wichtigste Befreiungszug: Schwarz greift dein Zentrum an.',
+          10: 'Dein König steht sicher.',
+          11: 'Bereitet ...b5 mit Tempo gegen deinen Läufer vor.',
+          12: 'Verhindert ...b5. Der Preis ist das Feld b4 für einen schwarzen Springer.',
+          13: 'Entwickelt und drückt auf d4.',
+          14: 'Die Dame macht d1 für den Turm frei und stützt e4.',
+          15: 'Schwarz tauscht im Zentrum.',
+          16: 'Der Turm stellt sich der schwarzen Dame gegenüber; den Bauern d4 holst du im nächsten Zug.',
+          17: 'Schwarz entwickelt und will rochieren.',
+          18: 'Du nimmst mit dem Bauern: Der Einzelbauer d4 gibt beiden Läufern offene Diagonalen.',
+          19: 'Der schwarze König steht sicher.',
+          20: 'Alle Figuren sind entwickelt, der Springer stützt den Vorstoß d5.'
+        },
+        key: [4, 12],
+        plan: 'Der Einzelbauer d4 gibt dir Raum und Angriff. Typisch sind Se5, Lg5 und ein Turm auf der dritten Reihe oder der Durchbruch d5, wenn Schwarz ihn nicht blockiert. Halte die Figuren auf dem Brett. Schwarz will mit ...Sb4-d5 blockieren und abtauschen.',
+        alts: [
+          {
+            at: 5,
+            san: 'b5',
+            note: 'Schwarz will den Bauern halten. Mit a4 sprengst du die Kette; nach ...c6 axb5 cxb5 gewinnt Df3 eine Figur.',
+            reply: 'a4'
+          },
+          {
+            at: 5,
+            san: 'e5',
+            note: 'Der Gegenstoß im Zentrum. Nach Lxc4 exd4 exd4 hast du schnelle Entwicklung und offene Linien.',
+            reply: 'Bxc4'
+          }
+        ]
+      },
+      {
+        id: 'slawisch-c6',
+        title: 'Slawische Verteidigung: 2...c6',
+        eco: 'D18',
+        freq: 'häufig',
+        why: 'Mit ...c6 stützt Schwarz d5, ohne den Läufer c8 einzusperren. Das ist auf jedem Niveau beliebt und verlangt genaues Spiel um den Bauern c4.',
+        moves: 'd4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O O-O Qe2',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Hebel gegen d5.',
+          3: 'Slawisch: Schwarz stützt d5 mit dem c-Bauern, der Läufer c8 bleibt frei.',
+          4: 'Entwickelt und kontrolliert e5.',
+          5: 'Der Springer deckt d5.',
+          6: 'Der zweite Angreifer auf d5.',
+          7: 'Jetzt nimmt Schwarz und droht, den Bauern mit ...b5 zu halten.',
+          8: 'Verhindert ...b5. Danach holst du c4 mit e3 und Lxc4 zurück.',
+          9: 'Der Läufer kommt vor ...e6 heraus und kontrolliert e4.',
+          10: 'Öffnet den Läufer f1 mit Angriff auf c4.',
+          11: 'Schwarz baut sich solide auf.',
+          12: 'Der Bauer ist zurück.',
+          13: 'Schwarz nutzt das Feld b4, das a4 geschwächt hat, und fesselt den Springer im Kampf um e4.',
+          14: 'Dein König steht sicher.',
+          15: 'Auch Schwarz rochiert.',
+          16: 'Bereitet e4 vor. Damit gewinnst du Raum und drängst den Läufer f5 zurück.'
+        },
+        key: [8, 16],
+        plan: 'Dein Ziel ist der Vorstoß e4. Danach hast du das volle Zentrum, und der Läufer f5 muss zurück. Schwarz versucht, e4 mit ...Se4 oder ...Lg4 zu verhindern oder mit ...c5 zu kontern. Eine zweite Idee ist Se5 mit f3 und e4.',
+        alts: [
+          {
+            at: 7,
+            san: 'e6',
+            note: 'Der halbslawische Aufbau: Schwarz sperrt den Läufer c8 doch ein. Du spielst e3 und entwickelst den Läufer nach d3.',
+            reply: 'e3'
+          },
+          {
+            at: 9,
+            san: 'e6',
+            note: 'Ohne ...Lf5 bleibt der schwarze Läufer passiv. Nach e3 und Lxc4 stehst du mit e4 im Rücken sehr bequem.',
+            reply: 'e3'
+          }
+        ]
+      },
+      {
+        id: 'albin-e5',
+        title: 'Albins Gegengambit: 2...e5',
+        eco: 'D08',
+        freq: 'gelegentlich',
+        why: 'Angriffslustige Gegner opfern mit 2...e5 einen Bauern für einen Keil auf d4. Ein einziger natürlicher Zug kann dich hier die Partie kosten.',
+        moves: 'd4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Be6 Nbd2 Qd7 Bg2 O-O-O O-O Bh3',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Hebel gegen d5.',
+          3: 'Albins Gegengambit: Schwarz opfert einen Bauern für schnelles Figurenspiel.',
+          4: 'Du nimmst den Bauern.',
+          5: 'Der Keil auf d4 stört deine Entwicklung. Achtung: e3 wäre jetzt ein schwerer Fehler.',
+          6: 'Greift d4 an und entwickelt. Du belagerst den Bauern, statt ihn sofort wegzuhebeln.',
+          7: 'Deckt d4 und greift e5 an.',
+          8: 'Der Läufer wird auf g2 stark, besonders wenn Schwarz lang rochiert.',
+          9: 'Greift c4 an und macht den Weg für die lange Rochade frei.',
+          10: 'Deckt c4 und plant Sb3 mit Angriff auf d4.',
+          11: 'Die Dame stellt sich hinter den Läufer und bereitet ...Lh3 vor.',
+          12: 'Der Läufer steht auf der langen Diagonale mit Blick auf b7.',
+          13: 'Schwarz rochiert lang und will am Königsflügel stürmen.',
+          14: 'Dein König steht sicher, der Mehrbauer ist noch da.',
+          15: 'Schwarz will deinen starken Läufer abtauschen und danach ...h5-h4 spielen.'
+        },
+        key: [6, 8],
+        plan: 'Du hast einen Bauern mehr und den schnelleren Angriff. Öffne Linien am Damenflügel mit b4, dazu Da4 und Tb1 gegen den König auf c8. Auf ...Lxg2 schlägst du mit dem König zurück. Gib den Bauern e5 ruhig zurück, wenn du dafür Zeit gewinnst.',
+        alts: [
+          {
+            at: 7,
+            san: 'c5',
+            note: 'Schwarz stützt den Keil, verliert aber Zeit. Jetzt ist e3 gefahrlos, weil kein Läuferschach auf b4 mehr möglich ist.',
+            reply: 'e3'
+          },
+          {
+            at: 9,
+            san: 'Bg4',
+            note: 'Schwarz fesselt den Springer. Du entwickelst weiter mit Lg2 und greifst später mit h3 oder Sbd2 an.',
+            reply: 'Bg2'
+          }
+        ]
+      },
+      {
+        id: 'marshall-sf6',
+        title: 'Der häufige Fehlgriff 2...Sf6',
+        eco: 'D06',
+        freq: 'häufig',
+        why: 'Unter 1500 Elo deckt Schwarz d5 oft mit dem Springer. Das ist kein grober Fehler, aber du bekommst mit einfachen Zügen das ideale Zentrum.',
+        moves: 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nf6 Nc3 Be7 Bd3 O-O O-O',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Hebel gegen d5.',
+          3: 'Der Springer deckt d5, aber nach dem Tausch steht eine Figur statt eines Bauern im Zentrum.',
+          4: 'Du tauschst sofort: Schwarz muss mit einer Figur zurückschlagen.',
+          5: 'Auf ...Dxd5 folgt Sc3 mit Tempo gegen die Dame.',
+          6: 'Genauer als sofort e4: Du verhinderst den Gegenstoß ...e5 und bereitest e4 in Ruhe vor.',
+          7: 'Schwarz öffnet den Läufer f8.',
+          8: 'Mit Tempo gegen den Springer steht das ideale Zentrum.',
+          9: 'Der Springer zieht zum dritten Mal.',
+          10: 'Deckt e4 und entwickelt.',
+          11: 'Schwarz bereitet die Rochade vor.',
+          12: 'Der Läufer deckt e4 und zielt auf h7.',
+          13: 'Der schwarze König steht sicher.',
+          14: 'Du hast das Zentrum und einen Entwicklungsvorsprung.'
+        },
+        key: [4, 6],
+        plan: 'Du hast das ideale Bauernpaar e4/d4. Spiele De2, Td1 und Lf4 oder Lg5. Der Vorstoß e5 vertreibt den Springer f6 und öffnet die Diagonale des Läufers d3 nach h7. Greift Schwarz mit ...c5 an, antwortest du je nach Lage mit d5 oder dxc5.',
+        alts: [
+          {
+            at: 5,
+            san: 'Qxd5',
+            note: 'Die Dame kommt zu früh heraus. Sc3 gewinnt ein Tempo, danach folgt e4 mit starkem Zentrum.',
+            reply: 'Nc3'
+          },
+          {
+            at: 7,
+            san: 'g6',
+            note: 'Schwarz will den Läufer nach g7 stellen. Du nimmst dir mit e4 das Zentrum und entwickelst dich mit Tempo.',
+            reply: 'e4'
+          }
+        ]
+      }
+    ],
+    traps: [
+      {
+        title: 'Der gierige Bauer im Angenommenen Damengambit',
+        moves: 'd4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3',
+        notes: {
+          5: 'Schwarz klammert sich an den Bauern c4.',
+          6: 'Der Hebel gegen die Bauernkette.',
+          9: 'Der entscheidende Fehler: Jetzt ist die lange Diagonale offen.',
+          10: 'Die Dame greift den Turm a8 an. Schwarz kann ihn nur retten, indem er eine Leichtfigur gibt.'
+        },
+        winner: 'w',
+        lesson: 'Wer den Gambitbauern mit ...b5 festhalten will, öffnet die Diagonale nach a8.'
+      },
+      {
+        title: 'Elefantenfalle: Die Fesselung ist nur scheinbar',
+        moves: 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8',
+        notes: {
+          7: 'Schwarz deckt den Springer f6 und stellt die Falle.',
+          10: 'Der Fehler: Der Springer f6 scheint gefesselt, aber Schwarz darf ihn ziehen.',
+          11: 'Schwarz gibt die Dame her.',
+          13: 'Der Witz: Auf das Läuferschach musst du deine Dame dazwischenstellen.',
+          17: 'Schwarz hat eine Figur mehr.'
+        },
+        winner: 'b',
+        lesson: 'Eine Fesselung gegen die Dame ist nicht absolut: Prüfe, was passiert, wenn die gefesselte Figur trotzdem zieht.'
+      },
+      {
+        title: 'Lasker-Falle im Albin-Gegengambit',
+        moves: 'd4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4 exf2+ Ke2 fxg1=N+ Rxg1 Bg4+',
+        notes: {
+          6: 'Der Fehler: e3 erlaubt das Läuferschach. Richtig ist Sf3.',
+          9: 'Schwarz ignoriert den hängenden Läufer b4.',
+          10: 'Gierig. Jetzt bricht der Bauer nach f2 durch.',
+          13: 'Unterverwandlung in einen Springer mit Schach. So bleibt keine Zeit für Dxd8+.',
+          15: 'Spieß: Der König muss ziehen, und die Dame d1 geht verloren.'
+        },
+        winner: 'b',
+        lesson: 'Gegen den Keil auf d4 entwickelst du zuerst mit Sf3 und g3. Der Hebel e3 kommt erst, wenn kein Schach auf b4 droht.'
+      }
+    ],
+    quiz: [
+      {
+        q: 'Ist das Damengambit ein echtes Bauernopfer?',
+        a: [
+          'Nein, nach ...dxc4 holst du den Bauern mit e3 und Lxc4 zurück',
+          'Ja, Weiß spielt dauerhaft mit einem Bauern weniger auf Angriff',
+          'Nur wenn Schwarz ...c6 spielt'
+        ],
+        ok: 0,
+        why: 'Schwarz kann c4 nicht gesund halten. Der Versuch mit ...b5 scheitert an a4 und Df3.'
+      },
+      {
+        q: 'Warum spielst du im Abgelehnten Damengambit Lg5 vor e3?',
+        a: [
+          'Damit der König lang rochieren kann',
+          'Damit der Läufer vor die Bauernkette kommt und den Verteidiger von d5 fesselt',
+          'Weil e3 sonst den Bauern d4 schwächt'
+        ],
+        ok: 1,
+        why: 'Nach e3 wäre der Läufer c1 eingesperrt, genau das Problem, das Schwarz mit seinem Läufer c8 hat.'
+      },
+      {
+        q: 'Nach 4.Lg5 Sbd7 5.cxd5 exd5: Warum darfst du nicht auf d5 schlagen?',
+        a: [
+          'Weil der Bauer d5 von der Dame gedeckt ist',
+          'Weil ...c6 den Springer fängt',
+          'Weil ...Sxd5 Lxd8 Lb4+ deine Dame gewinnt und Schwarz eine Figur mehr behält'
+        ],
+        ok: 2,
+        why: 'Der Springer f6 ist nur gegen die Dame gefesselt. Schwarz opfert sie kurz und holt sie mit dem Läuferschach zurück.'
+      },
+      {
+        q: 'Wozu dient a4 im Slawen nach ...dxc4 und im Angenommenen Damengambit nach ...a6?',
+        a: [
+          'Es bereitet Ta3 vor',
+          'Es verhindert ...b5, womit Schwarz c4 stützen oder den Läufer vertreiben würde',
+          'Es droht a5 mit Bauerngewinn'
+        ],
+        ok: 1,
+        why: 'Ohne ...b5 kann Schwarz weder den Bauern halten noch am Damenflügel Raum gewinnen. Der Preis ist das Feld b4.'
+      },
+      {
+        q: 'Welche Idee steckt hinter dem frühen Tc1?',
+        a: [
+          'Der Turm besetzt die c-Linie, die sich nach einem Tausch auf d5 oder c4 öffnet',
+          'Der Turm deckt den Springer c3 gegen ...Lb4',
+          'Der Turm soll nach c2 und dann nach e2'
+        ],
+        ok: 0,
+        why: 'Fast jeder Bauerntausch im Damengambit öffnet die c-Linie. Wer sie zuerst besetzt, drückt auf c6 oder c7.'
+      },
+      {
+        q: 'Im Albin-Gegengambit steht ein schwarzer Bauer auf d4. Wie gehst du damit um?',
+        a: [
+          'Sofort e3, um ihn zu tauschen',
+          'Mit Sf3, g3 und Lg2 entwickeln und den Bauern später belagern',
+          'Mit Da4+ den Bauern e5 decken'
+        ],
+        ok: 1,
+        why: 'Der Hebel e3 läuft in die Lasker-Falle. Ruhige Entwicklung lässt Schwarz mit einem Bauern weniger zurück.'
+      },
+      {
+        q: 'Du hast im Angenommenen Damengambit einen Einzelbauern auf d4. Was ist dein Plan?',
+        a: [
+          'Figuren tauschen und ins Endspiel gehen',
+          'Den Bauern mit allen Figuren passiv decken',
+          'Aktiv spielen: Se5, Lg5 und den Durchbruch d5 vorbereiten'
+        ],
+        ok: 2,
+        why: 'Der Einzelbauer ist im Mittelspiel eine Stärke, weil er Raum und offene Linien gibt. Im Endspiel wird er zur Schwäche.'
+      }
+    ],
+    mistakes: [
+      'e3 vor der Entwicklung des Läufers c1 spielen und ihn damit einsperren.',
+      'Auf d5 mit dem Springer schlagen, obwohl der Springer f6 nur gegen die Dame gefesselt ist.',
+      'Im Albin-Gegengambit 4.e3 spielen: Das Schach auf b4 mit ...dxe3 gewinnt für Schwarz.',
+      'Dem Bauern c4 mit der Dame hinterherjagen, statt ruhig e3 und Lxc4 zu spielen.'
+    ],
+    middlegame: [
+      'Druck auf der c-Linie mit Tc1 und Dc2 gegen c6 oder c7.',
+      'Der Zentrumsvorstoß e4, sobald alle Figuren entwickelt sind.',
+      'Mit Einzelbauer d4: Springer nach e5, Läufer nach g5 und d3, Durchbruch d5.',
+      'Minoritätsangriff b4-b5 gegen die Bauern c6 und b7, wenn auf d5 getauscht wurde.'
+    ],
+    endgame: 'Der eingesperrte Läufer c8 bleibt für Schwarz oft bis ins Endspiel ein Problem. Hast du dagegen einen Einzelbauern auf d4, solltest du Endspiele meiden oder vorher mit d5 auflösen.'
+  }
+};
