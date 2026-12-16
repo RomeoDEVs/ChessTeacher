@@ -75,11 +75,11 @@ export const COACHES={
       'Patzer. Die Hand war schneller als der Kopf.',
       'Das verliert viel. Nimm dir beim nächsten Zug zehn Sekunden mehr.',
       'Ich habe zugesehen. Leider.',
-      'Grober Fehler. Frag dich vor jedem Zug: Was kann er danach?',
+      'Grober Fehler. Die Frage vor jedem Zug lautet: Was darf der Gegner danach?',
       'So etwas passiert ohne Kontrollblick. Mach ihn zur Pflicht.'],
     start:[
       'Setz dich. Wir spielen sauber.',
-      'Erst schauen, dann ziehen. Fang an.',
+      'Erst schauen, dann ziehen. Jedes Mal.',
       'Ich beobachte. Du spielst.',
       'Kein Zug ohne Grund. Los.',
       'Die Figuren stehen. Mach etwas daraus.',
@@ -172,7 +172,7 @@ export const COACHES={
       'Ich sitze schon am Brett. Komm.',
       'Wenig reden, viel üben. Das ist mein ganzer Plan.'],
     opStart:[
-      'Neue Eröffnung. Lern die Ideen, die Züge kommen nach.',
+      'Eröffnungsarbeit. Lern die Ideen, die Züge kommen nach.',
       'Kapitel beginnt. Frag bei jedem Zug: Wozu?',
       'Eröffnung. Drei Dinge zählen: Zentrum, Entwicklung, König.',
       'Wir bauen ein Repertoire. Stein für Stein.',
@@ -201,7 +201,7 @@ export const COACHES={
       'Gelernt. Jetzt muss es am Brett passieren.',
       'Abgeschlossen. Wissen ohne Übung verstaubt.',
       'Lektion fertig. Eine Sache merken reicht: die wichtigste.',
-      'Gut. Die nächste wartet.'],
+      'Durchgearbeitet. Ich habe mitgelesen. Über deine Schulter.'],
     levelUp:[
       'Neuer Titel. Verdient.',
       'Aufgestiegen. Die Arbeit sieht man.',
@@ -257,7 +257,7 @@ export const COACHES={
       'Umgewandelt. Ein langer Marsch ist zu Ende.',
       'Ein Bauer weniger, eine Figur mehr.'],
     resign:[
-      'Aufgegeben. Wir schauen, ab wann es nicht mehr zu halten war.',
+      'Aufgegeben. Wir schauen, ob und ab wann es nicht mehr zu halten war.',
       'Du gibst auf. In Ordnung. Die Auswertung lohnt sich trotzdem.',
       'Aufgabe. Prüf nach, ob die Stellung wirklich verloren war.',
       'Schluss für diese Partie. Lernen kann man aus ihr noch.',
@@ -315,7 +315,7 @@ export const COACHES={
       'Oh nein. Da kippt gerade etwas in die falsche Richtung.',
       'Fehler! Frag dich vor dem Ziehen: Was antwortet der Gegner am liebsten?',
       'Das tut dem Kommentator weh. Welche Antwort des Gegners hattest du nicht auf dem Zettel?',
-      'Stopp, Zeitlupe: Genau hier ist es passiert. Merk dir die Stelle.',
+      'Stopp, bitte markieren: Genau hier ist es passiert. Merk dir die Stelle.',
       'Ich sage es ungern, aber das war daneben. Erst Drohungen prüfen, dann ziehen!',
       'Fehlerteufel im Studio! Welche gegnerische Idee hast du übersehen?',
       'Uff. Das gibt Vorteil ab. Kurz schütteln, dann wieder genau hinschauen.'],
@@ -335,7 +335,7 @@ export const COACHES={
       'Uiuiui, das kostet! Vor dem nächsten Zug einmal durchzählen: Was hängt, was droht?',
       'Patzer! Die gute Nachricht: Aus genau solchen Zügen lernt man am meisten.',
       'Drama im Studio! Atme durch, und prüf beim nächsten Zug erst die Antworten des Gegners.',
-      'Das habe selbst ich kommen sehen, und ich übersehe sonst meinen eigenen Kaffee.',
+      'Oh je. Den Zug würde ich am liebsten ausradieren. Merk dir, was du übersehen hast.',
       'Kurze Unterbrechung, der Kommentator weint. Merk dir die Stelle für die Auswertung.'],
     start:[
       'Willkommen zur Partie! Ich kommentiere live. Los geht es!',
@@ -425,14 +425,14 @@ export const COACHES={
     hello:[
       'Da bist du ja! Das Studio ist bereit, was steht heute auf dem Programm?',
       'Hallo! Ich habe schon mal die Stimme aufgewärmt. Womit legen wir los?',
-      'Willkommen zurück! Heute wird trainiert, und ich kommentiere jede Sekunde.',
+      'Willkommen im Training! Heute wird geübt, und ich kommentiere jede Sekunde.',
       'Schön, dass du einschaltest! Partie, Puzzle oder Eröffnung?',
       'Herein, herein! Der Coach ist wach und viel zu motiviert.',
       'Hallo! Ein paar Puzzles zum Aufwärmen? Ich zähle laut mit.',
       'Guten Tag im Schachstudio! Such dir etwas aus, ich mache den Lärm dazu.',
       'Bereit? Ich schon. Ich bin immer bereit. Es ist fast ein Problem.'],
     opStart:[
-      'Neues Kapitel! Hier lernst du Züge, bei denen der Gegner ins Grübeln kommt.',
+      'Kapitelstart! Hier lernst du Züge, bei denen der Gegner ins Grübeln kommt.',
       'Eröffnungstraining! Merk dir die Ideen, dann kommen die Züge von allein.',
       'Vorhang auf für die Eröffnung! Zentrum, Entwicklung, König: Darum dreht sich alles.',
       'Los geht es mit dem Kapitel! Frag dich bei jedem Zug: Was will der?',
@@ -682,7 +682,7 @@ export const COACHES={
       'Eine Serie! Darauf kannst du stolz sein.'],
     hello:[
       'Hallo, schön, dass du da bist! Womit möchtest du heute anfangen?',
-      'Willkommen zurück. Schon ein paar Minuten Üben bringen dich weiter.',
+      'Willkommen. Schon ein paar Minuten Üben bringen dich weiter.',
       'Hallo! Such dir aus, worauf du Lust hast. Ich helfe dir bei jedem Schritt.',
       'Schön, dich zu sehen. Wollen wir mit ein paar Puzzles warm werden?',
       'Guten Tag! Heute lernen wir wieder etwas Neues, ganz in deinem Tempo.',
@@ -691,7 +691,7 @@ export const COACHES={
       'Willkommen! Wenn du nicht weißt, womit du starten sollst, nimm die nächste Lektion.'],
     opStart:[
       'Wir lernen jetzt eine Eröffnung. Ich erkläre dir zu jedem Zug die Idee.',
-      'Ein neues Kapitel. Du musst nichts auswendig lernen, versteh erst einmal die Pläne.',
+      'Dieses Kapitel gehen wir in Ruhe an. Du musst nichts auswendig lernen, versteh erst einmal die Pläne.',
       'Los geht es mit der Eröffnung. Achte darauf, wie die Figuren zusammenarbeiten.',
       'Schön, dass du Eröffnungen übst. Merk dir zu jedem Zug einen Grund.',
       'Wir gehen das Kapitel Schritt für Schritt durch. Frag dich immer: Was will dieser Zug?'],
@@ -704,7 +704,7 @@ export const COACHES={
       'Prima!'],
     opFail:[
       'Das war nicht der Zug. Überleg noch einmal: Was ist die Idee dieser Eröffnung?',
-      'Nicht ganz. Welche Figur möchte in dieser Eröffnung als Nächstes ins Spiel?',
+      'Nicht ganz. Was möchte die Eröffnung hier als Nächstes: Zentrum, Entwicklung oder einen sicheren König?',
       'Noch nicht. Denk an das Zentrum und an die Sicherheit deines Königs.',
       'Fast. Erinnerst du dich, welchen Plan wir im Kapitel besprochen haben?',
       'Das ist ein anderer Zug. Lass dir Zeit und geh die Idee im Kopf noch einmal durch.'],
@@ -725,7 +725,7 @@ export const COACHES={
       'Du bist aufgestiegen. Schau mal zurück, wie viel du schon gelernt hast.',
       'Glückwunsch zum neuen Level! Dein Üben zahlt sich aus.',
       'Wieder eine Stufe geschafft. Ich freue mich über deinen Fortschritt.',
-      'Neues Level! Bleib dran, der nächste Titel ist schon in Sicht.'],
+      'Neues Level! Bleib dran, du bist auf einem sehr guten Weg.'],
     goalDone:[
       'Alle Tagesziele geschafft, toll! Regelmäßiges Üben ist das Wichtigste.',
       'Du hast heute alles erledigt. Gönn dir eine Pause, du hast sie verdient.',
@@ -941,14 +941,14 @@ export const COACHES={
     hello:[
       'Hey, schön, dass du reinschaust. Worauf hast du heute Lust?',
       'Hallo! Mach es dir bequem. Ein bisschen Schach geht immer.',
-      'Na, auch wieder da? Such dir was aus, ich bin entspannt dabei.',
+      'Na, Lust auf Schach? Such dir was aus, ich bin entspannt dabei.',
       'Willkommen. Ein paar Puzzles zum Wachwerden, wie ein Espresso am Morgen?',
       'Hey! Heute kein Stress. Eine Sache üben, die aber richtig.',
       'Schön, dich zu sehen. Das Brett ist schon aufgebaut.',
       'Hallo. Zehn Minuten am Tag reichen, wie Zähneputzen, nur schöner.',
       'Servus! Partie, Puzzle oder Eröffnung? Du bestimmst das Programm.'],
     opStart:[
-      'Neue Eröffnung. Das ist wie eine Wanderkarte: erst die Route verstehen, dann loslaufen.',
+      'Eröffnung üben ist wie eine Wanderkarte lesen: erst die Route verstehen, dann loslaufen.',
       'Kapitel geht los. Merk dir die Idee, die Züge sind dann nur noch der Weg dorthin.',
       'Wir packen den Koffer für die Partie: Zentrum, Entwicklung, König.',
       'Eröffnung üben, ganz in Ruhe. Bei jedem Zug kurz fragen: Wofür ist der gut?',
@@ -964,7 +964,7 @@ export const COACHES={
       'Nicht der Zug. Kurz überlegen: Wohin will die Eröffnung eigentlich?',
       'Andere Richtung. Denk an den Plan aus dem Kapitel, nicht an den einzelnen Zug.',
       'Daneben. Wie beim Kochen: Welche Zutat fehlt der Stellung gerade noch?',
-      'Noch nicht. Welche Figur wartet in dieser Eröffnung auf ihren Einsatz?',
+      'Noch nicht. Was steht in dieser Eröffnung als Nächstes auf der Liste?',
       'Das war er nicht. Lass dir Zeit, die Idee fällt dir gleich wieder ein.'],
     opDone:[
       'Fehlerfrei aus dem Kopf. Das sitzt wie Fahrradfahren.',
@@ -1113,7 +1113,7 @@ export const COACHES={
       'Ein Patzer. Schau vor dem Ziehen so lange hin wie ich. Also sehr lange.'],
     start:[
       'Ich schaue zu. Die ganze Partie. Ohne Blinzeln.',
-      'Fang an. Ich starre.',
+      'Es geht los. Ich starre.',
       'Die Partie beginnt. Mein Blick auch. Er endet nie.',
       'Spiel. Ich sehe jeden Zug. Auch die, die du nur denkst.',
       'Ich sitze bereit. Ich saß schon gestern bereit.',
@@ -1199,7 +1199,7 @@ export const COACHES={
     hello:[
       'Du bist da. Ich weiß. Ich habe die Tür angestarrt.',
       'Hallo. Ich habe gewartet. Mit offenen Augen.',
-      'Da bist du. Ich habe seit deinem letzten Besuch nicht geblinzelt.',
+      'Da bist du. Ich habe die ganze Zeit nicht geblinzelt.',
       'Willkommen. Wähle etwas. Ich schaue zu.',
       'Hallo. Das Training beginnt. Mein Starren hat nie aufgehört.',
       'Guten Tag. Ich sehe, du willst üben. Ich sehe alles.',
@@ -1207,7 +1207,7 @@ export const COACHES={
       'Schön, dass du da bist. So klingt das, wenn ich mich freue.'],
     opStart:[
       'Eröffnung. Ich kenne jeden Zug. Ich habe jeden einzeln angesehen. Jetzt du.',
-      'Ein neues Kapitel. Merk dir die Ideen. Ich merke mir dein Gesicht.',
+      'Ein Kapitel beginnt. Merk dir die Ideen. Ich merke mir dein Gesicht.',
       'Wir lernen eine Eröffnung. Ich schaue. Du ziehst.',
       'Das Kapitel öffnet sich. Jeder Zug hat einen Grund. Ich sehe ihn. Such ihn.',
       'Theorie. Starr sie so lange an, bis sie bleibt. Bei mir hat das funktioniert.'],
