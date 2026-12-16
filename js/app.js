@@ -2153,7 +2153,13 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     if (arg && arg.pgn) {
       AN.pgnText = arg.pgn;
       AN.me = arg.me || null;
-      loadReview(arg.pgn);
+      if (!loadReview(arg.pgn)) {
+        // nicht lesbar oder ohne Züge: Eingabe mit Fehlermeldung zeigen statt einer kaputten Auswertung
+        AN.state = "input";
+        anInput();
+        loadReview(arg.pgn);
+        return;
+      }
     } else if (AN.state === "input" || !AN.line) return anInput();
     anBoard();
   };
@@ -2178,8 +2184,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
         (b.onclick = () => {
           const g = P.games[+b.dataset.g];
           AN.me = g.me;
-          loadReview(g.pgn);
-          anBoard();
+          if (loadReview(g.pgn)) anBoard();
         }),
     );
   }
@@ -2209,7 +2214,10 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     const c = new Chess();
     try {
       c.loadPgn(
-        text.replace(/\b([SLTD])(?=[a-h1-8x])/g, (m) => ({ S: "N", L: "B", T: "R", D: "Q" })[m]),
+        // deutsche Figurenbuchstaben nur im Zugteil übersetzen, nicht in Kopfzeilen und Kommentaren (sonst wird aus „Läufer Leo“ „Läufer Beo“)
+        text.replace(/\[[^\]\n]*\]|\{[^}]*\}|\b([SLTD])(?=[a-h1-8x])|=([SLTD])\b/g, (m, a, pr) =>
+          a || pr ? (a ? "" : "=") + { S: "N", L: "B", T: "R", D: "Q" }[a || pr] : m,
+        ),
         { strict: false },
       );
     } catch (e) {
