@@ -385,7 +385,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     cur && cur.onNav && cur.onNav();
   }
   document.addEventListener("keydown", (e) => {
-    if (e.target.matches("input,textarea,select")) return;
+    if (e.target.matches && e.target.matches("input,textarea,select")) return;
     if (!line || !$("#bd")) return;
     if (e.key === "ArrowLeft") nav(line.view - 1);
     if (e.key === "ArrowRight") nav(line.view + 1);
@@ -3507,6 +3507,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       cap = "";
     if (pr.puzzles) {
       await puzP;
+      if (!document.body.contains(bd.el)) return; // Lektion inzwischen verlassen
       const cand = PUZ.filter((p) => p.themes.includes(pr.puzzles[0])).sort((a, b) => a.rating - b.rating);
       const ex = cand.find((p) => p.moves.length >= 4 && p.rating < 1500) || cand[0];
       if (ex) {
@@ -3564,7 +3565,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
   /* ---------- Koordinaten-Training ---------- */
   VIEWS.coords = () => {
     const st = { on: false, score: 0, target: "", t: 0, timer: null, orient: "w" };
-    line = new Line();
+    // bewusst keine Zugliste: mit einer Line würden die Pfeiltasten die Grundstellung auf das leere Brett setzen
     $("#main").innerHTML = stageHTML(
       `<div class="ph"><h2>Koordinaten-Training</h2></div><div class="pb" style="text-align:center"><div class="note">Klicke auf das Feld</div><div class="big" id="ct" style="font-size:72px;margin:6px 0">–</div>
    <div class="row" style="justify-content:center;gap:24px"><div><div class="note">Punkte</div><div class="big" id="cs">0</div></div><div><div class="note">Zeit</div><div class="big" id="cz">30</div></div></div></div>
