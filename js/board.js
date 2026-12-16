@@ -299,6 +299,15 @@ export class Board {
       if (t && t !== d.s && this.canMove()) this.tryMove(d.s, t, true);
       else this.render();
     });
+    // Abgebrochene Geste (z. B. das Handy übernimmt die Berührung): wie Loslassen außerhalb des Bretts, sonst bleibt die Figur hängen
+    el.addEventListener("pointercancel", () => {
+      rdrag = null;
+      if (!drag) return;
+      const d = drag;
+      drag = null;
+      this.ghost.style.display = "none";
+      if (d.moved) this.render();
+    });
   }
   setPre(from, to) {
     this.pre = { from, to };
