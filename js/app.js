@@ -661,6 +661,11 @@ import { COURSES_B } from "./courses_b.js";
   const REVD = { schnell: 12, normal: 15, gruendlich: 18 };
   let route = "home";
   function go(r, arg) {
+    // Offene Dialoge gehören zur alten Ansicht: bei jedem Ansichtswechsel (Navigation, Zurück-Taste) schließen
+    for (const m of $$(".modal")) {
+      m.remove();
+      m.onGone && m.onGone();
+    }
     if (!P.onboarded && P.gate && (!["place", "play", "analysis"].includes(r) || (r === "play" && !(G && G.place)))) r = "place";
     document.body.classList.toggle("gated", !P.onboarded && !!P.gate);
     route = r;
@@ -4807,6 +4812,10 @@ import { COURSES_B } from "./courses_b.js";
    <button class="pri big" id="plgo">${last ? "📊 Ergebnis ansehen" : "▶ Nächste Partie"}</button>
    <button id="plpause" style="width:100%;margin-top:8px">Pause machen (später weiter)</button></div>`;
     document.body.appendChild(d);
+    // per Ansichtswechsel geschlossen: wie „Pause machen“, die fertige Einstufungspartie bleibt nicht als laufende Partie stehen
+    d.onGone = () => {
+      if (G === g) G = null;
+    };
     const go2 = () => {
       d.remove();
       G = null;
