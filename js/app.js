@@ -637,11 +637,53 @@ import { COURSES_B } from "./courses_b.js";
         }),
     );
   }
+  // Endspiel-Datenbank (Syzygy, bis 7 Steine, öffentlicher Dienst von Lichess): dort ist der beste Zug bewiesen, nicht berechnet.
+  // Ohne Netz, bei Fehlern oder nach 2,5 s gibt es null, dann rechnet Stockfish wie sonst.
+  const TB_URL = "https://tablebase.lichess.ovh/standard?fen=",
+    tbCache = new Map();
+  let tbOffUntil = 0;
+  async function tbProbe(fen) {
+    const pieces = fen.split(" ")[0].replace(/[^a-z]/gi, "").length;
+    if (pieces > 7 || Date.now() < tbOffUntil || !navigator.onLine) return null;
+    if (tbCache.has(fen)) return tbCache.get(fen);
+    const ac = new AbortController(),
+      to = setTimeout(() => ac.abort(), 2500);
+    try {
+      const r = await fetch(TB_URL + encodeURIComponent(fen.replace(/ /g, "_")), { signal: ac.signal, credentials: "omit" });
+      if (!r.ok) {
+        if (r.status === 429) tbOffUntil = Date.now() + 60000;
+        return null;
+      }
+      const j = await r.json();
+      if (!j || !Array.isArray(j.moves) || !j.moves.length || !j.category || /unknown|maybe/.test(j.category)) return null;
+      const res = { cat: j.category, dtz: j.dtz ?? null, dtm: j.dtm ?? null, best: j.moves[0].uci, moves: j.moves };
+      tbCache.set(fen, res);
+      return res;
+    } catch {
+      tbOffUntil = Date.now() + 30000; // kein Netz oder gesperrt: eine Weile nicht mehr fragen
+      return null;
+    } finally {
+      clearTimeout(to);
+    }
+  }
+  async function tbBest(fen) {
+    const t = await tbProbe(fen);
+    if (!t) return null;
+    const c = new Chess(fen),
+      m = t.best && t.best.length >= 4 ? c.move({ from: t.best.slice(0, 2), to: t.best.slice(2, 4), promotion: t.best[4] }) : null;
+    return m ? t : null;
+  }
   async function botMove(fen, elo) {
     const c = new Chess(fen),
       t0 = performance.now();
     let u;
     botMove.last = null;
+    if (elo >= 3200 && (await tbBest(fen).then((t) => (u = t && t.best)))) {
+      // Zug aus der Endspiel-Datenbank: perfekt. Kurze Pause, damit es nicht wie ein Sofortzug wirkt.
+      const wait = 400 - (performance.now() - t0);
+      if (wait > 0) await sleep(wait);
+      return u;
+    }
     if (elo >= 3200) {
       let mt = botTime();
       if (G && G.clock) {
@@ -1303,7 +1345,7 @@ import { COURSES_B } from "./courses_b.js";
    <p class="note" id="odds"></p>
    <button class="pri big" id="start" style="margin-top:8px;position:sticky;bottom:10px;z-index:5">Spielen</button>
   </div></div>
-  <div class="panel"><div class="pb"><button class="card" id="toPlace" style="width:100%;margin-bottom:14px;color:var(--ink)"><span class="pill">🎯 Einstufung</span><h3>${P.place && P.place.done ? "Deine Einstufung: " + P.place.est + " Elo" : P.place ? "Einstufung fortsetzen (" + P.place.games.length + "/" + P.place.n + ")" : "Wie stark bist du wirklich?"}</h3><p>Mehrere Partien gegen Gegner mit geheimer Stärke. Danach: Elo-Schätzung, Schwächen und Trainingsplan.</p></button><h3>Wie stark ist der Computer?</h3><p class="note" style="font-size:15px">Ganz oben spielt Stockfish 19 mit neuronaler Bewertung (NNUE) ohne Bremse, mit der Denkzeit, die du oben einstellst (1, 3 oder 10 Sekunden pro Zug). In der installierten App rechnet das volle Netz auf allen Prozessorkernen. Das ist weit stärker als jeder Mensch (der Weltmeister liegt bei etwa 2830 FIDE-Elo). Ab 1320 benutzt die App Stockfishs eigene, gegen Computer-Ranglisten kalibrierte Elo-Begrenzung. Darunter schwächt die App ihn selbst ab, indem er flacher rechnet und manchmal schlechtere Züge wählt; diese Stufen sind geschätzt.</p>
+  <div class="panel"><div class="pb"><button class="card" id="toPlace" style="width:100%;margin-bottom:14px;color:var(--ink)"><span class="pill">🎯 Einstufung</span><h3>${P.place && P.place.done ? "Deine Einstufung: " + P.place.est + " Elo" : P.place ? "Einstufung fortsetzen (" + P.place.games.length + "/" + P.place.n + ")" : "Wie stark bist du wirklich?"}</h3><p>Mehrere Partien gegen Gegner mit geheimer Stärke. Danach: Elo-Schätzung, Schwächen und Trainingsplan.</p></button><h3>Wie stark ist der Computer?</h3><p class="note" style="font-size:15px">Ganz oben spielt Stockfish 19 mit neuronaler Bewertung (NNUE) ohne Bremse, mit der Denkzeit, die du oben einstellst (1, 3 oder 10 Sekunden pro Zug). In der installierten App rechnet das volle Netz auf allen Prozessorkernen. Sind nur noch 7 Steine oder weniger auf dem Brett, zieht er aus der Endspiel-Datenbank (bewiesen perfekte Züge, braucht Internet). Das ist weit stärker als jeder Mensch (der Weltmeister liegt bei etwa 2830 FIDE-Elo). Ab 1320 benutzt die App Stockfishs eigene, gegen Computer-Ranglisten kalibrierte Elo-Begrenzung. Darunter schwächt die App ihn selbst ab, indem er flacher rechnet und manchmal schlechtere Züge wählt; diese Stufen sind geschätzt.</p>
   <p class="note" style="font-size:15px">Tipp: Spiel gegen einen Gegner etwa 100 bis 200 Punkte über dir. So gewinnst du manchmal und lernst am meisten.</p></div></div></div>`;
     const odds = () => {
       const b = BOTS[setup.bot],
@@ -5594,6 +5636,8 @@ import { COURSES_B } from "./courses_b.js";
     if (VIEWS[r] && r !== route) go(r);
   });
   window.__app = {
+    tbProbe,
+    botMove,
     get route() {
       return route;
     },
