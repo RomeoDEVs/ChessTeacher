@@ -2218,6 +2218,43 @@ export const COURSES_W = {
         key: [8],
         plan: 'Schwarz hat das Läuferpaar, du hast die Kontrolle über d5 und die halboffene d-Linie. Tausche den Läufer c5 mit Le3 oder Sa4 ab, stelle einen Springer nach d5 und spiele dann f4. Der Bauer d6 bleibt ein Ziel auf der d-Linie.',
         alts: []
+      },
+      {
+        id: 'frueher-laeufer-lc5',
+        title: 'Der frühe Läufer: 2...Lc5',
+        eco: 'C25',
+        freq: 'gelegentlich',
+        why: 'Manche Gegner ziehen sofort den Läufer nach c5, um f4 zu erschweren. Dann wechselst du den Plan: Mit Sf3 und d4 nimmst du dir das Zentrum mit Tempo.',
+        moves: 'e4 e5 Nc3 Bc5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nb3 Bb4 Bd3 O-O O-O Bxc3 bxc3',
+        notes: {
+          0: 'Zentrum besetzen.',
+          1: 'Schwarz hält dagegen.',
+          2: 'Der Springer deckt e4 und lässt den f-Bauern frei.',
+          3: 'Schwarz stellt den Läufer sofort auf die Diagonale nach f2. Ein frühes f4 wäre jetzt riskant.',
+          4: 'Gegen den frühen Läufer wechselst du den Plan: Der Springer greift e5 an und bereitet d4 vor.',
+          5: 'Schwarz deckt e5 mit dem Bauern.',
+          6: 'Der Vorstoß greift den Bauern e5 und den Läufer c5 zugleich an.',
+          7: 'Schwarz muss tauschen.',
+          8: 'Der Springer steht zentral, und du hast Raumvorteil mit e4 gegen d6.',
+          9: 'Schwarz entwickelt sich und greift e4 an.',
+          10: 'Der Springer weicht dem Druck auf d4 aus und greift selbst den Läufer an. So verliert Schwarz ein Tempo.',
+          11: 'Der Läufer fesselt den Springer c3 und erneuert den Druck auf e4.',
+          12: 'Der Läufer deckt e4 und macht die Rochade frei.',
+          13: 'Der schwarze König steht sicher.',
+          14: 'Auch dein König geht in Sicherheit; damit ist die Fesselung aufgehoben.',
+          15: 'Schwarz gibt das Läuferpaar, um deine Bauern zu verdoppeln.',
+          16: 'Du hast das Läuferpaar, und der Bauer c3 kontrolliert d4.'
+        },
+        key: [4, 6, 10],
+        plan: 'Mit dem Läuferpaar willst du die Stellung öffnen: f4 mit e5 oder Lg5 mit Fesselung des Springers f6 sind die Ideen. Der Springer b3 kommt über d4 zurück ins Zentrum. Halte deine Figuren aktiv, dann wiegen die Läufer den Doppelbauern auf.',
+        alts: [
+          {
+            at: 5,
+            san: 'Nc6',
+            note: 'Schwarz deckt e5 mit dem Springer. Jetzt geht der Gabeltrick: Nach Sxe5 Sxe5 d4 holst du die Figur zurück und hast das Zentrum.',
+            reply: 'Nxe5'
+          }
+        ]
       }
     ],
     traps: [
