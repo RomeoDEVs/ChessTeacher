@@ -3809,8 +3809,9 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
     if (!g) return false;
     if (g.st) return true;
     if (onProg) plCb[i] = onProg;
-    if (plBusy[i]) return plBusy[i];
-    return (plBusy[i] = (async () => {
+    // nur dieselbe Partie wiederverwenden: nach einer neuen Einstufung steht unter dem Index eine andere Partie
+    if (plBusy[i] && plBusy[i].g === g) return plBusy[i];
+    return (plBusy[i] = Object.assign((async () => {
       const E = plEng();
       await E.ready;
       await bookP;
@@ -3912,7 +3913,7 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
       g.st = S;
       save();
       return true;
-    })());
+    })(), { g }));
   }
   // Leistungs-Elo: die Wertung, bei der die erwarteten Punkte den erzielten entsprechen
   function plPerf(games) {
@@ -4178,7 +4179,8 @@ import { OPENINGS, TRAPS, LESSONS, THEMES, THEME_DESC, MASTERS, OPMETA, REPERTOI
             if (b) b.style.width = ((q + p) / miss.length) * 100 + "%";
           });
         }
-        if (route === "place") VIEWS.place();
+        // nur neu zeichnen, wenn wirklich alles analysiert ist (sonst Endlosschleife, die die Seite einfriert)
+        if (route === "place" && P.place === st && st.games.every((g) => g.st)) VIEWS.place();
       })();
       return;
     }
